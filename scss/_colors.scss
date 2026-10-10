@@ -1,0 +1,10 @@
+@use "sass:color";
+@function tint($value, $amount: 15%) {
+    @return color.mix(white, $value, $amount);
+}
+@function shade($value, $amount: 15%) {
+    @return color.mix(black, $value, $amount);
+}
+@mixin gradient($colors, $direction: to right) {
+    background-image: linear-gradient($direction, $colors);
+}

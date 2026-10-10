@@ -1,0 +1,15 @@
+@use "sass:map";
+@use "config";
+@mixin respond($breakpoint) {
+    @if not map.has-key(config.$breakpoints, $breakpoint) {
+        @error "Unknown breakpoint: #{$breakpoint}";
+    }
+    @media (min-width: map.get(config.$breakpoints, $breakpoint)) {
+        @content;
+    }
+}
+@mixin reduced-motion {
+    @media (prefers-reduced-motion: reduce) {
+        @content;
+    }
+}

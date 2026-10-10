@@ -1,0 +1,21 @@
+@mixin stack($gap: 1rem) {
+    display: flex;
+    flex-direction: column;
+    gap: $gap;
+}
+@mixin cluster($gap: 1rem, $align: center, $justify: flex-start) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $gap;
+    align-items: $align;
+    justify-content: $justify;
+}
+@mixin grid($min: 16rem, $gap: 1rem) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, $min), 1fr));
+    gap: $gap;
+}
+@mixin container($max: 72rem, $gutter: 1.5rem) {
+    width: min(calc(100% - #{$gutter} * 2), $max);
+    margin-inline: auto;
+}

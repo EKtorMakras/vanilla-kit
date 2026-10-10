@@ -1,0 +1,5 @@
+@mixin custom-properties($values, $prefix: "") {
+    @each $name, $value in $values {
+        --#{$prefix}#{$name}: #{$value};
+    }
+}

@@ -1,0 +1,16 @@
+@use "config";
+@mixin surface(
+    $background: transparent,
+    $color: inherit,
+    $padding: 1.5rem,
+    $radius: config.$radius,
+    $border: 1px solid transparent,
+    $shadow: none
+) {
+    background: $background;
+    color: $color;
+    padding: $padding;
+    border-radius: $radius;
+    border: $border;
+    box-shadow: $shadow;
+}

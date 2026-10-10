@@ -1,0 +1,31 @@
+@use "../scss/config" with (
+    $space-unit: 0.25rem,
+    $radius: 0.85rem
+);
+@use "../scss" as kit;
+:root {
+    @include kit.custom-properties(
+        (
+            bg: #f5f4f0,
+            panel: #fff,
+            text: #25242b,
+            muted: #686671,
+            line: #e6e4ec,
+            accent: #7357e8,
+            accent-hover: #5640ba,
+        )
+    );
+    color-scheme: light;
+}
+:root[data-theme="dark"] {
+    @include kit.custom-properties(
+        (
+            bg: #17161c,
+            panel: #23222b,
+            text: #f0eef6,
+            muted: #b0adbf,
+            line: #3b3949,
+        )
+    );
+    color-scheme: dark;
+}

@@ -1,0 +1,37 @@
+@use "config";
+@use "accessibility";
+
+// Consumer owns the selector, theme and additional declarations.
+@mixin button(
+    $background: transparent,
+    $color: inherit,
+    $hover-background: null,
+    $hover-color: null,
+    $padding: 0.7em 1.1em,
+    $radius: config.$radius,
+    $border: 1px solid transparent,
+    $focus: config.$focus-color
+) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    padding: $padding;
+    border: $border;
+    border-radius: $radius;
+    background: $background;
+    color: $color;
+    @include accessibility.focus-ring($focus);
+    &:not(:disabled):not([aria-disabled="true"]):hover {
+        background: $hover-background;
+        color: $hover-color;
+    }
+    &:disabled,
+    &[aria-disabled="true"] {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}

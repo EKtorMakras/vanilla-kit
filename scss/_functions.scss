@@ -1,0 +1,17 @@
+@use "sass:math";
+@use "sass:meta";
+@use "config";
+
+@function space($step) {
+    @if meta.type-of($step) != number or not math.is-unitless($step) {
+        @error "space() needs a unitless number.";
+    }
+    @return config.$space-unit * $step;
+}
+
+@function rem($pixels, $base: 16px) {
+    @if not math.compatible($pixels, 1px) or not math.compatible($base, 1px) or $base <= 0px {
+        @error "rem() needs pixel lengths and a positive base.";
+    }
+    @return math.div($pixels, $base) * 1rem;
+}
