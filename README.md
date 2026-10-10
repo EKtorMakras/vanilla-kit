@@ -1,108 +1,159 @@
 # Vanilla Kit
 
-Μικρή προσωπική βιβλιοθήκη SCSS + vanilla JavaScript. Τα mixins δίνουν εργαλεία·
-το consumer project ορίζει τις classes και το design.
+A small personal SCSS + vanilla JavaScript library. The mixins provide the tools;
+the consumer project owns the classes and the design.
 
-## Ξεκίνα εδώ
+## Getting started
 
-Node 24 (`nvm use`) και pnpm 10.28.2:
+Node 24 (`nvm use`) and pnpm 10.28.2:
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Άνοιξε το URL του Vite. Το playground έχει buttons, layout, live accent/theme και JS utilities.
-`pnpm check` τρέχει lint, formatting, tests και production build.
-`pnpm build` χτίζει το playground στο `dist/`. `pnpm preview` το σερβίρει.
+Open the Vite URL. The playground shows buttons, layout, tokens, social icons, theming and JS utilities.
+`pnpm check` runs lint, formatting, tests and a production build.
+`pnpm build` builds the playground into `dist/`; `pnpm preview` serves it.
 
-## Ποιο αρχείο αλλάζω;
+## Which file do I change?
 
-| Θέλω να…                                 | Αρχείο                                      |
-| ---------------------------------------- | ------------------------------------------- |
-| Δω ή γράψω ένα SCSS εργαλείο             | `scss/_button.scss`, `_layout.scss`, κ.λπ.  |
-| Αλλάξω spacing unit, radius, breakpoints | `scss/_config.scss` (defaults της library)  |
-| Ρυθμίσω το παράδειγμα σαν consumer       | `playground/_theme.scss`                    |
-| Φτιάξω δικά μου buttons/cards            | `playground/style.scss`                     |
-| Προσθέσω JavaScript utility              | `src/<group>.js`, export από `src/index.js` |
-| Δω οδηγίες για AI/code style             | `CLAUDE.md`, `.claude/context/`             |
+| I want to…                             | File                                                   |
+| -------------------------------------- | ------------------------------------------------------ |
+| Change defaults (breakpoints, tokens…) | `scss/_config.scss`                                    |
+| Find an SCSS tool                      | `scss/_<topic>.scss` (see the API table below)         |
+| Configure the example as a consumer    | `playground/_theme.scss`                               |
+| Write my own buttons/cards             | `playground/style.scss`                                |
+| Add a JavaScript utility               | `src/js/utils/<group>/`, export from `src/js/index.js` |
+| Read the AI / code style instructions  | `CLAUDE.md`, `.claude/context/`                        |
 
-## SCSS: χρήση σε consumer
+## SCSS in a consumer
 
-Μετά την εγκατάσταση του package σε Vite project με Sass:
+The package ships SCSS source, not compiled CSS. The consumer's Vite/Sass compiles it together
+with its own styles, so configuration applies to the whole build.
+
+Configure the kit once, in a settings file, and import that file everywhere:
 
 ```scss
-@use "@emakras/vanilla-kit/scss/config" with (
-    $space-unit: 0.25rem,
-    $radius: 0.75rem
+// styles/_settings.scss
+@forward "@emakras/vanilla-kit/scss" with (
+    $container: 80rem,
+    $focus-color: var(--accent)
 );
-@use "@emakras/vanilla-kit/scss" as kit;
+```
 
-.primary-button {
-    @include kit.button($background: #7357e8, $color: white, $hover-background: #5640ba, $focus: #7357e8);
-    font-weight: 650;
+```scss
+@use "settings" as kit;
+
+:root {
+    @include kit.properties; // every token as a CSS variable
+    @include kit.custom-properties(kit.color-tokens("brand", kit.color-scale(#7357e8)), "clr-");
+}
+
+.cta {
+    @include kit.btn(brand-500, $size: lg); // var(--clr-brand-500) + var(--clr-brand-500-fg)
+}
+
+.secondary {
+    @include kit.btn(brand-500, outlined);
 }
 
 .products {
-    @include kit.grid(18rem, kit.space(6));
+    @include kit.grid(18rem, kit.space(6), $max-columns: 4);
 }
 ```
 
-Κανένα `@use` της library δεν παράγει CSS μόνο του. Χωρίς `@include` δεν έχεις classes.
-Μπορείς να εισάγεις και μόνο ένα topic (`.../scss/layout`). Ρύθμισε το config πριν από το πρώτο import.
-Για το standalone Sass CLI χρησιμοποίησε τον Node package importer: `sass --pkg-importer=node`
-και `@use "pkg:@emakras/vanilla-kit" as kit`.
+- No `@use` emits CSS on its own; without an `@include` there are no classes.
+- The settings file must be the first place the kit is loaded, otherwise Sass refuses the configuration.
+- Overriding a map (e.g. `$breakpoints`) replaces the whole map, so list every key.
+- A single topic can be loaded too: `@use "@emakras/vanilla-kit/scss/layout"`.
+- Standalone Sass CLI: `sass --pkg-importer=node` and `@use "pkg:@emakras/vanilla-kit" as kit`.
 
-Μην περνάς κάθε CSS property μέσα σε maps. Το mixin αναλαμβάνει επαναλαμβανόμενη συμπεριφορά,
-τα υπόλοιπα γράφονται ως συνηθισμένο CSS δίπλα του. Το `aria-disabled` χρειάζεται και JS
-για την αποτροπή ενεργειών· το mixin παρέχει μόνο την εμφάνιση. Προτίμησε native disabled buttons.
+### Tokens
 
-## Δημόσιο Sass API
+`kit.properties` emits `--space-1…16`, `--radius-*`, `--shadow-*`, `--fs-*`, `--fw-*`, `--duration-*`,
+`--ease-*`, `--z-*`, `--clr-success|warning|error|info`, `--container` and `--gutter`.
+Accessors return `var(--name, fallback)`, so they work even without `properties`.
+An unknown key is a compile error that lists the available keys. Sizes assume a 16px root.
 
-| Topic            | Functions / mixins                                                           |
-| ---------------- | ---------------------------------------------------------------------------- |
-| functions        | `space(step)`, `rem(pixels, base)`                                           |
-| maps             | `map-get-or(values, key, fallback)`                                          |
-| colors           | `tint(color, amount)`, `shade(color, amount)`, `gradient(colors, direction)` |
-| layout           | `stack`, `cluster`, `grid`, `container`                                      |
-| media            | `respond(breakpoint) { ... }`, `reduced-motion { ... }`                      |
-| accessibility    | `focus-ring`, `visually-hidden`                                              |
-| button / surface | `button`, `surface`                                                          |
-| typography       | `truncate`, `line-clamp`                                                     |
-| theme            | `custom-properties(map, prefix)` μέσα σε δικό σου selector                   |
+### Button colors
+
+| You pass                          | Hover                         | Text                         |
+| --------------------------------- | ----------------------------- | ---------------------------- |
+| A Sass color (`#7357e8`)          | `shade()` at compile time     | `fg-color()` (WCAG contrast) |
+| A token name (`brand-500`)        | `color-mix()` on the variable | `var(--clr-brand-500-fg)`    |
+| Any other value (`var(--accent)`) | `color-mix()`                 | pass it yourself (`$text`)   |
+
+### Social icons
+
+`social-icon` styles a round link with official brand colors. It works with icon fonts inside `<i>`
+(the Instagram gradient needs one) and with SVGs that use `currentColor`. The playground uses
+[Material Design Icons](https://pictogrammers.com/library/mdi/) (`@mdi/font`) as a dev dependency.
+
+### Tailwind palette (optional)
+
+```scss
+@use "@emakras/vanilla-kit/scss/palettes/tailwind";
+
+:root {
+    @include kit.custom-properties(tailwind.$colors, "clr-"); // --clr-sky-500, …
+}
+```
+
+## Public Sass API
+
+| File          | Functions / mixins                                                                                                                 |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `_config`     | every `!default`: `$breakpoints`, `$space-unit`, `$radius-scale`, `$shadows`, `$font-sizes`, `$button-sizes`, `$social-colors`…    |
+| `_units`      | `rem(24px)`, `em(24px, $base)`, `strip-unit(3rem)`                                                                                 |
+| `_color`      | `tint`, `shade`, `luminance`, `contrast`, `fg-color`, `color-scale`, `color-tokens`                                                |
+| `_tokens`     | `properties`, `custom-properties(map, prefix)`, `space(n)`, `radius`, `shadow`, `fs`, `fw`, `duration`, `ease`, `z`                |
+| `_media`      | `respond(md)`, `respond-below(md)`, `respond-between(sm, lg)`, `reduced-motion`, `hover`                                           |
+| `_layout`     | `flex`, `stack`, `cluster`, `grid($min, $gap, $max-columns)`, `container`, `center(grid\|flex\|absolute)`, `full-bleed`, `section` |
+| `_a11y`       | `focus-ring`, `visually-hidden`                                                                                                    |
+| `_typography` | `truncate($lines)`, `link-underline`                                                                                               |
+| `_decoration` | `gradient`, `stripes`, `triangle`, `scrollbar`, `bg-image`, `overlay`, `transition`                                                |
+| `_assets`     | `asset`, `image-path`, `icon-path`, `svg-url`                                                                                      |
+| `_components` | `btn($color, $variant: filled\|outlined, $size)`, `btn-size`, `surface`, `card`                                                    |
+| `_social`     | `social-icon($name, $size, $official, $official-on-hover)`, `social-color($name)`                                                  |
+
+Don't pass every CSS property through maps. A mixin covers the repeated behavior; write the rest
+as ordinary CSS next to it. `aria-disabled` also needs JS to block actions; the mixin only styles it.
 
 ## JavaScript
 
 ```js
-import { truncateString } from "@emakras/vanilla-kit/utils/strings";
-import { arrChunk, formatDate } from "@emakras/vanilla-kit";
+import { arrChunk, formatDate, truncateString } from "@emakras/vanilla-kit";
 ```
 
-Μεταφέρθηκαν οι υπάρχουσες ομάδες arrays, numbers, strings, dates, colors, DOM, fetch,
-storage και general. Οι browser helpers απαιτούν browser όταν καλούνται, όχι στο import.
-Οι date/color helpers χρησιμοποιούν Day.js/Chroma.js. Τα storage helpers αφήνουν τα errors
-του browser/JSON να φτάσουν στον caller. `createHtmlElement` δέχεται μόνο trusted HTML·
-το `sanitizeInput` κάνει escaping για text nodes, όχι γενικό sanitization HTML.
-Τα CSS color helpers κρατούν cache: κάλεσε `clearCssVariableCache()` μετά από αλλαγή theme.
-Τα date helpers περιλαμβάνουν locales en/el. Άλλα locales χρειάζονται φόρτωση από τον consumer.
+- One barrel export for every family: arrays, numbers, strings, dates, colors, DOM, fetch, storage and general.
+  `sideEffects: false` lets bundlers drop what you don't import.
+- Browser helpers need a browser when called, never on import.
+- Date helpers use Day.js and include the `en` and `el` locales; load others in the consumer.
+- Color helpers only read `--clr-*` CSS variables (`getColor`, `getHexColor`, `getRgbColor`, e.g. for
+  canvas or charts) and convert with Chroma.js. Palettes and contrast are generated in Sass.
+- Color lookups are cached: call `clearCssVariableCache()` after a theme change.
+- Storage helpers let browser/JSON errors reach the caller.
+- `createHtmlElement` accepts trusted HTML only. `sanitizeInput` escapes text for text nodes; it is not
+  a general HTML sanitizer.
 
-## Τοπική δοκιμή ως πραγματικό package
+## Testing as a real package
 
 ```sh
 pnpm check
 pnpm pack --pack-destination /tmp
-# Από ένα άλλο project:
-pnpm add /tmp/emakras-vanilla-kit-0.1.0.tgz
+# From another project:
+pnpm add /tmp/emakras-vanilla-kit-0.2.0.tgz
 ```
 
-Το archive περιέχει μόνο SCSS, JS και package documentation. Το Vite, τα tests και το
-playground είναι development εργαλεία. Δεν χρειάζονται library build ή registry για local install.
-Το package παραμένει private. Διανέμεται από το GitHub μέσω version tags, χωρίς npm publish.
+The archive contains only SCSS, JS and package documentation. Vite, the tests and the playground are
+development tools; no library build or registry is needed for a local install.
+The package stays private. It is distributed from GitHub through version tags, without npm publish.
 
 ```sh
-pnpm add "git+ssh://git@github.com/EKtorMakras/vanilla-kit.git#v0.1.0"
+pnpm add "git+ssh://git@github.com/EKtorMakras/vanilla-kit.git#v0.2.0"
 ```
 
-Αυτή είναι νέα, μικρότερη SCSS API — όχι συμβατό αντίγραφο όλων των παλιών Sass helpers.
-Τα παλιά generators/palettes/layout components παραμένουν στον Big starter. Δεν έγιναν
-αλλαγές στα υπάρχοντα projects. Δες `.claude/context/ARCHITECTURE.md` για τα όρια.
+The SCSS API is a simplified version of the Big starter, not a compatible copy. Class generators and the
+header/nav/sidebar/footer layouts stay in the Big starter. See `docs/SCSS_REORG_PLAN.md` for what was kept
+and removed, and `.claude/context/ARCHITECTURE.md` for the boundaries.

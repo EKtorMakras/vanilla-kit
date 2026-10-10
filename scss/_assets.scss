@@ -1,0 +1,51 @@
+@use "sass:string";
+@use "config";
+@use "internal";
+
+// ======== Private ======== //
+$-svg-namespace: 'xmlns="http://www.w3.org/2000/svg"';
+
+$-svg-escapes: (
+    "%": "%25",
+    '"': "%22",
+    "#": "%23",
+    "{": "%7B",
+    "}": "%7D",
+    "<": "%3C",
+    ">": "%3E",
+    "&": "%26",
+    " ": "%20",
+);
+
+// ======== Public ======== //
+/// asset("fonts", "inter.woff2") → url("/assets/fonts/inter.woff2")
+@function asset($type, $file) {
+    @return url(config.$asset-base-path + "/" + $type + "/" + $file);
+}
+
+/// image-path("hero.jpg") → url("/assets/images/hero.jpg")
+@function image-path($file) {
+    @return asset("images", $file);
+}
+
+/// icon-path("arrow.svg") → url("/assets/icons/arrow.svg")
+@function icon-path($file) {
+    @return asset("icons", $file);
+}
+
+/// svg-url('<svg viewBox="0 0 8 8">…</svg>') → url("data:image/svg+xml,…"), namespace added when absent
+@function svg-url($svg) {
+    @if $svg == "" {
+        @error "svg-url needs SVG markup.";
+    }
+
+    @if not string.index($svg, "xmlns=") {
+        $svg: internal.str-replace($svg, "<svg", "<svg #{$-svg-namespace}");
+    }
+
+    @each $character, $escaped in $-svg-escapes {
+        $svg: internal.str-replace($svg, $character, $escaped);
+    }
+
+    @return url("data:image/svg+xml,#{$svg}");
+}

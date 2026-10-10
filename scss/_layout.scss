@@ -1,8 +1,37 @@
+@use "config";
+
+/// @include flex(column, $gap: 1rem)
+
+// ======== Private ======== //
+// With $max-columns a column never drops below 1/N of the row, which caps the count at N.
+@function -grid-column($min, $gap, $max-columns) {
+    @if not $max-columns {
+        @return min(100%, $min);
+    }
+
+    $column-share: calc((100% - #{$gap} * #{$max-columns - 1}) / #{$max-columns});
+
+    @return min(100%, max($min, $column-share));
+}
+
+// ======== Public ======== //
+@mixin flex($direction: row, $justify: flex-start, $align: center, $gap: null, $wrap: nowrap) {
+    display: flex;
+    flex-direction: $direction;
+    flex-wrap: $wrap;
+    justify-content: $justify;
+    align-items: $align;
+    gap: $gap;
+}
+
+/// @include stack(1.5rem) → vertical flow with a constant gap
 @mixin stack($gap: 1rem) {
     display: flex;
     flex-direction: column;
     gap: $gap;
 }
+
+/// @include cluster(0.5rem) → wrapping row for tags, buttons or nav links
 @mixin cluster($gap: 1rem, $align: center, $justify: flex-start) {
     display: flex;
     flex-wrap: wrap;
@@ -10,12 +39,48 @@
     align-items: $align;
     justify-content: $justify;
 }
-@mixin grid($min: 16rem, $gap: 1rem) {
+
+/// @include grid(16rem, $max-columns: 4) → columns of at least 16rem, at most 4, no breakpoints
+@mixin grid($min: 16rem, $gap: 1rem, $max-columns: null) {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, $min), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(-grid-column($min, $gap, $max-columns), 1fr));
     gap: $gap;
 }
-@mixin container($max: 72rem, $gutter: 1.5rem) {
+
+/// @include container → centered column of config $container width with side gutters
+@mixin container($max: config.$container, $gutter: config.$gutter) {
     width: min(calc(100% - #{$gutter} * 2), $max);
     margin-inline: auto;
+}
+
+/// @include center(absolute)
+/// - grid | flex: center the children.
+/// - absolute: center the element itself in its positioned parent.
+@mixin center($method: grid) {
+    @if $method == grid {
+        display: grid;
+        place-items: center;
+    } @else if $method == flex {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    } @else if $method == absolute {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        translate: -50% -50%;
+    } @else {
+        @error "center() method must be grid, flex or absolute, got `#{$method}`.";
+    }
+}
+
+/// @include full-bleed → break out of a centered container to the full viewport width
+@mixin full-bleed {
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+}
+
+/// @include section → fluid vertical padding for page sections
+@mixin section($padding: clamp(3rem, 8vw, 6rem)) {
+    padding-block: $padding;
 }

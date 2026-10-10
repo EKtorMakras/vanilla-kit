@@ -1,10 +1,13 @@
-@forward "functions";
-@forward "layout";
+/// Public Sass API. Importing emits no CSS; palettes/ is opt-in and not forwarded.
+@forward "config";
+@forward "units";
+@forward "color";
+@forward "tokens";
 @forward "media";
-@forward "accessibility";
-@forward "button";
-@forward "surface";
+@forward "layout";
+@forward "a11y";
 @forward "typography";
-@forward "theme";
-@forward "colors";
-@forward "maps";
+@forward "decoration";
+@forward "assets";
+@forward "components";
+@forward "social";

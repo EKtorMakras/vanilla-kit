@@ -1,0 +1,98 @@
+/// Design tokens as CSS variables.
+/// - `properties` emits them; the accessors read them.
+/// - Accessors return var(--name, fallback), so they work before `properties` is included.
+@use "sass:math";
+@use "sass:meta";
+@use "config";
+@use "internal";
+
+/// custom-properties((bg: #fff), "clr-") → --clr-bg: #fff
+
+// ======== Private ======== //
+@function -token($values, $key, $prefix, $label) {
+    $value: internal.require-key($values, $key, $label);
+
+    @return var(--#{$prefix}-#{$key}, #{$value});
+}
+
+@function -is-whole-number($value) {
+    @return meta.type-of($value) == number and math.is-unitless($value) and math.round($value) == $value;
+}
+
+// ======== Public ======== //
+@mixin custom-properties($values, $prefix: "") {
+    @each $name, $value in $values {
+        --#{$prefix}#{$name}: #{$value};
+    }
+}
+
+/// :root { @include properties; } → every kit token as a CSS variable
+@mixin properties {
+    @for $step from 1 through config.$space-steps {
+        --space-#{$step}: #{config.$space-unit * $step};
+    }
+
+    @include custom-properties(config.$radius-scale, "radius-");
+    @include custom-properties(config.$shadows, "shadow-");
+    @include custom-properties(config.$font-sizes, "fs-");
+    @include custom-properties(config.$font-weights, "fw-");
+    @include custom-properties(config.$durations, "duration-");
+    @include custom-properties(config.$easings, "ease-");
+    @include custom-properties(config.$z-indexes, "z-");
+    @include custom-properties(config.$status-colors, "clr-");
+
+    --container: #{config.$container};
+    --gutter: #{config.$gutter};
+}
+
+/// space(4) → var(--space-4, 1rem). space(0) → 0.
+@function space($step) {
+    @if not -is-whole-number($step) {
+        @error "space() needs a whole unitless step, got `#{$step}`.";
+    }
+
+    @if $step < 0 or $step > config.$space-steps {
+        @error "space() steps go from 0 to #{config.$space-steps}.";
+    }
+
+    @if $step == 0 {
+        @return 0;
+    }
+
+    @return var(--space-#{$step}, #{config.$space-unit * $step});
+}
+
+/// radius(lg) → var(--radius-lg, 1rem)
+@function radius($key: md) {
+    @return -token(config.$radius-scale, $key, "radius", "radius");
+}
+
+/// shadow(lg) → var(--shadow-lg, …)
+@function shadow($key: md) {
+    @return -token(config.$shadows, $key, "shadow", "shadow");
+}
+
+/// fs(xl) → var(--fs-xl, …)
+@function fs($key: md) {
+    @return -token(config.$font-sizes, $key, "fs", "font size");
+}
+
+/// fw(bold) → var(--fw-bold, 700)
+@function fw($key: regular) {
+    @return -token(config.$font-weights, $key, "fw", "font weight");
+}
+
+/// duration(slow) → var(--duration-slow, 400ms)
+@function duration($key: base) {
+    @return -token(config.$durations, $key, "duration", "duration");
+}
+
+/// ease(out-back) → var(--ease-out-back, cubic-bezier(…))
+@function ease($key: out) {
+    @return -token(config.$easings, $key, "ease", "easing");
+}
+
+/// z(modal) → var(--z-modal, 1000)
+@function z($key) {
+    @return -token(config.$z-indexes, $key, "z", "z-index");
+}

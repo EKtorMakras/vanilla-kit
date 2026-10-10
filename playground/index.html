@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="el">
+<html lang="en">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,7 +8,7 @@
     <body>
         <header class="topbar">
             <a class="wordmark" href="#">vk<span>/</span> vanilla kit</a
-            ><span class="version">LOCAL PREVIEW · 0.1.0</span
+            ><span class="version">LOCAL PREVIEW · 0.2.0</span
             ><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">Dark theme</button>
         </header>
         <main>
@@ -16,8 +16,8 @@
                 <p class="eyebrow">YOUR STYLES. YOUR SELECTORS.</p>
                 <h1>Small tools.<br /><span>Your design.</span></h1>
                 <p class="lead">
-                    SCSS mixins & functions, με το design στα δικά σου χέρια. Τα παραδείγματα εδώ ανήκουν στον consumer
-                    — όχι στη library.
+                    SCSS mixins & functions, with the design in your hands. The examples here belong to the consumer —
+                    not to the library.
                 </p>
                 <div class="intro-tags">
                     <span>SCSS source</span><span>Vanilla JavaScript</span><span>Zero automatic CSS</span>
@@ -27,18 +27,19 @@
                 <div class="section-heading">
                     <div>
                         <p class="eyebrow">01 / COMPOSE</p>
-                        <h2 id="buttons-title">Ένα mixin, δικό σου button.</h2>
+                        <h2 id="buttons-title">One mixin, your button.</h2>
                     </div>
-                    <span class="file-tag">scss/_button.scss</span>
+                    <span class="file-tag">scss/_components.scss</span>
                 </div>
                 <div class="example-grid">
                     <div class="preview">
                         <div class="button-row">
                             <button class="primary-button" type="button">Primary action ↗</button
+                            ><button class="brand-button" type="button">Token outline</button
                             ><button class="outline-button" type="button">Secondary</button
                             ><button class="primary-button" type="button" disabled>Disabled</button>
                         </div>
-                        <p>Άλλαξε το accent και δες το ίδιο mixin με άλλο theme.</p>
+                        <p>Change the accent and see the same mixin with another theme.</p>
                         <label class="color-control"
                             >Accent <input id="accent" type="color" value="#7357e8" /><output id="accent-value"
                                 >#7357e8</output
@@ -46,12 +47,10 @@
                         >
                     </div>
                     <pre><code>.primary-button {
-    @include kit.button(
-        $background: var(--accent),
-        $color: white,
-        $hover-background: var(--accent-hover)
-    );
-    font-weight: 650;
+    @include kit.btn(var(--accent), $text: white);
+}
+.brand-button {
+    @include kit.btn(brand-600, outlined);
 }</code></pre>
                 </div>
             </section>
@@ -59,7 +58,7 @@
                 <div class="section-heading">
                     <div>
                         <p class="eyebrow">02 / ARRANGE</p>
-                        <h2 id="layout-title">Layout χωρίς έτοιμες classes.</h2>
+                        <h2 id="layout-title">Layout without ready-made classes.</h2>
                     </div>
                     <span class="file-tag">scss/_layout.scss</span>
                 </div>
@@ -67,20 +66,26 @@
                     <article class="sample-card">
                         <span class="card-number">01</span>
                         <h3>Stack</h3>
-                        <p>Κάθετη ροή με ξεκάθαρο spacing.</p>
+                        <p>Vertical flow with clear spacing.</p>
                         <code>@include kit.stack(kit.space(4));</code>
                     </article>
                     <article class="sample-card">
                         <span class="card-number">02</span>
                         <h3>Grid</h3>
-                        <p>Responsive columns χωρίς fixed breakpoints.</p>
+                        <p>Responsive columns without fixed breakpoints.</p>
                         <code>@include kit.grid(15rem);</code>
                     </article>
                     <article class="sample-card">
                         <span class="card-number">03</span>
                         <h3>Surface</h3>
-                        <p>Το card είναι δικό σου. Το mixin δίνει τις βάσεις.</p>
+                        <p>The card is yours. The mixin gives the basics.</p>
                         <code>@include kit.surface(...);</code>
+                    </article>
+                    <article class="sample-card--raised">
+                        <span class="card-number">04</span>
+                        <h3>Card + tokens</h3>
+                        <p>Radius, padding and shadow from the ready-made tokens.</p>
+                        <code>@include kit.card($shadow: kit.shadow(lg));</code>
                     </article>
                 </div>
             </section>
@@ -90,9 +95,9 @@
                         <p class="eyebrow">03 / TRANSFORM</p>
                         <h2 id="utils-title">JavaScript utilities.</h2>
                     </div>
-                    <span class="file-tag">src/strings.js</span>
+                    <span class="file-tag">src/js/utils/strings</span>
                 </div>
-                <label class="text-label" for="sample-text">Δοκίμασε το truncateString()</label
+                <label class="text-label" for="sample-text">Try truncateString()</label
                 ><input
                     id="sample-text"
                     type="text"
@@ -102,6 +107,50 @@
                 <div class="utility-result">
                     <code>truncateString(text, 28)</code><output id="text-result" aria-live="polite"></output>
                 </div>
+            </section>
+            <section class="panel" aria-labelledby="palette-title">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">04 / GENERATE</p>
+                        <h2 id="palette-title">One color → palette + fg colors.</h2>
+                    </div>
+                    <span class="file-tag">scss/_color.scss</span>
+                </div>
+                <p>
+                    Sass builds the palette at compile time. Each swatch has its own foreground (fg), chosen for
+                    normal-text contrast (at least 4.5:1). The hex values are read with
+                    <code>getHexColor()</code>.
+                </p>
+                <div id="palette" class="palette" aria-label="Generated color palette"></div>
+                <pre><code>$scale: kit.color-scale(#7357e8);
+$tokens: kit.color-tokens("brand", $scale);
+:root { @include kit.custom-properties($tokens, "clr-"); }
+
+getHexColor("brand-500"); // "#7357e8"</code></pre>
+            </section>
+            <section class="panel" aria-labelledby="social-title">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">05 / CONNECT</p>
+                        <h2 id="social-title">Social icons with official colors.</h2>
+                    </div>
+                    <span class="file-tag">scss/_social.scss</span>
+                </div>
+                <p>With an icon font, put the icon inside &lt;i&gt;. SVG icons get the color through currentColor.</p>
+                <div class="socials">
+                    <a class="social" href="#" aria-label="GitHub"><i class="mdi mdi-github"></i></a
+                    ><a class="social social--official" href="#" aria-label="Instagram"
+                        ><i class="mdi mdi-instagram"></i></a
+                    ><a class="social social--linkedin" href="#" aria-label="LinkedIn"
+                        ><i class="mdi mdi-linkedin"></i></a
+                    ><a class="social social--youtube" href="#" aria-label="YouTube"><i class="mdi mdi-youtube"></i></a>
+                </div>
+                <pre><code>.social--official {
+    @include kit.social-icon(instagram, lg, $official: true);
+}
+.social--linkedin {
+    @include kit.social-icon(linkedin, $official-on-hover: true);
+}</code></pre>
             </section>
             <footer>
                 <p>Library: <code>scss/</code> + <code>src/</code></p>

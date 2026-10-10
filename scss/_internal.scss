@@ -1,0 +1,31 @@
+/// Helpers shared by kit partials. Not forwarded by the public API.
+@use "sass:map";
+@use "sass:string";
+
+/// str-replace("a-b", "-", "+") → "a+b"
+@function str-replace($string, $search, $replace: "") {
+    @if $search == "" {
+        @return $string;
+    }
+
+    $string: "#{$string}";
+    $index: string.index($string, $search);
+
+    @if not $index {
+        @return $string;
+    }
+
+    $before: string.slice($string, 1, $index - 1);
+    $after: string.slice($string, $index + string.length($search));
+
+    @return $before + $replace + str-replace($after, $search, $replace);
+}
+
+/// map.get that fails loudly and lists the valid keys.
+@function require-key($values, $key, $label) {
+    @if not map.has-key($values, $key) {
+        @error "Unknown #{$label} `#{$key}`. Available: #{map.keys($values)}.";
+    }
+
+    @return map.get($values, $key);
+}

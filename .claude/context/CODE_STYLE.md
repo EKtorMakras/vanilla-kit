@@ -1,18 +1,139 @@
-# Code style
+# Code Style Principles
 
-Adapted from DRAXIS Core UI's clarity-first conventions for vanilla JS and SCSS.
+Adapted from the DRAXIS Core UI code style for a vanilla JavaScript + SCSS package.
+Applies to `scss/`, `src/` and `playground/`. A hook blocks edits there until this file is read.
 
-- Prefer readable names, early returns and explicit dependencies.
-- Four spaces, double quotes, semicolons, LF, 120 columns; Prettier owns formatting.
-- ESLint owns correctness. No Vue, framework, Docker or monorepo rules.
-- One file per cohesive utility group. Split only when size or reuse justifies it.
-- Plain ESM with explicit `.js` extensions and relative internal imports. No consumer aliases.
-- Imports must not access the DOM. Browser-only work happens inside functions.
-- Document behavior, units, null/error handling and non-obvious constraints.
-- Use section comments only for meaningful groups, not every short function.
-- SCSS uses namespaced `@use`, modern Sass modules and keyword arguments for longer mixin calls.
-- Public SCSS contains definitions only. No global selectors, resets, fonts or generated classes.
+## Global Coding Principles
+
+### 1. Clarity First
+
+- Prefer readability over cleverness.
+- Code must be understandable without external explanation.
+- Avoid implicit behavior and hidden side effects.
+- Use descriptive naming.
+- Avoid single-letter variables — use descriptive names even in short scopes (e.g. `step` not `i`, `color` not `c`).
+
+### 2. Keep Structure Flat
+
+- Prefer early returns.
+- Avoid deep nesting where we can, including nested loops and nested `if` statements.
+
+    ```js
+    // ✗ Don't
+    for (const source of sources) {
+        for (const device of source.devices) {
+            if (device.active) {
+                // ...
+            }
+        }
+    }
+
+    // ✓ Do
+    for (const device of activeDevices(sources)) {
+        // ...
+    }
+    ```
+
+- Inside a loop, prefer a guard (`continue` / `@if … { … }` extracted to a function) over an `if` that wraps the whole body.
+- Avoid complex inline expressions.
+- Extract non-trivial logic into named functions.
+- Separate distinct logical steps inside a function body with a blank line, the way a paragraph break separates ideas in prose.
+
+    ```js
+    // ✗ Don't
+    if (!isPanel(node)) continue;
+    const primary = resolveThemeColor(theme);
+    node.querySelectorAll("a").forEach((link) => applyLinkStyle(link, primary));
+
+    // ✓ Do
+    if (!isPanel(node)) continue;
+
+    const primary = resolveThemeColor(theme);
+
+    node.querySelectorAll("a").forEach((link) => applyLinkStyle(link, primary));
+    ```
+
+### 3. Intentional Abstraction
+
+- Extract logic when it represents a reusable concept (utilities, helpers, domain logic).
+- Prefer placing generic or conceptual functionality in dedicated files.
+- Abstraction is encouraged when it improves clarity or separation — not only when repetition exists.
+- Avoid abstractions that add indirection without improving structure.
+- A mixin or function must add behavior, not rename CSS. No wrappers that only forward one property.
+
+### 4. No Magic Values
+
+- Avoid magic numbers and strings.
+- Use constants or configuration objects.
+- Group related configuration together. In SCSS, defaults live in `scss/_config.scss`.
+
+### 5. Separation of Concerns
+
+- Separate data logic from presentation.
+- Keep functions focused on one responsibility.
+- Avoid mixing unrelated concerns in a single file.
+
+### 6. Predictability Over Cleverness
+
+- Favor predictable patterns.
+- Avoid smart shortcuts that reduce clarity.
+- Prefer explicit code over implicit behavior.
+
+### 7. Comments
+
+- Comments explain **why**, not what — well-named code already says what it does.
+- Keep comments as short and declarative as possible. If a comment genuinely needs more than one line, format it as a proper multiline comment rather than stretching a single line.
+- A file's own top-of-file intro comment is a `/** */` block in JS and a `///` block in SCSS, never stacked `//` lines. Keep it tight.
+- Don't add a comment when the code is already self-explanatory.
+- When a comment makes more than one point, format it as a bulleted list — one point per bullet, each a short declarative sentence ending with a period — instead of a dense flowing paragraph.
+- Avoid commenting a single declaration — prefer a self-explanatory name. Only add one when truly needed, with a blank line before and after.
+- Public functions and mixins get a short usage comment: an example call and its result.
+
+---
+
+## Library Boundaries
+
+- Never touch `window`, `document`, `localStorage` or other browser-only APIs at module load time. Browser work happens inside functions.
+- Sass imports emit no CSS. Public SCSS contains definitions only: no global selectors, resets, fonts or generated classes.
 - Consumer selectors, palette, theme and component variants belong to the consumer.
-- Keep button/surface helpers small; avoid wrappers that merely rename every CSS property.
-- Use ordinary CSS after a mixin for one-off styles. Avoid building a configuration language.
+- Plain ESM with explicit `.js` extensions and relative internal imports. No consumer aliases.
+
+---
+
+## Structural Separation Comments
+
+Use separation comments to visually structure files with multiple logical groups:
+
+```js
+// ======== Section Name ======== //
+```
+
+- Files that have both private and public members use exactly two major sections, in this order:
+  `// ======== Private ======== //` (private constants, variables, helpers) and `// ======== Public ======== //`.
+  Imports and module-level constants stay above them. Never interleave private and public members.
+- Private means: SCSS members starting with `-`, JS functions that are not exported.
+- Micro comments (sub-groups within a section, e.g. `// *** Buttons` under Public) use `// *** Label`.
+- Sections must represent meaningful conceptual groups — not individual functions or single lines.
+- Do NOT add separation comments in small or simple files.
+- No empty line between a separation comment and the code it introduces.
+
+---
+
+## SCSS
+
+- Modern Sass modules only: namespaced `@use`, `@forward`, `sass:*` modules. No global built-ins (`map-get`, `str-index`…).
+- One topic per flat partial; a topic's functions and mixins live together.
+- Private members start with `-`. Helpers shared between partials live in `_internal.scss`, which is not forwarded.
+- Use keyword arguments for longer mixin calls.
+- Use ordinary CSS after a mixin for one-off styles. Avoid building a configuration language out of maps.
+- Validate public input with `@error` messages that name the bad value and the valid options.
+
+---
+
+## Formatting and Checks
+
+- Four spaces, double quotes, semicolons, LF, 120 columns; Prettier owns formatting.
+- ESLint owns correctness.
+- Use multiline formatting for maps/objects with more than one key when the line exceeds ~80 characters.
 - Test API boundaries, failures and regressions. No tests that merely mirror implementation.
+- Run `pnpm check` before finishing.

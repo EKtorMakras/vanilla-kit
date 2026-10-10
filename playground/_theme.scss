@@ -1,9 +1,9 @@
-@use "../scss/config" with (
-    $space-unit: 0.25rem,
-    $radius: 0.85rem
+@use "../scss" as kit with (
+    $focus-color: var(--accent)
 );
-@use "../scss" as kit;
 :root {
+    @include kit.properties;
+    @include kit.custom-properties(kit.color-tokens("brand", kit.color-scale(#7357e8)), "clr-");
     @include kit.custom-properties(
         (
             bg: #f5f4f0,
@@ -12,7 +12,7 @@
             muted: #686671,
             line: #e6e4ec,
             accent: #7357e8,
-            accent-hover: #5640ba,
+            accent-fg: #fff,
         )
     );
     color-scheme: light;

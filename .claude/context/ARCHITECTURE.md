@@ -1,10 +1,14 @@
 # Architecture
 
-`scss/_index.scss` is the public Sass API. Each topic lives in a flat partial.
-`scss/_config.scss` exposes a few !default tokens. Configure before importing tools.
-No styles dispatcher, class generator, automatic reset or built-in palette.
+`scss/_index.scss` is the public Sass API. Each topic lives in one flat partial that holds both its
+functions and mixins (`_color`, `_tokens`, `_layout`…). `scss/_config.scss` holds every !default setting;
+configure it with `@use … with (…)` on the first import. `_internal.scss` is private and not forwarded.
+Tokens are emitted only by an explicit `@include properties`. Accessors return `var(--x, fallback)`.
+`scss/palettes/` is opt-in and not forwarded. No class generator, automatic reset or lookup layers
+(prefix/default maps, `get-*` functions).
 
-`src/index.js` exports the nine existing JS utility families. Subpath imports select a family.
+`src/js/index.js` is the single JS barrel for the nine utility families; there are no per-family subpath exports.
+`sideEffects: false` lets bundlers drop unused utilities from the barrel.
 Chroma.js supports color math; Day.js supports dates. They are runtime dependencies.
 Date setup installs relativeTime and Greek locale; formatting uses instance locale.
 The retained color helpers use --clr-* variables and explicit clearCssVariableCache after theme changes.
@@ -13,9 +17,9 @@ The retained color helpers use --clr-* variables and explicit clearCssVariableCa
 `pnpm build` builds this demo, not a precompiled Sass library. Package files are SCSS and ESM source.
 `pnpm pack` produces a local installable archive. No bundling step is needed for source exports.
 
-Scope: this is a new, deliberately smaller SCSS API, not a drop-in migration of the Big starter.
-All nine JS utility families were ported; older Sass APIs, palettes, class generators,
-app-specific layouts and default components stay in the original starter.
+Scope: a simplified API distilled from the Big starter, not a drop-in migration (see docs/SCSS_REORG_PLAN.md).
+All nine JS utility families were ported; class generators and app-specific layouts
+(header, nav, sidebar, footer) stay in the original starter.
 The original starter and company repositories are unchanged.
 
 From Core UI we adopt curated exports, package boundaries, a consumer playground,

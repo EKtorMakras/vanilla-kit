@@ -1,0 +1,129 @@
+@use "sass:list";
+@use "sass:map";
+@use "sass:meta";
+@use "sass:string";
+@use "assets";
+@use "tokens";
+
+// ======== Private ======== //
+$-gradient-types: linear, radial, conic;
+
+$-opposite-sides: (
+    up: bottom,
+    down: top,
+    left: right,
+    right: left,
+);
+
+// A bare file name such as "hero.jpg", as opposed to url(…) or a gradient.
+@function -is-file-name($image) {
+    @return meta.type-of($image) == string and not string.index($image, "(");
+}
+
+// ======== Public ======== //
+/// @include gradient((red 10%, blue 90%), 45deg) → background-image: linear-gradient(…)
+/// - $type: linear | radial | conic.
+@mixin gradient($colors, $direction: to right, $type: linear) {
+    @if not list.index($-gradient-types, $type) {
+        @error "gradient() type must be linear, radial or conic, got `#{$type}`.";
+    }
+
+    background-image: #{$type}-gradient($direction, list.join((), $colors, $separator: comma));
+}
+
+/// @include stripes((red, white, blue)) → equal hard-edged bands
+@mixin stripes($colors, $direction: to right) {
+    $count: list.length($colors);
+    $stops: ();
+
+    @for $index from 1 through $count {
+        $band: list.nth($colors, $index) calc(100% * ($index - 1) / $count) calc(100% * $index / $count);
+        $stops: list.append($stops, $band, comma);
+    }
+
+    background-image: linear-gradient($direction, $stops);
+}
+
+/// @include triangle(10px, up, red) → CSS border triangle
+@mixin triangle($size, $direction, $color) {
+    @if not map.has-key($-opposite-sides, $direction) {
+        @error "triangle() direction must be up, down, left or right, got `#{$direction}`.";
+    }
+
+    width: 0;
+    height: 0;
+    border: $size solid transparent;
+    border-#{map.get($-opposite-sides, $direction)}-color: $color;
+}
+
+/// @include scrollbar($size: 6px) → styled scrollbar (WebKit), thin colored scrollbar elsewhere
+@mixin scrollbar(
+    $thumb: rgb(0 0 0 / 15%),
+    $thumb-hover: rgb(0 0 0 / 25%),
+    $track: rgb(0 0 0 / 5%),
+    $size: 0.5rem,
+    $radius: 0.25rem
+) {
+    &::-webkit-scrollbar {
+        inline-size: $size;
+        block-size: $size;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: $thumb;
+        border-radius: $radius;
+
+        &:hover {
+            background: $thumb-hover;
+        }
+    }
+
+    &::-webkit-scrollbar-track {
+        background: $track;
+        border-radius: $radius;
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+        scrollbar-color: $thumb $track;
+        scrollbar-width: thin;
+    }
+}
+
+/// @include bg-image("hero.jpg") → covering background from image-path(); url() or gradients are used as given
+@mixin bg-image($image, $size: cover, $position: center) {
+    @if -is-file-name($image) {
+        $image: assets.image-path($image);
+    }
+
+    background-image: $image;
+    background-size: $size;
+    background-position: $position;
+    background-repeat: no-repeat;
+}
+
+/// @include overlay(rgb(0 0 0 / 50%)) → tinted layer between the background and the content
+@mixin overlay($background: rgb(0 0 0 / 30%), $pseudo: after) {
+    position: relative;
+    isolation: isolate;
+
+    &::#{$pseudo} {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: $background;
+        border-radius: inherit;
+        pointer-events: none;
+    }
+}
+
+/// @include transition(color background-color) → each property with the same duration and easing
+@mixin transition($properties: all, $duration: tokens.duration(), $easing: tokens.ease()) {
+    $parts: ();
+
+    @each $property in $properties {
+        $parts: list.append($parts, $property $duration $easing, comma);
+    }
+
+    transition: $parts;
+}

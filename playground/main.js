@@ -1,24 +1,53 @@
+/** Playground controls: theme toggle, live accent, palette readout and a string utility demo. */
+import "@mdi/font/css/materialdesignicons.css";
 import "./style.scss";
-import { truncateString } from "../src/strings.js";
-import { darkenColor } from "../src/colors.js";
+import { clearCssVariableCache, getHexColor, truncateString } from "../src/js/index.js";
 
+const PALETTE_STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+const TRUNCATE_LENGTH = 28;
+
+const root = document.documentElement;
 const themeButton = document.querySelector("#theme-toggle");
-const accent = document.querySelector("#accent");
+const accentInput = document.querySelector("#accent");
 const textInput = document.querySelector("#sample-text");
 
-themeButton.addEventListener("click", () => {
-    const dark = document.documentElement.dataset.theme !== "dark";
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
-    themeButton.setAttribute("aria-pressed", String(dark));
-    themeButton.textContent = dark ? "Light theme" : "Dark theme";
-});
-accent.addEventListener("input", () => {
-    document.documentElement.style.setProperty("--accent", accent.value);
-    document.documentElement.style.setProperty("--accent-hover", darkenColor(accent.value, 0.6));
-    document.querySelector("#accent-value").textContent = accent.value;
-});
-function updateText() {
-    document.querySelector("#text-result").textContent = truncateString(textInput.value, 28);
+function toggleTheme() {
+    const isDark = root.dataset.theme !== "dark";
+
+    root.dataset.theme = isDark ? "dark" : "light";
+    themeButton.setAttribute("aria-pressed", String(isDark));
+    themeButton.textContent = isDark ? "Light theme" : "Dark theme";
+    clearCssVariableCache();
 }
+
+function updateAccent() {
+    root.style.setProperty("--accent", accentInput.value);
+    document.querySelector("#accent-value").textContent = accentInput.value;
+}
+
+function createSwatch(step) {
+    const swatch = document.createElement("div");
+
+    swatch.className = "swatch";
+    swatch.style.backgroundColor = `var(--clr-brand-${step})`;
+    swatch.style.color = `var(--clr-brand-${step}-fg)`;
+    swatch.textContent = `${step} · ${getHexColor(`brand-${step}`) ?? "—"}`;
+
+    return swatch;
+}
+
+function renderPalette() {
+    document.querySelector("#palette").replaceChildren(...PALETTE_STEPS.map(createSwatch));
+}
+
+function updateText() {
+    document.querySelector("#text-result").textContent = truncateString(textInput.value, TRUNCATE_LENGTH);
+}
+
+themeButton.addEventListener("click", toggleTheme);
+accentInput.addEventListener("input", updateAccent);
 textInput.addEventListener("input", updateText);
+
+updateAccent();
+renderPalette();
 updateText();

@@ -1,0 +1,174 @@
+/// Buttons and surfaces. Each mixin styles your selector; it never creates classes.
+/// - A Sass color (#7357e8): hover is shaded and the text uses fg-color(), at compile time.
+/// - A token name (brand-500): var(--clr-brand-500), text var(--clr-brand-500-fg), hover via color-mix().
+/// - Any other CSS value (var(--accent)) is used as given; pass the text colors yourself.
+@use "sass:list";
+@use "sass:map";
+@use "sass:meta";
+@use "sass:string";
+@use "a11y";
+@use "color";
+@use "config";
+@use "internal";
+@use "tokens";
+
+// ======== Private ======== //
+$-button-variants: filled, outlined;
+
+// → (background, text, hover-background, hover-text). Text is null when it cannot be derived.
+@function -paint($value) {
+    @if meta.type-of($value) == color {
+        @return -sass-paint($value);
+    }
+
+    @if -is-token-name($value) {
+        @return -token-paint($value);
+    }
+
+    @return -paint-map($value, null, -darken-variable($value), null);
+}
+
+@function -sass-paint($value) {
+    $hover: color.shade($value, config.$hover-darken);
+
+    @return -paint-map($value, -best-fg($value), $hover, -best-fg($hover));
+}
+
+@function -token-paint($name) {
+    $background: var(--clr-#{$name});
+    $text: var(--clr-#{$name}-fg);
+
+    @return -paint-map($background, $text, -darken-variable($background), $text);
+}
+
+@function -paint-map($background, $text, $hover-background, $hover-text) {
+    @return (background: $background, text: $text, hover-background: $hover-background, hover-text: $hover-text);
+}
+
+// Buttons always pick the better text color instead of failing on mid-tone backgrounds.
+@function -best-fg($background) {
+    @return color.fg-color($background, $min-contrast: 1);
+}
+
+@function -is-token-name($value) {
+    @return meta.type-of($value) == string and not string.index($value, "(");
+}
+
+@function -darken-variable($value) {
+    @return color-mix(in srgb, #{$value}, black #{config.$hover-darken});
+}
+
+@mixin -hover {
+    &:hover:not(:disabled, [aria-disabled="true"]) {
+        @content;
+    }
+}
+
+@mixin -btn-colors($color, $variant, $text, $hover-text) {
+    @if $variant == filled {
+        @include -btn-filled(-paint($color), $text, $hover-text);
+    } @else {
+        @include -btn-outlined(-paint($color), $text, $hover-text);
+    }
+}
+
+@mixin -btn-filled($paint, $text, $hover-text) {
+    background-color: map.get($paint, background);
+    color: $text or map.get($paint, text);
+
+    @include -hover {
+        background-color: map.get($paint, hover-background);
+        color: $hover-text or $text or map.get($paint, hover-text);
+    }
+}
+
+// Outlined text uses the color itself and fills with it on hover.
+@mixin -btn-outlined($paint, $text, $hover-text) {
+    background-color: transparent;
+    border-color: map.get($paint, background);
+    color: $text or map.get($paint, background);
+
+    @include -hover {
+        background-color: map.get($paint, background);
+        color: $hover-text or map.get($paint, text);
+    }
+}
+
+// ======== Public ======== //
+// *** Buttons
+/// @include btn(brand-500) → filled button; btn(#7357e8, outlined, $size: sm) → outlined.
+/// - Without $color only layout, size, focus and disabled state are emitted; add your own colors.
+/// - $variant: filled | outlined.
+/// - $text and $hover-text override the derived text colors.
+@mixin btn(
+    $color: null,
+    $variant: filled,
+    $size: md,
+    $text: null,
+    $hover-text: null,
+    $radius: tokens.radius(md),
+    $shadow: null
+) {
+    @if not list.index($-button-variants, $variant) {
+        @error "btn() variant must be one of #{$-button-variants}, got `#{$variant}`.";
+    }
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    font: inherit;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    border-radius: $radius;
+    box-shadow: $shadow;
+    transition-property: background-color, color, border-color, box-shadow;
+    transition-duration: tokens.duration(fast);
+    transition-timing-function: tokens.ease();
+
+    @include btn-size($size);
+    @include a11y.focus-ring();
+
+    @if $color {
+        @include -btn-colors($color, $variant, $text, $hover-text);
+    }
+
+    &:disabled,
+    &[aria-disabled="true"] {
+        opacity: config.$disabled-opacity;
+        cursor: not-allowed;
+    }
+}
+
+/// @include btn-size(sm) → padding and font size from $button-sizes
+@mixin btn-size($size) {
+    $values: internal.require-key(config.$button-sizes, $size, "button size");
+
+    padding: map.get($values, padding);
+    font-size: tokens.fs(map.get($values, font-size));
+}
+
+// *** Surfaces
+/// @include surface(var(--panel), $border: 1px solid var(--line)) → box; null arguments emit nothing
+@mixin surface(
+    $background: null,
+    $color: null,
+    $padding: tokens.space(6),
+    $radius: tokens.radius(md),
+    $border: null,
+    $shadow: null
+) {
+    background: $background;
+    color: $color;
+    padding: $padding;
+    border-radius: $radius;
+    border: $border;
+    box-shadow: $shadow;
+}
+
+/// @include card(var(--panel)) → surface with a larger radius and a shadow
+@mixin card($background: null, $padding: tokens.space(6), $radius: tokens.radius(lg), $shadow: tokens.shadow(md)) {
+    @include surface($background, $padding: $padding, $radius: $radius, $shadow: $shadow);
+}

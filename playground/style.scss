@@ -121,20 +121,24 @@ h2 {
     @include kit.cluster(0.75rem);
 }
 .primary-button {
-    @include kit.button(var(--accent), white, var(--accent-hover), $focus: var(--accent));
+    @include kit.btn(var(--accent), $text: var(--accent-fg));
     font-weight: 650;
+}
+.brand-button {
+    @include kit.btn(brand-600, outlined);
 }
 .outline-button,
 .theme-toggle {
-    @include kit.button(
-        $color: var(--text),
-        $border: 1px solid var(--line),
-        $hover-background: var(--bg),
-        $focus: var(--accent)
-    );
+    @include kit.btn;
+    border-color: var(--line);
+    color: var(--text);
+
+    &:hover {
+        background-color: var(--bg);
+    }
 }
 .theme-toggle {
-    font-size: 0.8rem;
+    @include kit.btn-size(sm);
 }
 .color-control {
     @include kit.cluster(0.75rem);
@@ -162,7 +166,11 @@ pre {
 }
 .sample-card {
     @include kit.surface(var(--bg), $border: 1px solid var(--line));
-    @include kit.stack(0.75rem);
+    @include kit.stack(kit.space(3));
+}
+.sample-card--raised {
+    @include kit.card(var(--bg), $shadow: kit.shadow(lg));
+    @include kit.stack(kit.space(3));
 }
 .card-number {
     color: var(--accent);
@@ -200,4 +208,32 @@ footer {
     padding-block: 1rem 3rem;
     color: var(--muted);
     font-size: 0.75rem;
+}
+
+.palette {
+    @include kit.grid(8rem, 0.5rem);
+    margin-block: 1.5rem;
+}
+.swatch {
+    padding: 1.25rem 0.7rem;
+    border-radius: 0.5rem;
+    font: 0.8rem/1.6 monospace;
+    overflow-wrap: anywhere;
+}
+
+.socials {
+    @include kit.cluster(kit.space(3));
+    margin-block: 1.5rem;
+}
+.social {
+    @include kit.social-icon(github, lg, $background: var(--bg));
+}
+.social--official {
+    @include kit.social-icon(instagram, lg, $official: true, $background: var(--bg));
+}
+.social--linkedin {
+    @include kit.social-icon(linkedin, lg, $official-on-hover: true, $background: var(--bg));
+}
+.social--youtube {
+    @include kit.social-icon(youtube, lg, $official-on-hover: true, $background: var(--bg));
 }
