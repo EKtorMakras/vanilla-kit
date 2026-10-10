@@ -43,3 +43,10 @@ test("Custom steps and names stay consumer owned", () => {
     expect(result).toContain("--accent-pale-fg:");
     expect(result).not.toContain("--accent-500");
 });
+
+test("Scales keep the base notation and print whole rgb channels, so JS color parsers can read them", () => {
+    const result = css('.x { @include kit.custom-properties(kit.color-scale(hsl(173, 58%, 39%)), "s-"); }');
+
+    expect(result).toContain("--s-500: hsl(173, 58%, 39%)");
+    expect(result).not.toMatch(/rgb\([^)]*\./);
+});

@@ -17,6 +17,7 @@
     @return math.round(color.channel($value, $name, $space: rgb));
 }
 
+// Validates only: the color keeps its original notation, so the scale's base step prints as written.
 @function -opaque-srgb($value) {
     @if meta.type-of($value) != color {
         @error "Expected an opaque sRGB color, not a CSS variable or string: `#{$value}`.";
@@ -26,7 +27,7 @@
         @error "Contrast requires an opaque color in the sRGB gamut. Composite alpha over its background first.";
     }
 
-    @return color.to-space($value, rgb);
+    @return $value;
 }
 
 @function -linearize($channel) {

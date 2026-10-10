@@ -143,7 +143,7 @@ import { arrChunk, formatDate, truncateString } from "@emakras/vanilla-kit";
 pnpm check
 pnpm pack --pack-destination /tmp
 # From another project:
-pnpm add /tmp/emakras-vanilla-kit-0.2.0.tgz
+pnpm add /tmp/emakras-vanilla-kit-0.2.1.tgz
 ```
 
 The archive contains only SCSS, JS and package documentation. Vite, the tests and the playground are
@@ -151,7 +151,7 @@ development tools; no library build or registry is needed for a local install.
 The package stays private. It is distributed from GitHub through version tags, without npm publish.
 
 ```sh
-pnpm add "git+ssh://git@github.com/EKtorMakras/vanilla-kit.git#v0.2.0"
+pnpm add "git+ssh://git@github.com/EKtorMakras/vanilla-kit.git#v0.2.1"
 ```
 
 The SCSS API is a simplified version of the Big starter, not a compatible copy. Class generators and the
