@@ -13,12 +13,12 @@ Status: **done** (2026-10-10). Record of what the restructure kept, merged and r
 
 ## Structure
 
-One topic per flat file; functions and mixins of a topic live together. No `functions/`, `mixins/`,
+One folder per topic (`_index` → `_public`, helpers in `_internal`); shared helpers in `utils/`. No `functions/`, `mixins/`,
 `colors/` or `presets/` folders. `internal/` and `palettes/` are not forwarded by `_index.scss`.
 
 ```
-_config  _units  _color  _tokens  _media  _layout  _a11y  _typography
-_decoration  _assets  _components  _social  internal/_index  palettes/_tailwind
+config/  units/  color/  tokens/  theme/  media/  layout/  a11y/  reset/  typography/
+decoration/  assets/  components/  social/  utils/  palettes/_tailwind
 ```
 
 ## Kept, merged, removed

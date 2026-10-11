@@ -65,7 +65,7 @@ Applies to `scss/`, `src/` and `playground/`. A hook blocks edits there until th
 
 - Avoid magic numbers and strings.
 - Use constants or configuration objects.
-- Group related configuration together. In SCSS, defaults live in `scss/_config.scss`.
+- Group related configuration together. In SCSS, defaults live in `scss/config/_public.scss`.
 
 ### 5. Separation of Concerns
 
@@ -108,8 +108,9 @@ Use separation comments to visually structure files with multiple logical groups
 // ======== Section Name ======== //
 ```
 
-- Files that have both private and public members use exactly two major sections, in this order:
+- JS files that have both private and public members use exactly two major sections, in this order:
   `// ======== Private ======== //` (private constants, variables, helpers) and `// ======== Public ======== //`.
+  SCSS separates them by file instead (see SCSS).
   Imports and module-level constants stay above them. Never interleave private and public members.
 - Private means: SCSS members starting with `-`, JS functions that are not exported.
 - Micro comments (sub-groups within a section, e.g. `// *** Buttons` under Public) use `// *** Label`.
@@ -122,8 +123,13 @@ Use separation comments to visually structure files with multiple logical groups
 ## SCSS
 
 - Modern Sass modules only: namespaced `@use`, `@forward`, `sass:*` modules. No global built-ins (`map-get`, `str-index`…).
-- One topic per flat partial; a topic's functions and mixins live together.
-- Private members start with `-`. Helpers shared between partials live in `internal/_index.scss` (`@use "internal"`), which is neither forwarded nor exported.
+- One folder per topic: `_index.scss` only forwards `_public.scss`; `_internal.scss` holds that topic's helpers.
+- `_public.scss` is the API: it contains public members only and reads helpers as `internal.name(…)`.
+- Generic helpers used by several topics live in `utils/` (one file per concern), neither forwarded nor exported.
+- Internal helpers have no `-`/`_` prefix: Sass would make them private to their file. The `internal.`/`utils.`
+  namespace marks them at every call site. Use `-` only for a member used inside its own file.
+- An internal file must not call its own topic's public members (that would be a module cycle); move shared
+  logic into the internal file or into `utils/`.
 - Use keyword arguments for longer mixin calls.
 - Use ordinary CSS after a mixin for one-off styles. Avoid building a configuration language out of maps.
 - Validate public input with `@error` messages that name the bad value and the valid options.

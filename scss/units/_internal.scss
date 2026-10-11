@@ -1,0 +1,21 @@
+/// Helpers of the units topic. Not forwarded: the public API is _public.scss.
+@use "sass:math";
+@use "sass:meta";
+
+$root-font-size: 16px;
+
+@function to-px($value) {
+    @if meta.type-of($value) != number {
+        @error "Expected a pixel length or a unitless number, got `#{$value}`.";
+    }
+
+    @if math.is-unitless($value) {
+        @return $value * 1px;
+    }
+
+    @if math.unit($value) != "px" {
+        @error "Expected a pixel length or a unitless number, got `#{$value}`.";
+    }
+
+    @return $value;
+}

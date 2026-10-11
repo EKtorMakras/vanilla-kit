@@ -20,12 +20,13 @@ Open the Vite URL. The playground shows buttons, layout, tokens, social icons, t
 
 | I want to…                             | File                                                   |
 | -------------------------------------- | ------------------------------------------------------ |
-| Change defaults (breakpoints, tokens…) | `scss/_config.scss`                                    |
-| Find an SCSS tool                      | `scss/_<topic>.scss` (see the API table below)         |
+| Change defaults (breakpoints, tokens…) | `scss/config/_public.scss`                             |
+| Find an SCSS tool                      | `scss/<topic>/_public.scss` (see the API table below)  |
 | Configure the example as a consumer    | `playground/_theme.scss`                               |
 | Write my own buttons/cards             | `playground/style.scss`                                |
 | Add a JavaScript utility               | `src/js/utils/<group>/`, export from `src/js/index.js` |
 | Read the AI / code style instructions  | `CLAUDE.md`, `.claude/context/`                        |
+| See every export with its arguments    | `docs/API.md` (copy it into consumer projects)         |
 
 ## SCSS in a consumer
 
@@ -88,6 +89,10 @@ Configure the kit once, in a settings file, and import that file everywhere:
 
 - No `@use` emits CSS on its own; without an `@include` there are no classes.
 - A theme that sets a palette name (`dark: (primary: #a594f9)`) re-tints that whole scale for the theme.
+- Any number of themes works; switch with `document.documentElement.dataset.theme = "sepia"`. Add
+  `color-scheme: light | dark` to a theme so scrollbars and form controls match (automatic for themes named light/dark).
+- Status colors (`success`, `warning`, `error`, `info` from `$status-colors`) are palettes too: `--clr-success-50…950`
+  and `-fg` colors. Replace one in `$colors` (`error: #b00020`) and change it per theme like primary (`dark: (success: #66bb6a)`).
 - Variable prefixes (`clr`, `space`, `radius`…) are configured in `$prefixes`; `kit.color()` and the accessors follow them.
 - The settings file must be the first place the kit is loaded, otherwise Sass refuses the configuration.
 - Overriding a map (e.g. `$breakpoints`) replaces the whole map, so list every key.
@@ -97,7 +102,7 @@ Configure the kit once, in a settings file, and import that file everywhere:
 ### Tokens
 
 `kit.theme` (or `kit.properties` for tokens only) emits `--space-1…16`, `--radius-*`, `--shadow-*`, `--fs-*`, `--fw-*`, `--duration-*`,
-`--ease-*`, `--z-*`, `--clr-success|warning|error|info`, `--container` and `--gutter`.
+`--ease-*`, `--z-*`, `--container` and `--gutter`.
 Accessors return `var(--name, fallback)`, so they work even without `properties`.
 An unknown key is a compile error that lists the available keys. Sizes assume a 16px root.
 
@@ -117,32 +122,73 @@ An unknown key is a compile error that lists the available keys. Sizes assume a 
 
 ### Tailwind palette (optional)
 
+The full Tailwind v3.4 palette (22 hues, 50–950) as ready-made scales. Register all of it or only the hues you need,
+next to your own colors; the exact Tailwind values are kept and every step gets a readable `-fg` color.
+
 ```scss
+// styles/_settings.scss
+@use "sass:map";
 @use "@emakras/vanilla-kit/scss/palettes/tailwind";
 
-:root {
-    @include kit.custom-properties(tailwind.$colors, "clr-"); // --clr-sky-500, …
-}
+@forward "@emakras/vanilla-kit/scss" with (
+    $colors: map.merge(
+            tailwind.$colors,
+            (
+                primary: #7357e8,
+            )
+        ),
+    // or (primary: …, slate: map.get(tailwind.$colors, slate))
+    $themes: (
+            light: (
+                surface: slate-50,
+                text: slate-900,
+                accent: primary-500,
+            ),
+        )
+);
 ```
+
+Every palette under `scss/palettes/` has the same shape, so several can be combined. Pass a list to `$colors`:
+the maps are merged in order, and a hue defined twice fails the build instead of silently replacing the other one.
+
+```scss
+@use "sass:map";
+@use "@emakras/vanilla-kit/scss/palettes/tailwind";
+// @use "@emakras/vanilla-kit/scss/palettes/<another>";
+
+$colors: (
+    tailwind.$colors,
+    // all hues of one palette
+    // (teal: map.get(another.$colors, teal)), // or single hues of another
+    (
+            primary: #7357e8,
+        ) // and your own colors
+);
+```
+
+To keep two hues with the same name, rename one: `(md-red: map.get(another.$colors, red))`.
+
+A `$themes` value shaped like a palette token (`slate-50`, `primary-500-fg`) must exist in `$colors`; otherwise the build
+fails instead of emitting invalid CSS.
 
 ## Public Sass API
 
-| File          | Functions / mixins                                                                                                                                                                |
+| Topic         | Functions / mixins                                                                                                                                                                |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `_config`     | every `!default`: `$breakpoints`, `$space-unit`, `$radius-scale`, `$shadows`, `$font-sizes`, `$button-sizes`, `$social-colors`…                                                   |
-| `_units`      | `rem(24px)`, `em(24px, $base)`, `strip-unit(3rem)`                                                                                                                                |
-| `_color`      | `tint`, `shade`, `luminance`, `contrast`, `fg-color`, `color-scale`, `color-tokens`                                                                                               |
-| `_tokens`     | `properties`, `custom-properties(map, prefix)`, `space(n)`, `radius`, `shadow`, `fs`, `fw`, `duration`, `ease`, `z`                                                               |
-| `_theme`      | `theme` (emits tokens, `$colors` palettes and `$themes`), `color(name)`                                                                                                           |
-| `_media`      | `respond(md)`, `respond-below(md)`, `respond-between(sm, lg)`, `reduced-motion`, `hover`                                                                                          |
-| `_layout`     | `flex`, `stack`, `cluster`, `grid($min, $gap, $max-columns)`, `columns($count: 12)`, `span($count, $start)`, `container`, `center(grid\|flex\|absolute)`, `full-bleed`, `section` |
-| `_a11y`       | `focus-ring`, `visually-hidden`                                                                                                                                                   |
-| `_reset`      | `reset($layer: reset)`: opt-in modern reset, emitted only where you include it                                                                                                    |
-| `_typography` | `truncate($lines)`, `link-underline`                                                                                                                                              |
-| `_decoration` | `gradient`, `stripes`, `triangle`, `scrollbar`, `bg-image`, `overlay`, `transition`                                                                                               |
-| `_assets`     | `asset`, `image-path`, `icon-path`, `svg-url`                                                                                                                                     |
-| `_components` | `btn($color, $variant: filled\|outlined, $size)`, `btn-size`, `surface`, `card`                                                                                                   |
-| `_social`     | `social-icon($name, $size, $official, $official-on-hover)`, `social-color($name)`                                                                                                 |
+| `config/`     | every `!default`: `$breakpoints`, `$space-unit`, `$radius-scale`, `$shadows`, `$font-sizes`, `$button-sizes`, `$social-colors`…                                                   |
+| `units/`      | `rem(24px)`, `em(24px, $base)`, `strip-unit(3rem)`                                                                                                                                |
+| `color/`      | `tint`, `shade`, `luminance`, `contrast`, `fg-color`, `color-scale`, `color-tokens`                                                                                               |
+| `tokens/`     | `properties`, `custom-properties(map, prefix)`, `space(n)`, `radius`, `shadow`, `fs`, `fw`, `duration`, `ease`, `z`                                                               |
+| `theme/`      | `theme` (emits tokens, `$colors` palettes and `$themes`), `color(name)`                                                                                                           |
+| `media/`      | `respond(md)`, `respond-below(md)`, `respond-between(sm, lg)`, `reduced-motion`, `hover`                                                                                          |
+| `layout/`     | `flex`, `stack`, `cluster`, `grid($min, $gap, $max-columns)`, `columns($count: 12)`, `span($count, $start)`, `container`, `center(grid\|flex\|absolute)`, `full-bleed`, `section` |
+| `a11y/`       | `focus-ring`, `visually-hidden`                                                                                                                                                   |
+| `reset/`      | `reset($layer: reset)`: opt-in modern reset, emitted only where you include it                                                                                                    |
+| `typography/` | `truncate($lines)`, `link-underline`                                                                                                                                              |
+| `decoration/` | `gradient`, `stripes`, `triangle`, `scrollbar`, `bg-image`, `overlay`, `transition`                                                                                               |
+| `assets/`     | `asset`, `image-path`, `icon-path`, `svg-url`                                                                                                                                     |
+| `components/` | `btn($color, $variant: filled\|outlined, $size)`, `btn-size`, `surface`, `card`                                                                                                   |
+| `social/`     | `social-icon($name, $size, $official, $official-on-hover)`, `social-color($name)`                                                                                                 |
 
 Don't pass every CSS property through maps. A mixin covers the repeated behavior; write the rest
 as ordinary CSS next to it. `aria-disabled` also needs JS to block actions; the mixin only styles it.
@@ -170,7 +216,7 @@ import { arrChunk, formatDate, truncateString } from "@emakras/vanilla-kit";
 pnpm check
 pnpm pack --pack-destination /tmp
 # From another project:
-pnpm add /tmp/emakras-vanilla-kit-0.3.0.tgz
+pnpm add /tmp/emakras-vanilla-kit-0.3.1.tgz
 ```
 
 The archive contains only SCSS, JS and package documentation. Vite, the tests and the playground are
@@ -178,7 +224,7 @@ development tools; no library build or registry is needed for a local install.
 The package stays private. It is distributed from GitHub through version tags, without npm publish.
 
 ```sh
-pnpm add "git+ssh://git@github.com/EKtorMakras/vanilla-kit.git#v0.3.0"
+pnpm add "git+ssh://git@github.com/EKtorMakras/vanilla-kit.git#v0.3.1"
 ```
 
 The SCSS API is a simplified version of the Big starter, not a compatible copy. Class generators and the

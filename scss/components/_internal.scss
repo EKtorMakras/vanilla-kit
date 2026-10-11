@@ -1,0 +1,35 @@
+/// Helpers of the components topic. Not forwarded: the public API is _public.scss.
+@use "sass:map";
+@use "../utils";
+
+$button-variants: filled, outlined;
+
+@mixin btn-colors($color, $variant, $text, $hover-text) {
+    @if $variant == filled {
+        @include btn-filled(utils.paint($color), $text, $hover-text);
+    } @else {
+        @include btn-outlined(utils.paint($color), $text, $hover-text);
+    }
+}
+
+@mixin btn-filled($paint, $text, $hover-text) {
+    background-color: map.get($paint, background);
+    color: $text or map.get($paint, text);
+
+    @include utils.hover-enabled {
+        background-color: map.get($paint, hover-background);
+        color: $hover-text or $text or map.get($paint, hover-text);
+    }
+}
+
+// Outlined text uses the color itself and fills with it on hover.
+@mixin btn-outlined($paint, $text, $hover-text) {
+    background-color: transparent;
+    border-color: map.get($paint, background);
+    color: $text or map.get($paint, background);
+
+    @include utils.hover-enabled {
+        background-color: map.get($paint, background);
+        color: $hover-text or map.get($paint, text);
+    }
+}

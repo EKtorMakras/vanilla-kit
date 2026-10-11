@@ -7,14 +7,21 @@ const loadPaths = [fileURLToPath(new URL("./", import.meta.url))];
 const css = (source) => compileString(source, { loadPaths }).css;
 const kit = (body, config = "") => css(`@use "index" as kit${config}; ${body}`);
 
-test("Every module, including palettes, imports without emitting CSS", () => {
-    const modules = readdirSync(new URL("./", import.meta.url))
-        .filter((name) => name.endsWith(".scss"))
-        .map((name) => name.slice(1, -5))
-        .concat("palettes/tailwind");
-    for (const name of modules) {
+const TOPICS = readdirSync(new URL("./", import.meta.url), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !["palettes", "utils"].includes(entry.name))
+    .map((entry) => entry.name);
+
+test("Every topic, palette and internal module imports without emitting CSS", () => {
+    for (const name of [...TOPICS, "utils", "palettes/tailwind", "index"]) {
         expect(css(`@use "${name}";`), name).toBe("");
     }
+});
+
+test("Only public members reach consumers: utils and topic internals are not forwarded", () => {
+    expect(TOPICS).toHaveLength(14);
+    expect(() => kit(".x { a: kit.paint(red); }")).toThrow(/Undefined function/);
+    expect(() => kit(".x { a: kit.require-key((a: 1), a, x); }")).toThrow(/Undefined function/);
+    expect(() => kit(".x { a: kit.breakpoint(md); }")).toThrow(/Undefined function/);
 });
 
 test("Configuration on the first import reaches tokens and layout", () => {
@@ -53,19 +60,19 @@ test("Buttons derive colors from Sass colors and token names; raw CSS values sta
     expect(sass).toContain(":hover:not(:disabled, [aria-disabled=true])");
     expect(sass).toContain(":focus-visible");
 
-    const token = kit(".x { @include kit.btn(brand-500); }");
-    expect(token).toContain("background-color: var(--clr-brand-500)");
-    expect(token).toContain("color: var(--clr-brand-500-fg)");
-    expect(token).toContain("color-mix(in srgb, var(--clr-brand-500), black 12%)");
+    const token = kit(".x { @include kit.btn(primary-500); }");
+    expect(token).toContain("background-color: var(--clr-primary-500)");
+    expect(token).toContain("color: var(--clr-primary-500-fg)");
+    expect(token).toContain("color-mix(in srgb, var(--clr-primary-500), black 12%)");
 
     const raw = kit(".x { @include kit.btn(var(--accent), $text: white); }");
     expect(raw).toMatch(/background-color: var\(--accent\);\s*color: white/);
-    const outlined = kit(".x { @include kit.btn(brand-600, outlined); }");
+    const outlined = kit(".x { @include kit.btn(primary-600, outlined); }");
     expect(outlined).toMatch(
-        /background-color: transparent;\s*border-color: var\(--clr-brand-600\);\s*color: var\(--clr-brand-600\)/
+        /background-color: transparent;\s*border-color: var\(--clr-primary-600\);\s*color: var\(--clr-primary-600\)/
     );
     expect(outlined).toMatch(
-        /:hover[^{]*\{\s*background-color: var\(--clr-brand-600\);\s*color: var\(--clr-brand-600-fg\)/
+        /:hover[^{]*\{\s*background-color: var\(--clr-primary-600\);\s*color: var\(--clr-primary-600-fg\)/
     );
 
     const base = kit(".x { @include kit.btn; }");
@@ -167,6 +174,22 @@ test("color() reads palette, theme and status names and rejects unknown ones", (
     ).toThrow(/palette color `primary` must be a color/);
 });
 
+test("Status colors are palettes: scale and fg colors, replaced in $colors and re-tinted per theme", () => {
+    const config = ` with ($colors: (primary: #7357e8, error: #b00020), $themes: (light: (alert: success-100), dark: (success: #66bb6a)))`;
+    const result = kit("@include kit.theme; .x { @include kit.btn(warning); }", config);
+    const [root, dark] = result.split(":root[data-theme=dark]");
+
+    expect(root).toContain("--clr-success: #2e7d32");
+    expect(root).toContain("--clr-success-100:");
+    expect(root).toContain("--clr-warning-fg:");
+    expect(root).toContain("--clr-error: #b00020");
+    expect(root).not.toContain("#d32752");
+    expect(root).toContain("--clr-alert: var(--clr-success-100)");
+    expect(dark).toContain("--clr-success: #66bb6a");
+    expect(dark).toContain("--clr-success-50:");
+    expect(result).toContain("color: var(--clr-warning-fg)");
+});
+
 test("Prefixes come from config and reach tokens, theme, color() and buttons", () => {
     const config = ` with ($prefixes: (color: c, space: s, radius: r, shadow: sh, font-size: f, font-weight: w, duration: d, ease: e, z-index: zi), $colors: (primary: #7357e8))`;
     const result = kit(
@@ -180,4 +203,104 @@ test("Prefixes come from config and reach tokens, theme, color() and buttons", (
     expect(result).toContain("color: var(--c-primary)");
     expect(result).toContain("background-color: var(--c-primary-500)");
     expect(result).not.toContain("--clr-");
+});
+
+test("Ready-made scales: all of Tailwind next to a generated primary, with exact values and fg colors", () => {
+    const result = css(`
+        @use "sass:map";
+        @use "palettes/tailwind";
+        @use "index" as kit with (
+            $colors: map.merge(tailwind.$colors, (primary: #7357e8)),
+            $themes: (light: (surface: slate-50, text: slate-900, edge: transparent, ink: currentColor))
+        );
+        @include kit.theme;
+        .x { color: kit.color(sky-500); }
+    `);
+
+    expect(result).toContain("--clr-slate-50: #f8fafc");
+    expect(result).toContain("--clr-pink-200: #fbcfe8");
+    expect(result).toContain("--clr-sky: #0ea5e9");
+    expect(result).toContain("--clr-fuchsia-950-fg:");
+    expect(result).toContain("--clr-primary-500: #7357e8");
+    expect(result).toContain("--clr-surface: var(--clr-slate-50)");
+    expect(result).toContain("--clr-edge: transparent");
+    expect(result).toContain("--clr-ink: currentColor");
+    expect(result).toContain("color: var(--clr-sky-500)");
+    expect(result.match(/--clr-[a-z]+-950-fg:/g)).toHaveLength(27); // 22 Tailwind hues, primary and 4 status colors
+});
+
+test("Theme tokens that do not exist and empty palette colors fail with a clear message", () => {
+    expect(() =>
+        kit("@include kit.theme;", " with ($colors: (primary: red), $themes: (light: (surface: slate-50)))")
+    ).toThrow(/Unknown palette token `slate-50`/);
+    expect(() =>
+        kit("@include kit.theme;", " with ($colors: (primary: red), $themes: (light: (text: primary-500-fg)))")
+    ).not.toThrow();
+    expect(() => kit("@include kit.theme;", " with ($colors: (primary: null))")).toThrow(
+        /Palette color `primary` must be a color or a map of steps/
+    );
+});
+
+test("color-scheme is a theme key for any theme name and never becomes a color variable", () => {
+    const result = kit(
+        "@include kit.theme;",
+        ` with (
+            $colors: (neutral: #6b6878),
+            $themes: (
+                light: (surface: neutral-50),
+                dark: (surface: neutral-900, color-scheme: light),
+                sepia: (surface: #f4ecd8, color-scheme: light),
+                dim: (surface: #1e1e24, color-scheme: dark),
+                plain: (surface: #fff),
+            )
+        )`
+    );
+    const block = (name) => result.split(`:root[data-theme=${name}]`)[1].split("}")[0];
+
+    expect(result.split(":root[data-theme")[0]).toContain("color-scheme: light");
+    expect(block("dark")).toContain("color-scheme: light");
+    expect(block("sepia")).toContain("color-scheme: light");
+    expect(block("dim")).toContain("color-scheme: dark");
+    expect(block("plain")).not.toContain("color-scheme");
+    expect(result).not.toContain("--clr-color-scheme");
+    expect(() => kit(".x { a: kit.color(color-scheme); }", " with ($themes: (sepia: (color-scheme: light)))")).toThrow(
+        /Unknown color `color-scheme`/
+    );
+});
+
+test("$colors takes a list of palettes merged in order, and rejects a name defined twice", () => {
+    const material =
+        "(red: (50: #ffebee, 500: #f44336, 900: #b71c1c), teal: (50: #e0f2f1, 500: #009688, 900: #004d40))";
+    const result = css(`
+        @use "sass:map";
+        @use "palettes/tailwind";
+        @use "index" as kit with (
+            $colors: ((slate: map.get(tailwind.$colors, slate)), ${material}, (primary: #7357e8)),
+            $themes: (light: (surface: slate-50, accent: teal-500))
+        );
+        @include kit.theme;
+    `);
+
+    expect(result).toContain("--clr-slate-50: #f8fafc");
+    expect(result).toContain("--clr-red-500: #f44336");
+    expect(result).toContain("--clr-teal: #009688");
+    expect(result).toContain("--clr-primary-500: #7357e8");
+    expect(result).toContain("--clr-accent: var(--clr-teal-500)");
+
+    expect(() =>
+        css(`
+            @use "palettes/tailwind";
+            @use "index" as kit with ($colors: (tailwind.$colors, ${material}));
+            @include kit.theme;
+        `)
+    ).toThrow(/Color `red` is defined twice in \$colors/);
+
+    expect(() =>
+        css(`
+            @use "sass:map";
+            @use "palettes/tailwind";
+            @use "index" as kit with ($colors: (tailwind.$colors, (md-red: map.get(${material}, red))));
+            @include kit.theme;
+        `)
+    ).not.toThrow();
 });

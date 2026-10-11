@@ -1,0 +1,202 @@
+/// Every setting of the kit. All values are !default.
+/// - Override them once, on the first import: `@use "…/scss" as kit with ($container: 80rem)`.
+/// - Lengths assume the browser default root font size (1rem = 16px).
+
+// ======== Media ======== //
+$breakpoints: (
+    sm: 36rem,
+    md: 48rem,
+    lg: 64rem,
+    xl: 80rem,
+    xxl: 96rem,
+) !default;
+
+// ======== Spacing ======== //
+// --space-N = N × $space-unit, for N in 1..$space-steps.
+$space-unit: 0.25rem !default;
+$space-steps: 16 !default;
+
+// ======== Layout ======== //
+$container: 72rem !default;
+$gutter: 1.5rem !default;
+
+// Column count for columns() / span(), as in Vuetify and Bootstrap.
+$columns: 12 !default;
+
+// ======== Shape ======== //
+$radius-scale: (
+    sm: 0.25rem,
+    md: 0.5rem,
+    lg: 1rem,
+    xl: 1.5rem,
+    full: 999px,
+) !default;
+
+$shadows: (
+    sm: 0 1px 2px 0 rgb(0 0 0 / 6%),
+    md: (
+        0 4px 8px -1px rgb(0 0 0 / 10%),
+        0 2px 4px -2px rgb(0 0 0 / 10%),
+    ),
+    lg: (
+        0 10px 15px -3px rgb(0 0 0 / 10%),
+        0 4px 6px -4px rgb(0 0 0 / 10%),
+    ),
+    xl: 0 25px 50px -12px rgb(0 0 0 / 25%),
+) !default;
+
+// ======== Typography ======== //
+$font-sizes: (
+    xs: 0.75rem,
+    sm: 0.875rem,
+    md: 1rem,
+    lg: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem),
+    xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem),
+    xxl: clamp(1.5rem, 1.25rem + 1vw, 2rem),
+    xxxl: clamp(1.875rem, 1.5rem + 1.5vw, 2.5rem),
+    display: clamp(2.5rem, 1.75rem + 3vw, 4rem),
+) !default;
+
+$font-weights: (
+    light: 300,
+    regular: 400,
+    medium: 500,
+    semibold: 600,
+    bold: 700,
+) !default;
+
+// ======== Motion ======== //
+$durations: (
+    fast: 150ms,
+    base: 250ms,
+    slow: 400ms,
+) !default;
+
+$easings: (
+    in: cubic-bezier(0.55, 0.055, 0.675, 0.19),
+    out: cubic-bezier(0.215, 0.61, 0.355, 1),
+    in-out: cubic-bezier(0.645, 0.045, 0.355, 1),
+    out-expo: cubic-bezier(0.19, 1, 0.22, 1),
+    out-back: cubic-bezier(0.175, 0.885, 0.32, 1.275),
+) !default;
+
+// ======== Stacking ======== //
+$z-indexes: (
+    content: 1,
+    header: 100,
+    dropdown: 200,
+    overlay: 900,
+    modal: 1000,
+    toast: 1100,
+) !default;
+
+// ======== Variable prefixes ======== //
+// Every CSS variable the kit emits or reads: --clr-primary-500, --space-4, --radius-md…
+$prefixes: (
+    color: clr,
+    space: space,
+    radius: radius,
+    shadow: shadow,
+    font-size: fs,
+    font-weight: fw,
+    duration: duration,
+    ease: ease,
+    z-index: z,
+) !default;
+
+// ======== Colors ======== //
+// Brand palette. A base color becomes --clr-<name>-50…950; a map of steps (e.g. a Tailwind hue) is used as it is.
+// Every palette also gets --clr-<name> (step 500) and readable -fg text colors.
+// A list of maps is merged in order, e.g. (tailwind.$colors, material.$colors, (primary: #7357e8));
+// a name defined twice is an error.
+$colors: () !default;
+
+/// Semantic colors per theme, emitted by theme().
+/// - The first theme is the default (:root); the others apply with [data-theme="<name>"].
+/// - A value is a color, a palette token (primary-500, primary-500-fg) or any CSS value.
+/// - A palette name with a color value re-tints that palette for the theme only.
+/// - A `color-scheme` key (light | dark) sets the CSS property; themes named light or dark set it automatically.
+$themes: () !default;
+$theme-attribute: data-theme !default;
+
+// Positive weights tint toward white; negative weights shade toward black.
+$color-steps: (
+    50: 95%,
+    100: 90%,
+    200: 75%,
+    300: 60%,
+    400: 30%,
+    500: 0%,
+    600: -15%,
+    700: -30%,
+    800: -45%,
+    900: -60%,
+    950: -75%,
+) !default;
+
+// Status colors join the palette like $colors: --clr-success-50…950, --clr-success and -fg colors.
+// Replace one in $colors (success: …) and change it per theme in $themes (dark: (success: …)).
+$status-colors: (
+    success: #2e7d32,
+    warning: #f5a623,
+    error: #d32752,
+    info: #1976d2,
+) !default;
+
+$focus-color: currentColor !default;
+
+// How much black darkens a hover background, at compile time and with color-mix().
+$hover-darken: 12% !default;
+
+// ======== Components ======== //
+$disabled-opacity: 0.5 !default;
+
+// font-size values are $font-sizes keys.
+$button-sizes: (
+    sm: (
+        padding: 0.4em 0.9em,
+        font-size: sm,
+    ),
+    md: (
+        padding: 0.6em 1.3em,
+        font-size: md,
+    ),
+    lg: (
+        padding: 0.75em 1.6em,
+        font-size: lg,
+    ),
+) !default;
+
+// Official brand colors. The gradient applies to icon fonts (<i>); the solid color is the fallback.
+$social-colors: (
+    facebook: #0866ff,
+    instagram: #e4405f,
+    x: #000000,
+    twitter: #1da1f2,
+    linkedin: #0a66c2,
+    youtube: #ff0000,
+    github: #181717,
+    tiktok: #000000,
+    whatsapp: #25d366,
+    telegram: #26a5e4,
+    discord: #5865f2,
+    pinterest: #e60023,
+    reddit: #ff4500,
+) !default;
+
+$social-gradients: (
+    instagram: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%),
+) !default;
+
+// Round box size relative to the icon font size.
+$social-icon-box: 1.7em !default;
+
+$social-icon-sizes: (
+    sm: 1rem,
+    md: 1.5rem,
+    lg: 2rem,
+    xl: 2.5rem,
+) !default;
+
+// ======== Assets ======== //
+$asset-base-path: "/assets" !default;

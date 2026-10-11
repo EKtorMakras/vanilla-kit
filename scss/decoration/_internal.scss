@@ -1,0 +1,17 @@
+/// Helpers of the decoration topic. Not forwarded: the public API is _public.scss.
+@use "sass:meta";
+@use "sass:string";
+
+$gradient-types: linear, radial, conic;
+
+$opposite-sides: (
+    up: bottom,
+    down: top,
+    left: right,
+    right: left,
+);
+
+// A bare file name such as "hero.jpg", as opposed to url(…) or a gradient.
+@function is-file-name($image) {
+    @return meta.type-of($image) == string and not string.index($image, "(");
+}

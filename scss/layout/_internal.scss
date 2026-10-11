@@ -1,0 +1,35 @@
+/// Helpers of the layout topic. Not forwarded: the public API is _public.scss.
+@use "sass:list";
+@use "../utils";
+
+// With $max-columns a column never drops below 1/N of the row, which caps the count at N.
+@function grid-column($min, $gap, $max-columns) {
+    @if not $max-columns {
+        @return min(100%, $min);
+    }
+
+    $column-share: calc((100% - #{$gap} * #{$max-columns - 1}) / #{$max-columns});
+
+    @return min(100%, max($min, $column-share));
+}
+
+// span(full) or a whole column count, optionally from a start column.
+@function grid-column-span($count, $start) {
+    @if $count == full {
+        @return list.slash(1, -1);
+    }
+
+    @if not utils.is-whole-number($count) or $count < 1 {
+        @error "span() needs `full` or a whole column count from 1, got `#{$count}`.";
+    }
+
+    @if $start == null {
+        @return span $count;
+    }
+
+    @if not utils.is-whole-number($start) or $start < 1 {
+        @error "span() $start must be a whole column number from 1, got `#{$start}`.";
+    }
+
+    @return list.slash($start, span $count);
+}

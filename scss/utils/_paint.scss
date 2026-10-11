@@ -1,0 +1,55 @@
+/// Resolves a color argument into the four colors an interactive component needs.
+/// - A Sass color: hover is shaded and text uses fg-color(), at compile time.
+/// - A color name (primary-500, accent): its variable, its -fg variable, hover via color-mix().
+/// - Any other CSS value (var(--x)): used as given; the text cannot be derived.
+@use "sass:meta";
+@use "sass:string";
+@use "../color";
+@use "../config";
+@use "maps";
+
+/// paint(#7357e8) → (background, text, hover-background, hover-text); text is null when it cannot be derived.
+@function paint($value) {
+    @if meta.type-of($value) == color {
+        @return sass-paint($value);
+    }
+
+    @if is-token-name($value) {
+        @return token-paint($value);
+    }
+
+    @return paint-map($value, null, darken-variable($value), null);
+}
+
+@function sass-paint($value) {
+    $hover: color.shade($value, config.$hover-darken);
+
+    @return paint-map($value, best-fg($value), $hover, best-fg($hover));
+}
+
+@function token-paint($name) {
+    $prefix: maps.prefix(color);
+    $background: var(--#{$prefix}-#{$name});
+    $text: var(--#{$prefix}-#{$name}-fg);
+
+    @return paint-map($background, $text, darken-variable($background), $text);
+}
+
+@function paint-map($background, $text, $hover-background, $hover-text) {
+    @return (background: $background, text: $text, hover-background: $hover-background, hover-text: $hover-text);
+}
+
+// Components always pick the better text color instead of failing on mid-tone backgrounds.
+@function best-fg($background) {
+    @return color.fg-color($background, $min-contrast: 1);
+}
+
+/// is-token-name(primary-500) → true; false for var(--x), rgb(…) or colors.
+@function is-token-name($value) {
+    @return meta.type-of($value) == string and not string.index($value, "(");
+}
+
+/// darken-variable(var(--x)) → color-mix(in srgb, var(--x), black 12%), using config $hover-darken.
+@function darken-variable($value) {
+    @return color-mix(in srgb, #{$value}, black #{config.$hover-darken});
+}

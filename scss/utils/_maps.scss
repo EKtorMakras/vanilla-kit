@@ -1,0 +1,16 @@
+@use "sass:map";
+@use "../config";
+
+/// map.get that fails loudly and lists the valid keys.
+@function require-key($values, $key, $label) {
+    @if not map.has-key($values, $key) {
+        @error "Unknown #{$label} `#{$key}`. Available: #{map.keys($values)}.";
+    }
+
+    @return map.get($values, $key);
+}
+
+/// prefix(color) → clr, from config $prefixes.
+@function prefix($group) {
+    @return require-key(config.$prefixes, $group, "prefix group");
+}

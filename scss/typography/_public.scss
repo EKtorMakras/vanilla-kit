@@ -1,0 +1,41 @@
+/// @include truncate → one line with an ellipsis; truncate(3) clamps to three lines
+@use "../tokens";
+
+@mixin truncate($lines: 1) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    @if $lines == 1 {
+        white-space: nowrap;
+    } @else {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: $lines;
+        line-clamp: $lines;
+    }
+}
+
+/// @include link-underline($origin: center) → underline that grows on hover and focus
+@mixin link-underline($color: currentColor, $thickness: 2px, $offset: 0.15em, $origin: left) {
+    position: relative;
+    text-decoration: none;
+
+    &::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: calc(-1 * #{$offset});
+        width: 100%;
+        height: $thickness;
+        background-color: $color;
+        border-radius: $thickness;
+        transform: scaleX(0);
+        transform-origin: $origin;
+        transition: transform tokens.duration() tokens.ease();
+    }
+
+    &:hover::after,
+    &:focus-visible::after {
+        transform: scaleX(1);
+    }
+}

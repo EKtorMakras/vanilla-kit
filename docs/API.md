@@ -1,0 +1,260 @@
+# @emakras/vanilla-kit API — v0.3.1
+
+Everything the package exports to consumers. Copy this file into a consumer project so tools and people know
+the API of the installed version. Anything not listed here is internal and cannot be imported.
+
+- SCSS ships as source: `@use "@emakras/vanilla-kit/scss" as kit;`. No `@use` emits CSS; only `@include` does.
+- JS is one barrel: `import { … } from "@emakras/vanilla-kit";`. Imports are DOM-free; browser helpers need a DOM when called.
+- Install: `pnpm add "git+ssh://git@github.com/EKtorMakras/vanilla-kit.git#v0.3.1"`.
+
+## SCSS
+
+### Setup
+
+```scss
+// styles/_settings.scss: the only place the kit is configured; import it everywhere as `kit`
+@use "@emakras/vanilla-kit/scss/palettes/tailwind"; // optional ready-made palette
+@forward "@emakras/vanilla-kit/scss" with (
+    $colors: (
+        tailwind.$colors,
+        (primary: #7357e8),
+    ),
+    $themes: (
+        light: (
+            surface: slate-50,
+            text: slate-900,
+            accent: primary-500,
+        ),
+        dark: (
+            primary: #a594f9,
+            success: #66bb6a,
+            surface: slate-900,
+            text: slate-50,
+        ),
+    )
+);
+
+// styles/style.scss
+@use "settings" as kit;
+@include kit.reset; // optional, inside @layer reset
+@include kit.theme; // tokens, palettes and themes as CSS variables
+```
+
+The settings file must be the first place the kit is loaded. Overriding a map replaces the whole map.
+
+### Imports
+
+| Path                                        | Contents                                         |
+| ------------------------------------------- | ------------------------------------------------ |
+| `@emakras/vanilla-kit/scss`                 | Every topic below                                |
+| `@emakras/vanilla-kit/scss/<topic>`         | One topic, e.g. `…/scss/layout`                  |
+| `@emakras/vanilla-kit/scss/palettes/<name>` | Optional palettes: `tailwind` (`$colors`, v3.4)  |
+| `pkg:@emakras/vanilla-kit`                  | Same as `…/scss` with `sass --pkg-importer=node` |
+
+### Configuration (`config`, all `!default`)
+
+| Variable             | Default                                                                                         | Meaning                                                              |
+| -------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `$breakpoints`       | `sm 36rem, md 48rem, lg 64rem, xl 80rem, xxl 96rem`                                             | Keys for `respond()`                                                 |
+| `$space-unit`        | `0.25rem`                                                                                       | `space(n)` = n × unit                                                |
+| `$space-steps`       | `16`                                                                                            | Highest `space()` step                                               |
+| `$container`         | `72rem`                                                                                         | `container` max width, `--container`                                 |
+| `$gutter`            | `1.5rem`                                                                                        | `container` side padding, `--gutter`                                 |
+| `$columns`           | `12`                                                                                            | Default `columns()` count                                            |
+| `$radius-scale`      | `sm, md, lg, xl, full`                                                                          | `radius()` keys                                                      |
+| `$shadows`           | `sm, md, lg, xl`                                                                                | `shadow()` keys                                                      |
+| `$font-sizes`        | `xs, sm, md, lg, xl, xxl, xxxl, display` (fluid from lg)                                        | `fs()` keys                                                          |
+| `$font-weights`      | `light 300, regular 400, medium 500, semibold 600, bold 700`                                    | `fw()` keys                                                          |
+| `$durations`         | `fast 150ms, base 250ms, slow 400ms`                                                            | `duration()` keys                                                    |
+| `$easings`           | `in, out, in-out, out-expo, out-back`                                                           | `ease()` keys                                                        |
+| `$z-indexes`         | `content 1, header 100, dropdown 200, overlay 900, modal 1000, toast 1100`                      | `z()` keys                                                           |
+| `$prefixes`          | `color: clr, space, radius, shadow, font-size: fs, font-weight: fw, duration, ease, z-index: z` | CSS variable prefixes                                                |
+| `$colors`            | `()`                                                                                            | Palette: a map, or a list of maps merged in order (duplicates error) |
+| `$status-colors`     | `success #2e7d32, warning #f5a623, error #d32752, info #1976d2`                                 | Joined to the palette; a `$colors` entry with the same name wins     |
+| `$color-steps`       | `50: 95% … 500: 0% … 950: -75%`                                                                 | Tint (+) / shade (−) per generated step                              |
+| `$themes`            | `()`                                                                                            | Semantic colors per theme; the first is the default                  |
+| `$theme-attribute`   | `data-theme`                                                                                    | `:root[data-theme="<name>"]` selects a theme                         |
+| `$focus-color`       | `currentColor`                                                                                  | `focus-ring` and button focus                                        |
+| `$hover-darken`      | `12%`                                                                                           | Black mixed into hover backgrounds                                   |
+| `$disabled-opacity`  | `0.5`                                                                                           | Disabled buttons                                                     |
+| `$button-sizes`      | `sm, md, lg: (padding, font-size: <$font-sizes key>)`                                           | `btn($size)`, `btn-size()`                                           |
+| `$social-colors`     | 13 brands (facebook, instagram, x, linkedin, youtube, github…)                                  | `social-color()`                                                     |
+| `$social-gradients`  | `instagram`                                                                                     | Gradient on icon fonts                                               |
+| `$social-icon-box`   | `1.7em`                                                                                         | Round box size relative to the icon                                  |
+| `$social-icon-sizes` | `sm 1rem, md 1.5rem, lg 2rem, xl 2.5rem`                                                        | `social-icon($size)`                                                 |
+| `$asset-base-path`   | `/assets`                                                                                       | Root of `asset()` paths                                              |
+
+### Colors and themes
+
+- `$colors` entry: a base color → generated `50…950` scale; a map of steps (a Tailwind hue) → used as given.
+- Every palette name emits `--clr-<name>`, `--clr-<name>-fg`, `--clr-<name>-<step>` and `--clr-<name>-<step>-fg`
+  (readable text color, WCAG 4.5 where possible). Status colors are palettes too.
+- `$themes` values: a color, a palette token (`primary-500`, `primary-500-fg`) or any CSS value. A token that does not
+  exist is a compile error.
+- A theme key that is a palette name (`dark: (primary: #a594f9)`) re-tints that whole scale for the theme.
+- `color-scheme: light | dark` key sets the CSS property; automatic for themes named `light` / `dark`.
+- Switch themes: `document.documentElement.dataset.theme = "dark"`.
+
+| Member          | Signature      | Output                                                                                     |
+| --------------- | -------------- | ------------------------------------------------------------------------------------------ |
+| `theme` (mixin) | `theme`        | `:root { tokens, palettes, default theme }`, `:root[data-theme=<name>] { … }`. Root level. |
+| `color`         | `color($name)` | `var(--clr-<name>)`; unknown names are a compile error                                     |
+
+### Tokens
+
+| Member              | Signature                       | Output                                              |
+| ------------------- | ------------------------------- | --------------------------------------------------- |
+| `properties`        | mixin, no arguments             | Every token as a CSS variable (`theme` includes it) |
+| `custom-properties` | mixin `($values, $prefix: "")`  | `--<prefix><key>: <value>` per map entry            |
+| `space`             | `space($step)` 0…`$space-steps` | `var(--space-4, 1rem)`; `space(0)` → `0`            |
+| `radius`            | `radius($key: md)`              | `var(--radius-md, 0.5rem)`                          |
+| `shadow`            | `shadow($key: md)`              | `var(--shadow-md, …)`                               |
+| `fs`                | `fs($key: md)`                  | `var(--fs-md, 1rem)`                                |
+| `fw`                | `fw($key: regular)`             | `var(--fw-regular, 400)`                            |
+| `duration`          | `duration($key: base)`          | `var(--duration-base, 250ms)`                       |
+| `ease`              | `ease($key: out)`               | `var(--ease-out, cubic-bezier(…))`                  |
+| `z`                 | `z($key)`                       | `var(--z-modal, 1000)`                              |
+
+Unknown keys are a compile error listing the available keys. `properties` also emits `--container` and `--gutter`.
+
+### Color math (compile time, Sass colors only)
+
+| Function       | Signature                                                      | Output                                                  |
+| -------------- | -------------------------------------------------------------- | ------------------------------------------------------- |
+| `tint`         | `tint($color, $amount: 15%)`                                   | Color mixed with white                                  |
+| `shade`        | `shade($color, $amount: 15%)`                                  | Color mixed with black                                  |
+| `luminance`    | `luminance($color)`                                            | 0…1 relative luminance                                  |
+| `contrast`     | `contrast($a, $b)`                                             | WCAG ratio 1…21                                         |
+| `fg-color`     | `fg-color($bg, $dark: #000, $light: #fff, $min-contrast: 4.5)` | The candidate with higher contrast; error below minimum |
+| `color-scale`  | `color-scale($base, $steps: $color-steps)`                     | Map `(50: …, …, 950: …)`, 500 = base                    |
+| `color-tokens` | `color-tokens($name, $scale, $dark, $light, $min-contrast)`    | Map `("name-500": …, "name-500-fg": …)`                 |
+
+### Media
+
+| Mixin             | Signature                     | Output                                    |
+| ----------------- | ----------------------------- | ----------------------------------------- |
+| `respond`         | `respond($breakpoint) { … }`  | `@media (width >= 48rem)`; key or length  |
+| `respond-below`   | `respond-below($breakpoint)`  | `@media (width < 48rem)`                  |
+| `respond-between` | `respond-between($from, $to)` | `@media (36rem <= width < 64rem)`         |
+| `reduced-motion`  | `reduced-motion { … }`        | `@media (prefers-reduced-motion: reduce)` |
+| `hover`           | `hover { … }`                 | `:hover` only on devices that can hover   |
+
+### Layout
+
+| Mixin        | Signature                                                                          | Output                                               |
+| ------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `flex`       | `flex($direction: row, $justify: flex-start, $align: center, $gap, $wrap: nowrap)` | Flex container                                       |
+| `stack`      | `stack($gap: 1rem)`                                                                | Vertical flow with a constant gap                    |
+| `cluster`    | `cluster($gap: 1rem, $align: center, $justify: flex-start)`                        | Wrapping row (tags, buttons, nav)                    |
+| `grid`       | `grid($min: 16rem, $gap: 1rem, $max-columns: null)`                                | Auto-fit columns ≥ `$min`, no breakpoints            |
+| `columns`    | `columns($count: $columns, $gap: 1rem)`                                            | `$count` equal grid columns                          |
+| `span`       | `span($count, $start: null)`; `span(full)`                                         | Child covering columns                               |
+| `container`  | `container($max: $container, $gutter: $gutter)`                                    | Centered column with side gutters                    |
+| `center`     | `center($method: grid \| flex \| absolute)`                                        | Centers children, or the element itself (`absolute`) |
+| `full-bleed` | `full-bleed`                                                                       | Breaks out of a container to full viewport width     |
+| `section`    | `section($padding: clamp(3rem, 8vw, 6rem))`                                        | Vertical section padding                             |
+
+### Components
+
+| Mixin      | Signature                                                                                                      | Output                                       |
+| ---------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `btn`      | `btn($color: null, $variant: filled \| outlined, $size: md, $text, $hover-text, $radius: radius(md), $shadow)` | Button with hover, focus and disabled states |
+| `btn-size` | `btn-size($size)`                                                                                              | Padding and font size from `$button-sizes`   |
+| `surface`  | `surface($background, $color, $padding: space(6), $radius: radius(md), $border, $shadow)`                      | Box; `null` arguments emit nothing           |
+| `card`     | `card($background, $padding: space(6), $radius: radius(lg), $shadow: shadow(md))`                              | Surface with larger radius and shadow        |
+
+`btn` colors: a Sass color → compile-time hover shade and `fg-color` text; a color name (`primary`, `success-600`,
+`accent`) → `var(--clr-…)`, `var(--clr-…-fg)` and `color-mix()` hover; any other value → used as given, pass `$text`.
+Without `$color` only layout, size, focus and disabled styles are emitted.
+
+### Accessibility, typography, reset
+
+| Mixin             | Signature                                                                               | Output                                              |
+| ----------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `focus-ring`      | `focus-ring($color: $focus-color, $offset: 3px, $width: 2px)`                           | Outline on `:focus-visible` only                    |
+| `visually-hidden` | `visually-hidden`                                                                       | Hidden on screen, read by screen readers            |
+| `truncate`        | `truncate($lines: 1)`                                                                   | Ellipsis on one line, or a line clamp               |
+| `link-underline`  | `link-underline($color: currentColor, $thickness: 2px, $offset: 0.15em, $origin: left)` | Underline that grows on hover/focus                 |
+| `reset`           | `reset($layer: reset)`; `reset($layer: null)` unlayered                                 | Modern reset; lists with `role="list"` lose bullets |
+
+### Decoration
+
+| Mixin        | Signature                                                                   | Output                                           |
+| ------------ | --------------------------------------------------------------------------- | ------------------------------------------------ |
+| `gradient`   | `gradient($colors, $direction: to right, $type: linear \| radial \| conic)` | `background-image` gradient                      |
+| `stripes`    | `stripes($colors, $direction: to right)`                                    | Equal hard-edged bands                           |
+| `triangle`   | `triangle($size, $direction, $color)`                                       | CSS border triangle                              |
+| `scrollbar`  | `scrollbar($thumb, $thumb-hover, $track, $size: 0.5rem, $radius: 0.25rem)`  | Styled scrollbar (WebKit + standard)             |
+| `bg-image`   | `bg-image($image, $size: cover, $position: center)`                         | Background from `image-path()` or a url/gradient |
+| `overlay`    | `overlay($background: rgb(0 0 0 / 30%), $pseudo: after)`                    | Tinted layer between background and content      |
+| `transition` | `transition($properties: all, $duration: duration(), $easing: ease())`      | Same timing for each property                    |
+
+### Assets, units, social
+
+| Member         | Signature                                                                                                                                   | Output                                    |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `asset`        | `asset($type, $file)`                                                                                                                       | `url("<$asset-base-path>/<type>/<file>")` |
+| `image-path`   | `image-path($file)`                                                                                                                         | `url(".../images/<file>")`                |
+| `icon-path`    | `icon-path($file)`                                                                                                                          | `url(".../icons/<file>")`                 |
+| `svg-url`      | `svg-url($svg)`                                                                                                                             | `url("data:image/svg+xml,…")`             |
+| `rem`          | `rem($pixels, $base: 16px)`                                                                                                                 | `rem(24px)` → `1.5rem`                    |
+| `em`           | `em($pixels, $base: 16px)`                                                                                                                  | `em(24px, 12px)` → `2em`                  |
+| `strip-unit`   | `strip-unit($number)`                                                                                                                       | `24px` → `24`                             |
+| `social-color` | `social-color($name)`                                                                                                                       | Brand color                               |
+| `social-icon`  | `social-icon($name, $size: md, $official: false, $official-on-hover: false, $color: currentColor, $hover-color, $background, $radius: 50%)` | Round brand icon link (icon font or SVG)  |
+
+## JavaScript
+
+| Function                   | Arguments                                                                         | Returns                                                  |
+| -------------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `arrFirst`                 | `(array, count = 1)`                                                              | First element, or first `count` as an array              |
+| `arrLast`                  | `(array, count = 1)`                                                              | Last element, or last `count` as an array                |
+| `arrRandom`                | `(array)`                                                                         | A random element                                         |
+| `arrGetUniqueObjectValues` | `(array, key)`                                                                    | Unique values of `key`, first-seen order                 |
+| `arrGroupBy`               | `(array, key)`                                                                    | `{ [value]: objects[] }`                                 |
+| `arrIsNotEmpty`            | `(value)`                                                                         | `true` for a non-empty array                             |
+| `arrShuffle`               | `(array)`                                                                         | Shuffled copy                                            |
+| `arrFindMinMaxByKey`       | `(array, key)`                                                                    | `{ min, max }`                                           |
+| `arrChunk`                 | `(array, size)`                                                                   | Array of chunks                                          |
+| `arrCompact`               | `(array)`                                                                         | Without falsy values                                     |
+| `arrFlatten`               | `(array)`                                                                         | Flattened one level                                      |
+| `getCssColorVariable`      | `(colorName)` without `--clr-`                                                    | Raw value of `--clr-<name>`, or `null`                   |
+| `clearCssVariableCache`    | `()`                                                                              | Empties the lookup cache; call after a theme change      |
+| `resolveCssVariableColor`  | `(color)`                                                                         | Value of a `var(--clr-*)`, other colors unchanged        |
+| `getColor`                 | `(colorName)`                                                                     | `"var(--clr-<name>)"` if defined, else `null`            |
+| `getHexColor`              | `(colorName)`                                                                     | Hex string (charts, canvas), or `null`                   |
+| `getRgbColor`              | `(colorName)`                                                                     | `rgb()`/`rgba()` string, or `null`                       |
+| `getNextDay`               | `(offset, length = 7)`                                                            | Day abbreviation (`"MON"`) `offset` days after tomorrow  |
+| `formatDate`               | `(date = new Date())`                                                             | `"YYYY-MM-DD"`; throws on invalid dates                  |
+| `formatRelativeDate`       | `(toDate, fromDate = new Date(), locale = "en")`                                  | `"2 days ago"`; locales `en`, `el` loaded                |
+| `isSameDay`                | `(firstDate, secondDate)`                                                         | `boolean`                                                |
+| `getStartOfWeek`           | `(date = new Date(), weekStart = 0)`                                              | `Date` at midnight of the week's first day               |
+| `addDays`                  | `(date, days)`                                                                    | New `Date`; negative subtracts                           |
+| `addGlobalEventListener`   | `(type = "click", selector, callback(event, target), parent = document, options)` | Delegated listener; returns a remover function           |
+| `getDomElement`            | `(selector, multiple = false, parent = document)`                                 | Element, or array of all matches                         |
+| `createHtmlElement`        | `(html)` trusted markup, one root                                                 | `Element`                                                |
+| `createElement`            | `(options = {}, type = "div")`; options `class`, `dataset`, `text`, any attribute | `Element`                                                |
+| `deleteChildElements`      | `(parent)`                                                                        | Removes child elements, keeps text nodes                 |
+| `elementExists`            | `(selector, parent = document)`                                                   | `boolean`                                                |
+| `timeout`                  | `(seconds)`                                                                       | Promise that rejects after the delay                     |
+| `getJSON`                  | `(url, { timeoutMs = 10000, ...fetchOptions })`                                   | `Promise<{ data, error }>`; never throws                 |
+| `sanitizeInput`            | `(text)`                                                                          | HTML-escaped text for text nodes (not an HTML sanitizer) |
+| `copyToClipboard`          | `(text)`                                                                          | `Promise<void>`                                          |
+| `getParameterValue`        | `(name, url = location.href)`                                                     | Decoded value, `""` without value, `null` when missing   |
+| `isNumber`                 | `(value)`                                                                         | `true` for finite numbers                                |
+| `padTo2Digits`             | `(number)`                                                                        | `"05"`                                                   |
+| `formatDecimals`           | `(number, digits = 2)`                                                            | Fixed decimals; integers unchanged                       |
+| `randomNumberBetween`      | `(min, max)`                                                                      | Integer, both inclusive                                  |
+| `numberIsEven`             | `(number)`                                                                        | `boolean`                                                |
+| `getAverage`               | `(...numbers)`                                                                    | Mean; throws without numbers                             |
+| `formatNumber`             | `(number, "compact" \| "scientific", locale)`                                     | `"1K"`                                                   |
+| `clampNumber`              | `(value, min, max)`                                                               | Number within the range                                  |
+| `formatCurrency`           | `(number, currency = "USD", locale = "en-US")`                                    | `"$1,234.56"`                                            |
+| `getItemLs`                | `(key)`                                                                           | Parsed localStorage value, or `null`                     |
+| `setItemLs`                | `(key, value)`                                                                    | Stores JSON                                              |
+| `updateItemLs`             | `(key, property, value)`                                                          | Sets one property of a stored object                     |
+| `toProperCase`             | `(text)`                                                                          | `"Hello"`                                                |
+| `cleanUppercaseText`       | `(text)`                                                                          | Text without accents                                     |
+| `truncateString`           | `(text, maxLength, suffix = "...")`                                               | Text cut to `maxLength`, suffix included                 |
+
+Validation errors throw with the function name; storage and browser errors reach the caller.

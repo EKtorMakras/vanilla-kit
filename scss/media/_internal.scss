@@ -1,0 +1,17 @@
+/// Helpers of the media topic. Not forwarded: the public API is _public.scss.
+@use "sass:map";
+@use "sass:math";
+@use "sass:meta";
+@use "../config";
+
+@function breakpoint($value) {
+    @if map.has-key(config.$breakpoints, $value) {
+        @return map.get(config.$breakpoints, $value);
+    }
+
+    @if meta.type-of($value) == number and not math.is-unitless($value) {
+        @return $value;
+    }
+
+    @error "Unknown breakpoint `#{$value}`. Available: #{map.keys(config.$breakpoints)}.";
+}

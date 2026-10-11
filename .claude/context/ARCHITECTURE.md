@@ -1,9 +1,10 @@
 # Architecture
 
-`scss/_index.scss` is the public Sass API. Each topic lives in one flat partial that holds both its
-functions and mixins (`_color`, `_tokens`, `_layout`…). `scss/_config.scss` holds every !default setting;
-configure it with `@use … with (…)` on the first import. `internal/_index.scss` is private: not forwarded, and outside the `./scss/*` export pattern.
-Tokens are emitted only by an explicit `@include properties`. Accessors return `var(--x, fallback)`.
+`scss/_index.scss` is the public Sass API. Each topic is a folder whose `_index.scss` forwards only its
+`_public.scss`; topic helpers live in `_internal.scss` and generic shared helpers in `utils/`.
+`scss/config/` holds every !default setting; configure it with `@use … with (…)` on the first import.
+`package.json` exports each public topic explicitly, so `utils/` and `*/_internal.scss` cannot be imported.
+Tokens, palettes and themes are emitted only by an explicit `@include theme` (or `properties`). Accessors return `var(--x, fallback)`.
 `scss/palettes/` is opt-in and not forwarded. No class generator, automatic reset or lookup layers
 (prefix/default maps, `get-*` functions).
 

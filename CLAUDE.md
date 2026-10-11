@@ -4,5 +4,6 @@ Read `.claude/context/CODE_STYLE.md` and `.claude/context/ARCHITECTURE.md` befor
 Run `pnpm check`. This is a personal SCSS/vanilla JS package, not a Vue application.
 Write all docs, comments and playground text in English.
 Library: `scss/` and `src/`. Consumer example: `playground/`.
+Keep `docs/API.md` in sync with every public export; `tests/api-doc.test.js` checks names and version.
 Keep Sass imports CSS-free and JS imports safe without a DOM. Browser helpers may require a DOM when called.
 Do not publish, add a remote, or migrate existing projects without a user request.
