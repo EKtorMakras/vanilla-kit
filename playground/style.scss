@@ -1,19 +1,14 @@
 @use "theme";
-@use "../scss" as kit;
-* {
-    box-sizing: border-box;
-}
+@use "settings" as kit;
+
+@include kit.reset;
+
 body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
+    background: kit.color(bg);
+    color: kit.color(text);
     font:
         16px/1.65 system-ui,
         sans-serif;
-}
-button,
-input {
-    font: inherit;
 }
 a {
     color: inherit;
@@ -22,25 +17,19 @@ a {
 button,
 a,
 input {
-    @include kit.focus-ring(var(--accent));
-}
-h1,
-h2,
-h3,
-p {
-    margin: 0;
+    @include kit.focus-ring(kit.color(accent));
 }
 .topbar {
     @include kit.cluster(1rem, center, space-between);
     padding: 1.25rem 5%;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid kit.color(line);
 }
 .wordmark {
     font-weight: 750;
     letter-spacing: -0.03em;
 }
 .wordmark span {
-    color: var(--accent);
+    color: kit.color(accent);
     margin-right: 1rem;
 }
 .version,
@@ -49,7 +38,7 @@ p {
         600 0.7rem/1.5 ui-monospace,
         monospace;
     letter-spacing: 0.12em;
-    color: var(--muted);
+    color: kit.color(muted);
 }
 .version {
     display: none;
@@ -71,10 +60,10 @@ h1 {
     margin-block: 1rem 1.6rem;
 }
 h1 span {
-    color: var(--accent);
+    color: kit.color(accent);
 }
 .lead {
-    color: var(--muted);
+    color: kit.color(muted);
     max-width: 38rem;
     font-size: 1.08rem;
 }
@@ -84,16 +73,16 @@ h1 span {
 }
 .intro-tags span,
 .file-tag {
-    border: 1px solid var(--line);
+    border: 1px solid kit.color(line);
     border-radius: 5px;
     padding: 0.3rem 0.65rem;
     font:
         0.75rem ui-monospace,
         monospace;
-    color: var(--muted);
+    color: kit.color(muted);
 }
 .panel {
-    @include kit.surface(var(--panel), var(--text), clamp(1rem, 3vw, 2rem), $border: 1px solid var(--line));
+    @include kit.surface(kit.color(panel), kit.color(text), clamp(1rem, 3vw, 2rem), $border: 1px solid kit.color(line));
     margin-bottom: 1.5rem;
 }
 .section-heading {
@@ -114,27 +103,27 @@ h2 {
 }
 .preview p,
 .sample-card p {
-    color: var(--muted);
+    color: kit.color(muted);
     font-size: 0.9rem;
 }
 .button-row {
     @include kit.cluster(0.75rem);
 }
 .primary-button {
-    @include kit.btn(var(--accent), $text: var(--accent-fg));
+    @include kit.btn(accent); // token name → var(--clr-accent) + var(--clr-accent-fg)
     font-weight: 650;
 }
 .brand-button {
-    @include kit.btn(brand-600, outlined);
+    @include kit.btn(secondary-600, outlined);
 }
 .outline-button,
 .theme-toggle {
     @include kit.btn;
-    border-color: var(--line);
-    color: var(--text);
+    border-color: kit.color(line);
+    color: kit.color(text);
 
     &:hover {
-        background-color: var(--bg);
+        background-color: kit.color(bg);
     }
 }
 .theme-toggle {
@@ -148,15 +137,15 @@ input[type="color"] {
     width: 2.5rem;
     height: 2rem;
     padding: 2px;
-    border: 1px solid var(--line);
+    border: 1px solid kit.color(line);
     border-radius: 5px;
-    background: var(--bg);
+    background: kit.color(bg);
 }
 pre {
     margin: 0;
     padding: 1.5rem;
     overflow: auto;
-    background: var(--bg);
+    background: kit.color(bg);
     border-radius: 0.6rem;
     font-size: 0.8rem;
     line-height: 1.8;
@@ -165,15 +154,15 @@ pre {
     @include kit.grid(15rem);
 }
 .sample-card {
-    @include kit.surface(var(--bg), $border: 1px solid var(--line));
+    @include kit.surface(kit.color(bg), $border: 1px solid kit.color(line));
     @include kit.stack(kit.space(3));
 }
 .sample-card--raised {
-    @include kit.card(var(--bg), $shadow: kit.shadow(lg));
+    @include kit.card(kit.color(bg), $shadow: kit.shadow(lg));
     @include kit.stack(kit.space(3));
 }
 .card-number {
-    color: var(--accent);
+    color: kit.color(accent);
     font:
         1rem ui-monospace,
         monospace;
@@ -190,9 +179,9 @@ pre {
 input[type="text"] {
     width: 100%;
     padding: 0.8rem;
-    background: var(--bg);
-    color: var(--text);
-    border: 1px solid var(--line);
+    background: kit.color(bg);
+    color: kit.color(text);
+    border: 1px solid kit.color(line);
     border-radius: 0.5rem;
 }
 .utility-result {
@@ -201,12 +190,12 @@ input[type="text"] {
     font-size: 0.85rem;
 }
 .utility-result code {
-    color: var(--muted);
+    color: kit.color(muted);
 }
 footer {
     @include kit.cluster(1rem, center, space-between);
     padding-block: 1rem 3rem;
-    color: var(--muted);
+    color: kit.color(muted);
     font-size: 0.75rem;
 }
 
@@ -226,14 +215,57 @@ footer {
     margin-block: 1.5rem;
 }
 .social {
-    @include kit.social-icon(github, lg, $background: var(--bg));
+    @include kit.social-icon(github, lg, $background: kit.color(bg));
 }
 .social--official {
-    @include kit.social-icon(instagram, lg, $official: true, $background: var(--bg));
+    @include kit.social-icon(instagram, lg, $official: true, $background: kit.color(bg));
 }
 .social--linkedin {
-    @include kit.social-icon(linkedin, lg, $official-on-hover: true, $background: var(--bg));
+    @include kit.social-icon(linkedin, lg, $official-on-hover: true, $background: kit.color(bg));
 }
 .social--youtube {
-    @include kit.social-icon(youtube, lg, $official-on-hover: true, $background: var(--bg));
+    @include kit.social-icon(youtube, lg, $official-on-hover: true, $background: kit.color(bg));
+}
+
+.columns-demo {
+    @include kit.columns($gap: kit.space(3));
+    margin-block: 1.5rem;
+}
+.cell {
+    @include kit.span(12);
+    padding: 0.9rem 0.7rem;
+    border-radius: 0.5rem;
+    background: kit.color(primary-100);
+    color: kit.color(primary-100-fg);
+    font:
+        0.75rem/1.4 ui-monospace,
+        monospace;
+}
+.cell--full {
+    @include kit.span(full);
+    background: kit.color(primary-500);
+    color: kit.color(primary-500-fg);
+}
+.cell--side {
+    @include kit.respond(md) {
+        @include kit.span(3);
+    }
+}
+.cell--content {
+    @include kit.respond(md) {
+        @include kit.span(9);
+    }
+}
+.cell--third {
+    @include kit.respond(md) {
+        @include kit.span(4);
+    }
+}
+.cell--offset {
+    background: kit.color(primary-300);
+    color: kit.color(primary-300-fg);
+
+    @include kit.respond(md) {
+        @include kit.span(6, $start: 4);
+    }
 }

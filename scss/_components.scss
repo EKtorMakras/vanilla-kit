@@ -35,8 +35,9 @@ $-button-variants: filled, outlined;
 }
 
 @function -token-paint($name) {
-    $background: var(--clr-#{$name});
-    $text: var(--clr-#{$name}-fg);
+    $prefix: internal.require-key(config.$prefixes, color, "prefix group");
+    $background: var(--#{$prefix}-#{$name});
+    $text: var(--#{$prefix}-#{$name}-fg);
 
     @return -paint-map($background, $text, -darken-variable($background), $text);
 }

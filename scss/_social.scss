@@ -5,8 +5,6 @@
 @use "internal";
 @use "tokens";
 
-/// social-color(linkedin) → #0a66c2
-
 // ======== Private ======== //
 @mixin -brand-color($brand, $gradient) {
     color: $brand;
@@ -31,6 +29,7 @@
 }
 
 // ======== Public ======== //
+/// social-color(linkedin) → #0a66c2
 @function social-color($name) {
     @return internal.require-key(config.$social-colors, $name, "social network");
 }

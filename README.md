@@ -35,27 +35,50 @@ with its own styles, so configuration applies to the whole build.
 Configure the kit once, in a settings file, and import that file everywhere:
 
 ```scss
-// styles/_settings.scss
+// styles/_settings.scss: the only place the kit is configured
 @forward "@emakras/vanilla-kit/scss" with (
     $container: 80rem,
-    $focus-color: var(--accent)
+
+    // Palette: each color becomes --clr-<name>-50…950, --clr-<name> and readable -fg colors.
+    $colors: (
+            primary: #7357e8,
+            neutral: #6b6878,
+        ),
+
+    // Semantic colors. First theme = default (:root); others apply with [data-theme="<name>"].
+    // Values: a color, a palette token (neutral-900) or any CSS value.
+    $themes: (
+            light: (
+                bg: #f5f4f0,
+                text: neutral-900,
+                accent: primary-500,
+                accent-fg: primary-500-fg,
+            ),
+            dark: (
+                primary: #a594f9,
+                bg: #17161c,
+                text: neutral-50,
+                accent: primary-500,
+                accent-fg: primary-500-fg,
+            ),
+        )
 );
 ```
 
 ```scss
+// styles/style.scss
 @use "settings" as kit;
 
-:root {
-    @include kit.properties; // every token as a CSS variable
-    @include kit.custom-properties(kit.color-tokens("brand", kit.color-scale(#7357e8)), "clr-");
+@include kit.reset; // optional modern reset, inside @layer reset so your styles always win
+@include kit.theme; // tokens, palettes and themes as CSS variables
+
+.card {
+    background: kit.color(bg); // var(--clr-bg); unknown names are a compile error
+    color: kit.color(text);
 }
 
 .cta {
-    @include kit.btn(brand-500, $size: lg); // var(--clr-brand-500) + var(--clr-brand-500-fg)
-}
-
-.secondary {
-    @include kit.btn(brand-500, outlined);
+    @include kit.btn(accent, $size: lg); // var(--clr-accent) + var(--clr-accent-fg)
 }
 
 .products {
@@ -64,6 +87,8 @@ Configure the kit once, in a settings file, and import that file everywhere:
 ```
 
 - No `@use` emits CSS on its own; without an `@include` there are no classes.
+- A theme that sets a palette name (`dark: (primary: #a594f9)`) re-tints that whole scale for the theme.
+- Variable prefixes (`clr`, `space`, `radius`…) are configured in `$prefixes`; `kit.color()` and the accessors follow them.
 - The settings file must be the first place the kit is loaded, otherwise Sass refuses the configuration.
 - Overriding a map (e.g. `$breakpoints`) replaces the whole map, so list every key.
 - A single topic can be loaded too: `@use "@emakras/vanilla-kit/scss/layout"`.
@@ -71,18 +96,18 @@ Configure the kit once, in a settings file, and import that file everywhere:
 
 ### Tokens
 
-`kit.properties` emits `--space-1…16`, `--radius-*`, `--shadow-*`, `--fs-*`, `--fw-*`, `--duration-*`,
+`kit.theme` (or `kit.properties` for tokens only) emits `--space-1…16`, `--radius-*`, `--shadow-*`, `--fs-*`, `--fw-*`, `--duration-*`,
 `--ease-*`, `--z-*`, `--clr-success|warning|error|info`, `--container` and `--gutter`.
 Accessors return `var(--name, fallback)`, so they work even without `properties`.
 An unknown key is a compile error that lists the available keys. Sizes assume a 16px root.
 
 ### Button colors
 
-| You pass                          | Hover                         | Text                         |
-| --------------------------------- | ----------------------------- | ---------------------------- |
-| A Sass color (`#7357e8`)          | `shade()` at compile time     | `fg-color()` (WCAG contrast) |
-| A token name (`brand-500`)        | `color-mix()` on the variable | `var(--clr-brand-500-fg)`    |
-| Any other value (`var(--accent)`) | `color-mix()`                 | pass it yourself (`$text`)   |
+| You pass                               | Hover                         | Text                         |
+| -------------------------------------- | ----------------------------- | ---------------------------- |
+| A Sass color (`#7357e8`)               | `shade()` at compile time     | `fg-color()` (WCAG contrast) |
+| A color name (`primary-500`, `accent`) | `color-mix()` on the variable | `var(--clr-primary-500-fg)`  |
+| Any other value (`var(--accent)`)      | `color-mix()`                 | pass it yourself (`$text`)   |
 
 ### Social icons
 
@@ -102,20 +127,22 @@ An unknown key is a compile error that lists the available keys. Sizes assume a 
 
 ## Public Sass API
 
-| File          | Functions / mixins                                                                                                                 |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `_config`     | every `!default`: `$breakpoints`, `$space-unit`, `$radius-scale`, `$shadows`, `$font-sizes`, `$button-sizes`, `$social-colors`…    |
-| `_units`      | `rem(24px)`, `em(24px, $base)`, `strip-unit(3rem)`                                                                                 |
-| `_color`      | `tint`, `shade`, `luminance`, `contrast`, `fg-color`, `color-scale`, `color-tokens`                                                |
-| `_tokens`     | `properties`, `custom-properties(map, prefix)`, `space(n)`, `radius`, `shadow`, `fs`, `fw`, `duration`, `ease`, `z`                |
-| `_media`      | `respond(md)`, `respond-below(md)`, `respond-between(sm, lg)`, `reduced-motion`, `hover`                                           |
-| `_layout`     | `flex`, `stack`, `cluster`, `grid($min, $gap, $max-columns)`, `container`, `center(grid\|flex\|absolute)`, `full-bleed`, `section` |
-| `_a11y`       | `focus-ring`, `visually-hidden`                                                                                                    |
-| `_typography` | `truncate($lines)`, `link-underline`                                                                                               |
-| `_decoration` | `gradient`, `stripes`, `triangle`, `scrollbar`, `bg-image`, `overlay`, `transition`                                                |
-| `_assets`     | `asset`, `image-path`, `icon-path`, `svg-url`                                                                                      |
-| `_components` | `btn($color, $variant: filled\|outlined, $size)`, `btn-size`, `surface`, `card`                                                    |
-| `_social`     | `social-icon($name, $size, $official, $official-on-hover)`, `social-color($name)`                                                  |
+| File          | Functions / mixins                                                                                                                                                                |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `_config`     | every `!default`: `$breakpoints`, `$space-unit`, `$radius-scale`, `$shadows`, `$font-sizes`, `$button-sizes`, `$social-colors`…                                                   |
+| `_units`      | `rem(24px)`, `em(24px, $base)`, `strip-unit(3rem)`                                                                                                                                |
+| `_color`      | `tint`, `shade`, `luminance`, `contrast`, `fg-color`, `color-scale`, `color-tokens`                                                                                               |
+| `_tokens`     | `properties`, `custom-properties(map, prefix)`, `space(n)`, `radius`, `shadow`, `fs`, `fw`, `duration`, `ease`, `z`                                                               |
+| `_theme`      | `theme` (emits tokens, `$colors` palettes and `$themes`), `color(name)`                                                                                                           |
+| `_media`      | `respond(md)`, `respond-below(md)`, `respond-between(sm, lg)`, `reduced-motion`, `hover`                                                                                          |
+| `_layout`     | `flex`, `stack`, `cluster`, `grid($min, $gap, $max-columns)`, `columns($count: 12)`, `span($count, $start)`, `container`, `center(grid\|flex\|absolute)`, `full-bleed`, `section` |
+| `_a11y`       | `focus-ring`, `visually-hidden`                                                                                                                                                   |
+| `_reset`      | `reset($layer: reset)`: opt-in modern reset, emitted only where you include it                                                                                                    |
+| `_typography` | `truncate($lines)`, `link-underline`                                                                                                                                              |
+| `_decoration` | `gradient`, `stripes`, `triangle`, `scrollbar`, `bg-image`, `overlay`, `transition`                                                                                               |
+| `_assets`     | `asset`, `image-path`, `icon-path`, `svg-url`                                                                                                                                     |
+| `_components` | `btn($color, $variant: filled\|outlined, $size)`, `btn-size`, `surface`, `card`                                                                                                   |
+| `_social`     | `social-icon($name, $size, $official, $official-on-hover)`, `social-color($name)`                                                                                                 |
 
 Don't pass every CSS property through maps. A mixin covers the repeated behavior; write the rest
 as ordinary CSS next to it. `aria-disabled` also needs JS to block actions; the mixin only styles it.
@@ -143,7 +170,7 @@ import { arrChunk, formatDate, truncateString } from "@emakras/vanilla-kit";
 pnpm check
 pnpm pack --pack-destination /tmp
 # From another project:
-pnpm add /tmp/emakras-vanilla-kit-0.2.1.tgz
+pnpm add /tmp/emakras-vanilla-kit-0.3.0.tgz
 ```
 
 The archive contains only SCSS, JS and package documentation. Vite, the tests and the playground are
@@ -151,7 +178,7 @@ development tools; no library build or registry is needed for a local install.
 The package stays private. It is distributed from GitHub through version tags, without npm publish.
 
 ```sh
-pnpm add "git+ssh://git@github.com/EKtorMakras/vanilla-kit.git#v0.2.1"
+pnpm add "git+ssh://git@github.com/EKtorMakras/vanilla-kit.git#v0.3.0"
 ```
 
 The SCSS API is a simplified version of the Big starter, not a compatible copy. Class generators and the

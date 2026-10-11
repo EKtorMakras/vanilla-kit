@@ -1,0 +1,101 @@
+/// Modern CSS reset, opt-in: `@include kit.reset;` once, at the root of a stylesheet.
+/// - Wrapped in `@layer reset`, so every project style wins regardless of order or specificity.
+/// - Pass `$layer: null` to emit it without a cascade layer.
+/// - Lists keep their bullets unless they have `role="list"`, which also keeps them announced as lists.
+
+// ======== Private ======== //
+@mixin -rules {
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    * {
+        margin: 0;
+    }
+
+    html {
+        -webkit-text-size-adjust: none;
+        text-size-adjust: none;
+    }
+
+    body {
+        min-height: 100dvh;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    img,
+    picture,
+    video,
+    canvas,
+    svg {
+        display: block;
+        max-width: 100%;
+    }
+
+    input,
+    button,
+    textarea,
+    select {
+        font: inherit;
+    }
+
+    p,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        overflow-wrap: break-word;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        text-wrap: balance;
+    }
+
+    p {
+        text-wrap: pretty;
+    }
+
+    ul[role="list"],
+    ol[role="list"] {
+        padding: 0;
+        list-style: none;
+    }
+
+    // Anchored headings stop below a sticky header instead of under it.
+    :target {
+        scroll-margin-block: 5ex;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+// ======== Public ======== //
+/// @include reset; → the reset inside `@layer reset`; reset($layer: null) → unlayered.
+@mixin reset($layer: reset) {
+    @if $layer {
+        @layer #{$layer} {
+            @include -rules;
+        }
+    } @else {
+        @include -rules;
+    }
+}

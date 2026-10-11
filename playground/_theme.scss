@@ -1,31 +1,6 @@
-@use "../scss" as kit with (
-    $focus-color: var(--accent)
-);
-:root {
-    @include kit.properties;
-    @include kit.custom-properties(kit.color-tokens("brand", kit.color-scale(#7357e8)), "clr-");
-    @include kit.custom-properties(
-        (
-            bg: #f5f4f0,
-            panel: #fff,
-            text: #25242b,
-            muted: #686671,
-            line: #e6e4ec,
-            accent: #7357e8,
-            accent-fg: #fff,
-        )
-    );
-    color-scheme: light;
-}
-:root[data-theme="dark"] {
-    @include kit.custom-properties(
-        (
-            bg: #17161c,
-            panel: #23222b,
-            text: #f0eef6,
-            muted: #b0adbf,
-            line: #3b3949,
-        )
-    );
-    color-scheme: dark;
-}
+/// Emits every token, palette and theme as CSS variables. Include it once, at the root.
+/// - :root → spacing, radius, shadows…, the palettes and the default (light) theme.
+/// - :root[data-theme="dark"] → the dark values, including the re-tinted primary scale.
+@use "settings" as kit;
+
+@include kit.theme;

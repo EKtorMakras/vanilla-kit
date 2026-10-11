@@ -14,11 +14,11 @@ Status: **done** (2026-10-10). Record of what the restructure kept, merged and r
 ## Structure
 
 One topic per flat file; functions and mixins of a topic live together. No `functions/`, `mixins/`,
-`colors/` or `presets/` folders. `_internal.scss` and `palettes/` are not forwarded by `_index.scss`.
+`colors/` or `presets/` folders. `internal/` and `palettes/` are not forwarded by `_index.scss`.
 
 ```
 _config  _units  _color  _tokens  _media  _layout  _a11y  _typography
-_decoration  _assets  _components  _social  _internal  palettes/_tailwind
+_decoration  _assets  _components  _social  internal/_index  palettes/_tailwind
 ```
 
 ## Kept, merged, removed

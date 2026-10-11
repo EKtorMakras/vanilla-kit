@@ -8,7 +8,7 @@
     <body>
         <header class="topbar">
             <a class="wordmark" href="#">vk<span>/</span> vanilla kit</a
-            ><span class="version">LOCAL PREVIEW · 0.2.1</span
+            ><span class="version">LOCAL PREVIEW · 0.3.0</span
             ><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">Dark theme</button>
         </header>
         <main>
@@ -47,10 +47,10 @@
                         >
                     </div>
                     <pre><code>.primary-button {
-    @include kit.btn(var(--accent), $text: white);
+    @include kit.btn(accent); // theme color → var(--clr-accent)
 }
 .brand-button {
-    @include kit.btn(brand-600, outlined);
+    @include kit.btn(secondary-600, outlined);
 }</code></pre>
                 </div>
             </section>
@@ -117,16 +117,27 @@
                     <span class="file-tag">scss/_color.scss</span>
                 </div>
                 <p>
-                    Sass builds the palette at compile time. Each swatch has its own foreground (fg), chosen for
-                    normal-text contrast (at least 4.5:1). The hex values are read with
-                    <code>getHexColor()</code>.
+                    The primary palette from <code>$colors</code> in <code>_settings.scss</code>. Each swatch has its
+                    own foreground (fg), chosen for normal-text contrast (at least 4.5:1). Switch to the dark theme: it
+                    re-tints primary. The hex values are read with <code>getHexColor()</code>.
                 </p>
                 <div id="palette" class="palette" aria-label="Generated color palette"></div>
-                <pre><code>$scale: kit.color-scale(#7357e8);
-$tokens: kit.color-tokens("brand", $scale);
-:root { @include kit.custom-properties($tokens, "clr-"); }
+                <pre><code>// _settings.scss
+@forward "kit" with (
+    $colors: (primary: #7357e8, secondary: #e8577a, neutral: #6b6878),
+    $themes: (
+        light: (bg: #f5f4f0, text: neutral-900, accent: primary-500),
+        dark: (primary: #a594f9, bg: #17161c, text: neutral-50),
+    )
+);
 
-getHexColor("brand-500"); // "#7357e8"</code></pre>
+// _theme.scss
+@include kit.theme;
+
+// any stylesheet
+.card { background: kit.color(panel); color: kit.color(text); }
+
+getHexColor("primary-500"); // JS readout of the same variable</code></pre>
             </section>
             <section class="panel" aria-labelledby="social-title">
                 <div class="section-heading">
@@ -150,6 +161,35 @@ getHexColor("brand-500"); // "#7357e8"</code></pre>
 }
 .social--linkedin {
     @include kit.social-icon(linkedin, $official-on-hover: true);
+}</code></pre>
+            </section>
+            <section class="panel" aria-labelledby="columns-title">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">06 / COLUMNS</p>
+                        <h2 id="columns-title">A 12-column grid, sized with span().</h2>
+                    </div>
+                    <span class="file-tag">scss/_layout.scss</span>
+                </div>
+                <p>Resize the window: below md every cell takes the full row.</p>
+                <div class="columns-demo">
+                    <div class="cell cell--full">span(full)</div>
+                    <div class="cell cell--side">span(12) → md: span(3)</div>
+                    <div class="cell cell--content">span(12) → md: span(9)</div>
+                    <div class="cell cell--third">md: span(4)</div>
+                    <div class="cell cell--third">md: span(4)</div>
+                    <div class="cell cell--third">md: span(4)</div>
+                    <div class="cell cell--offset">md: span(6, $start: 4)</div>
+                </div>
+                <pre><code>.layout {
+    @include kit.columns($gap: kit.space(3)); // 12 columns, config $columns
+}
+.sidebar {
+    @include kit.span(12);
+    @include kit.respond(md) { @include kit.span(3); }
+}
+.centered {
+    @include kit.respond(md) { @include kit.span(6, $start: 4); }
 }</code></pre>
             </section>
             <footer>

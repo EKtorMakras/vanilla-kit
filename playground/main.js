@@ -18,10 +18,12 @@ function toggleTheme() {
     themeButton.setAttribute("aria-pressed", String(isDark));
     themeButton.textContent = isDark ? "Light theme" : "Dark theme";
     clearCssVariableCache();
+    // The dark theme re-tints the primary scale, so the hex readout changes too.
+    renderPalette();
 }
 
 function updateAccent() {
-    root.style.setProperty("--accent", accentInput.value);
+    root.style.setProperty("--clr-accent", accentInput.value);
     document.querySelector("#accent-value").textContent = accentInput.value;
 }
 
@@ -29,9 +31,9 @@ function createSwatch(step) {
     const swatch = document.createElement("div");
 
     swatch.className = "swatch";
-    swatch.style.backgroundColor = `var(--clr-brand-${step})`;
-    swatch.style.color = `var(--clr-brand-${step}-fg)`;
-    swatch.textContent = `${step} · ${getHexColor(`brand-${step}`) ?? "—"}`;
+    swatch.style.backgroundColor = `var(--clr-primary-${step})`;
+    swatch.style.color = `var(--clr-primary-${step}-fg)`;
+    swatch.textContent = `${step} · ${getHexColor(`primary-${step}`) ?? "—"}`;
 
     return swatch;
 }
@@ -48,6 +50,5 @@ themeButton.addEventListener("click", toggleTheme);
 accentInput.addEventListener("input", updateAccent);
 textInput.addEventListener("input", updateText);
 
-updateAccent();
 renderPalette();
 updateText();

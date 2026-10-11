@@ -123,7 +123,7 @@ Use separation comments to visually structure files with multiple logical groups
 
 - Modern Sass modules only: namespaced `@use`, `@forward`, `sass:*` modules. No global built-ins (`map-get`, `str-index`…).
 - One topic per flat partial; a topic's functions and mixins live together.
-- Private members start with `-`. Helpers shared between partials live in `_internal.scss`, which is not forwarded.
+- Private members start with `-`. Helpers shared between partials live in `internal/_index.scss` (`@use "internal"`), which is neither forwarded nor exported.
 - Use keyword arguments for longer mixin calls.
 - Use ordinary CSS after a mixin for one-off styles. Avoid building a configuration language out of maps.
 - Validate public input with `@error` messages that name the bad value and the valid options.

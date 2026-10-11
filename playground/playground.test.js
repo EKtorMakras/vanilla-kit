@@ -28,7 +28,7 @@ test("Playground controls exercise real utilities", () => {
 
         accent.value = "#ff0000";
         accent.dispatchEvent(new dom.window.Event("input"));
-        assert.equal(document.documentElement.style.getPropertyValue("--accent"), "#ff0000");
+        assert.equal(document.documentElement.style.getPropertyValue("--clr-accent"), "#ff0000");
 
         assert.equal(document.querySelectorAll(".swatch").length, 11);
         assert.ok(document.querySelector("#text-result").textContent.endsWith("..."));

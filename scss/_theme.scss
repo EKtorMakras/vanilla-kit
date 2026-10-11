@@ -1,0 +1,135 @@
+/// Colors and themes from config $colors / $themes.
+/// - `@include kit.theme;` once, at the root of a stylesheet (not inside a selector).
+/// - `kit.color(name)` reads them back as CSS variables, with a compile error for unknown names.
+@use "sass:list";
+@use "sass:map";
+@use "sass:meta";
+@use "sass:string";
+@use "color";
+@use "config";
+@use "internal";
+@use "tokens";
+
+// ======== Private ======== //
+$-color-schemes: light, dark;
+
+@function -prefix() {
+    @return internal.require-key(config.$prefixes, color, "prefix group");
+}
+
+@function -var($name) {
+    @return var(--#{-prefix()}-#{$name});
+}
+
+// primary → (primary, primary-fg, primary-50 … primary-950, primary-50-fg …)
+@function -palette($name, $base) {
+    $scale-tokens: color.color-tokens($name, color.color-scale($base));
+    $base-tokens: (
+        "#{$name}": $base,
+        "#{$name}-fg": color.fg-color($base, $min-contrast: 1),
+    );
+
+    @return map.merge($base-tokens, $scale-tokens);
+}
+
+// Every name color() accepts: palette tokens, theme keys and status colors.
+@function -known-names() {
+    $names: map.keys(config.$status-colors);
+
+    @each $name, $base in config.$colors {
+        $names: list.join($names, map.keys(-palette($name, $base)));
+    }
+
+    @each $theme, $values in config.$themes {
+        $names: list.join($names, map.keys($values));
+    }
+
+    @return $names;
+}
+
+// Computed once: building every palette is the expensive part.
+$-known-names: -known-names();
+
+@function -is-known($name) {
+    @return list.index($-known-names, $name) != null;
+}
+
+// A palette token string becomes its variable; colors and other CSS values stay as written.
+@function -resolve($value) {
+    @if meta.type-of($value) == string and -is-known($value) {
+        @return -var($value);
+    }
+
+    @return $value;
+}
+
+@mixin -palettes($colors) {
+    @each $name, $base in $colors {
+        @include tokens.custom-properties(-palette($name, $base), "#{-prefix()}-");
+    }
+}
+
+// A palette name with a color re-tints that palette; any other key is a semantic color.
+@mixin -theme-entry($key, $value) {
+    @if map.has-key(config.$colors, $key) {
+        @if meta.type-of($value) != color {
+            @error "Theme value for palette color `#{$key}` must be a color, got `#{$value}`.";
+        }
+
+        @include -palettes(
+            (
+                $key: $value,
+            )
+        );
+    } @else {
+        --#{-prefix()}-#{$key}: #{-resolve($value)};
+    }
+}
+
+@mixin -theme-values($name, $values) {
+    @each $key, $value in $values {
+        @include -theme-entry($key, $value);
+    }
+
+    @if list.index($-color-schemes, string.unquote("#{$name}")) {
+        color-scheme: string.unquote("#{$name}");
+    }
+}
+
+// ======== Public ======== //
+/// @include theme; → :root { tokens, palettes, default theme } and :root[data-theme="<name>"] { … }
+@mixin theme {
+    $theme-names: map.keys(config.$themes);
+    $default: null;
+
+    @if list.length($theme-names) > 0 {
+        $default: list.nth($theme-names, 1);
+    }
+
+    :root {
+        @include tokens.properties;
+        @include -palettes(config.$colors);
+
+        @if $default {
+            @include -theme-values($default, map.get(config.$themes, $default));
+        }
+    }
+
+    @each $name, $values in config.$themes {
+        @if $name != $default {
+            :root[#{config.$theme-attribute}="#{$name}"] {
+                @include -theme-values($name, $values);
+            }
+        }
+    }
+}
+
+/// color(primary-500) → var(--clr-primary-500); color(surface) → var(--clr-surface)
+/// - Accepts palette tokens, theme keys and status colors; anything else is a compile error.
+@function color($name) {
+    @if not -is-known($name) {
+        @error "Unknown color `#{$name}`. Define it in $colors or $themes, or use var() for your own variables.";
+    }
+
+    @return -var($name);
+}

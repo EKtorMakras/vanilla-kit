@@ -2,7 +2,7 @@
 
 `scss/_index.scss` is the public Sass API. Each topic lives in one flat partial that holds both its
 functions and mixins (`_color`, `_tokens`, `_layout`…). `scss/_config.scss` holds every !default setting;
-configure it with `@use … with (…)` on the first import. `_internal.scss` is private and not forwarded.
+configure it with `@use … with (…)` on the first import. `internal/_index.scss` is private: not forwarded, and outside the `./scss/*` export pattern.
 Tokens are emitted only by an explicit `@include properties`. Accessors return `var(--x, fallback)`.
 `scss/palettes/` is opt-in and not forwarded. No class generator, automatic reset or lookup layers
 (prefix/default maps, `get-*` functions).

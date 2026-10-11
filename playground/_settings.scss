@@ -1,0 +1,36 @@
+/// Kit configuration for this consumer: load the kit only through this file (`@use "settings" as kit;`).
+/// Colors and themes live here, not in a stylesheet, because kit functions (color(), btn()) need to know them.
+@forward "../scss" with (
+    $focus-color: var(--clr-accent),
+    // Brand palette: each entry becomes --clr-<name>-50…950, --clr-<name> and readable -fg colors.
+    $colors: (
+            primary: #7357e8,
+            secondary: #e8577a,
+            neutral: #6b6878,
+        ),
+
+    // Semantic colors. The first theme is the default; the others apply with [data-theme="<name>"].
+    // Values: a color, a palette token (neutral-50) or any CSS value.
+    $themes: (
+            light: (
+                bg: #f5f4f0,
+                panel: #fff,
+                text: neutral-900,
+                muted: neutral-600,
+                line: neutral-100,
+                accent: primary-500,
+                accent-fg: primary-500-fg,
+            ),
+            dark: (
+                // A palette name with a color re-tints the whole primary scale for this theme only.
+                primary: #a594f9,
+                bg: #17161c,
+                panel: #23222b,
+                text: neutral-50,
+                muted: neutral-300,
+                line: neutral-800,
+                accent: primary-500,
+                accent-fg: primary-500-fg,
+            ),
+        )
+);

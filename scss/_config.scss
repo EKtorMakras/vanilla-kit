@@ -20,6 +20,9 @@ $space-steps: 16 !default;
 $container: 72rem !default;
 $gutter: 1.5rem !default;
 
+// Column count for columns() / span(), as in Vuetify and Bootstrap.
+$columns: 12 !default;
+
 // ======== Shape ======== //
 $radius-scale: (
     sm: 0.25rem,
@@ -87,7 +90,32 @@ $z-indexes: (
     toast: 1100,
 ) !default;
 
+// ======== Variable prefixes ======== //
+// Every CSS variable the kit emits or reads: --clr-primary-500, --space-4, --radius-md…
+$prefixes: (
+    color: clr,
+    space: space,
+    radius: radius,
+    shadow: shadow,
+    font-size: fs,
+    font-weight: fw,
+    duration: duration,
+    ease: ease,
+    z-index: z,
+) !default;
+
 // ======== Colors ======== //
+// Brand palette. Each color becomes --clr-<name>-50…950, plus --clr-<name> and readable -fg text colors.
+$colors: () !default;
+
+/// Semantic colors per theme, emitted by theme().
+/// - The first theme is the default (:root); the others apply with [data-theme="<name>"].
+/// - A value is a color, a palette token (primary-500, primary-500-fg) or any CSS value.
+/// - A palette name with a color value re-tints that palette for the theme only.
+/// - Themes named light or dark also set color-scheme.
+$themes: () !default;
+$theme-attribute: data-theme !default;
+
 // Positive weights tint toward white; negative weights shade toward black.
 $color-steps: (
     50: 95%,

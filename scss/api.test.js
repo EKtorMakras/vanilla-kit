@@ -98,3 +98,86 @@ test("Helpers keep their documented output", () => {
     expect(result).toContain("border-bottom-color: red");
     expect(() => kit(".x { @include kit.center(table); }")).toThrow(/center\(\) method/);
 });
+
+test("Column grid: 12 columns by default, spans with start and full row, explicit errors", () => {
+    const result = kit(
+        ".page { @include kit.columns; } .side { @include kit.span(4); } .offset { @include kit.span(4, $start: 3); } .wide { @include kit.span(full); }"
+    );
+
+    expect(result).toContain("grid-template-columns: repeat(12, minmax(0, 1fr))");
+    expect(result).toContain("grid-column: span 4");
+    expect(result).toContain("grid-column: 3 / span 4");
+    expect(result).toContain("grid-column: 1 / -1");
+    expect(kit(".x { @include kit.columns; }", " with ($columns: 6)")).toContain("repeat(6, minmax(0, 1fr))");
+
+    expect(() => kit(".x { @include kit.span(0); }")).toThrow(/whole column count from 1/);
+    expect(() => kit(".x { @include kit.span(2.5); }")).toThrow(/whole column count from 1/);
+    expect(() => kit(".x { @include kit.span(2, $start: 0); }")).toThrow(/whole column number from 1/);
+    expect(() => kit(".x { @include kit.columns(0); }")).toThrow(/columns\(\) needs a whole column count/);
+});
+
+test("Reset is opt-in, layered by default and can be emitted without a layer", () => {
+    expect(kit("")).toBe("");
+
+    const layered = kit("@include kit.reset;");
+
+    expect(layered).toMatch(/^@layer reset \{/);
+    expect(layered).toContain("box-sizing: border-box");
+    expect(layered).toContain("ul[role=list]");
+    expect(layered).toContain("prefers-reduced-motion: reduce");
+
+    const plain = kit("@include kit.reset($layer: null);");
+
+    expect(plain).not.toContain("@layer");
+    expect(plain).toContain("box-sizing: border-box");
+});
+
+const themeConfig = ` with (
+    $colors: (primary: #7357e8, neutral: #6b6878),
+    $themes: (
+        light: (bg: #f5f4f0, text: neutral-900, accent: primary-500),
+        dark: (primary: #a594f9, bg: #17161c, accent: primary-400),
+    )
+)`;
+
+test("theme() emits palettes and the default theme on :root, other themes on [data-theme]", () => {
+    const result = kit("@include kit.theme;", themeConfig);
+    const [root, dark] = result.split(":root[data-theme=dark]");
+
+    expect(root).toContain("--space-1:");
+    expect(root).toContain("--clr-primary: #7357e8");
+    expect(root).toContain("--clr-primary-500-fg:");
+    expect(root).toContain("--clr-text: var(--clr-neutral-900)");
+    expect(root).toContain("color-scheme: light");
+
+    expect(dark).toContain("--clr-primary: #a594f9");
+    expect(dark).toContain("--clr-primary-50:");
+    expect(dark).toContain("--clr-accent: var(--clr-primary-400)");
+    expect(dark).toContain("color-scheme: dark");
+    expect(dark).not.toContain("--space-1:");
+});
+
+test("color() reads palette, theme and status names and rejects unknown ones", () => {
+    const result = kit(".x { a: kit.color(primary-500); b: kit.color(accent); c: kit.color(error); }", themeConfig);
+
+    expect(result).toMatch(/a: var\(--clr-primary-500\);\s*b: var\(--clr-accent\);\s*c: var\(--clr-error\)/);
+    expect(() => kit(".x { a: kit.color(primry-500); }", themeConfig)).toThrow(/Unknown color `primry-500`/);
+    expect(() =>
+        kit("@include kit.theme;", " with ($colors: (primary: red), $themes: (light: (primary: primary-300)))")
+    ).toThrow(/palette color `primary` must be a color/);
+});
+
+test("Prefixes come from config and reach tokens, theme, color() and buttons", () => {
+    const config = ` with ($prefixes: (color: c, space: s, radius: r, shadow: sh, font-size: f, font-weight: w, duration: d, ease: e, z-index: zi), $colors: (primary: #7357e8))`;
+    const result = kit(
+        "@include kit.theme; .x { gap: kit.space(2); color: kit.color(primary); @include kit.btn(primary-500); }",
+        config
+    );
+
+    expect(result).toContain("--s-2:");
+    expect(result).toContain("--c-primary-500:");
+    expect(result).toContain("gap: var(--s-2, 0.5rem)");
+    expect(result).toContain("color: var(--c-primary)");
+    expect(result).toContain("background-color: var(--c-primary-500)");
+    expect(result).not.toContain("--clr-");
+});
