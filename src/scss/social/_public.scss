@@ -1,0 +1,79 @@
+/**
+ * Round social icons with official brand colors.
+ * - Works with icon fonts (<i>) and with SVGs that use currentColor.
+ */
+@use "sass:map";
+@use "../config";
+@use "../theme/internal" as theme;
+@use "../utils";
+@use "../tokens";
+@use "internal";
+
+/**
+ * The official brand color of a network from `$social-colors`.
+ *
+ * @param {String} $name - `facebook`, `instagram`, `x`, `twitter`, `threads`, `bluesky`, `linkedin`, `youtube`,
+ *   `tiktok`, `twitch`, `spotify`, `github`, `gitlab`, `whatsapp`, `viber`, `telegram`, `discord`, `pinterest`
+ *   or `reddit`. Add your own in `$social-colors`.
+ * @return {Color} The brand color.
+ * @throws When the network is unknown; the message lists the networks.
+ * @example scss
+ *   border-color: kit.social-color(linkedin); -> #0a66c2
+ */
+@function social-color($name) {
+    @return utils.require-key(config.$social-colors, $name, "social network");
+}
+
+/**
+ * A round icon link for a social network, for an icon font inside `<i>` or an SVG with `currentColor`.
+ *
+ * @param {String} $name - A `$social-colors` network, e.g. `instagram`.
+ * @param {String} $size [md] - A `$social-icon-sizes` key: `sm`, `md`, `lg` or `xl`.
+ * @param {Boolean} $official [false] - Brand color at all times (Instagram gets its gradient on icon fonts).
+ * @param {Boolean} $official-on-hover [false] - `$color` at rest, brand color on hover.
+ * @param {String | Color} $color [currentColor] - Icon color at rest, without `$official`.
+ * @param {String | Color | null} $hover-color [null] - Icon color on hover, without the official options.
+ * @param {String | Color | null} $background [null] - Circle background.
+ * @param {Number} $radius [50%] - Corner radius; `50%` is a circle.
+ * @output `display: inline-grid; place-items: center; width/height: $social-icon-box; font-size; color;` and hover.
+ * @throws When the network or size is unknown.
+ * @example scss
+ *   .footer-social {
+ *       @include kit.social-icon(linkedin, $official-on-hover: true);
+ *   }
+ *   .share-instagram {
+ *       @include kit.social-icon(instagram, lg, $official: true, $background: #fff);
+ *   }
+ */
+@mixin social-icon(
+    $name,
+    $size: md,
+    $official: false,
+    $official-on-hover: false,
+    $color: currentColor,
+    $hover-color: null,
+    $background: null,
+    $radius: 50%
+) {
+    $brand: social-color($name);
+    $gradient: map.get(config.$social-gradients, $name);
+    $font-size: utils.require-key(config.$social-icon-sizes, $size, "social icon size");
+    $color: theme.css-color($color);
+    $hover-color: theme.css-color($hover-color);
+
+    display: inline-grid;
+    place-items: center;
+    width: config.$social-icon-box;
+    height: config.$social-icon-box;
+    font-size: $font-size;
+    background: theme.css-color($background);
+    border-radius: $radius;
+    transition: color tokens.duration() tokens.ease();
+
+    @if $official {
+        @include internal.brand-color-styles($brand, $gradient);
+    } @else {
+        color: $color;
+        @include internal.hover-color-styles($brand, $gradient, $official-on-hover, $hover-color);
+    }
+}

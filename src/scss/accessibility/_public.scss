@@ -1,0 +1,47 @@
+/**
+ * Accessibility helpers: keyboard focus and screen-reader-only content.
+ */
+@use "../config";
+@use "../theme/internal" as theme;
+
+/**
+ * Shows an outline only for keyboard focus (`:focus-visible`), not on mouse clicks.
+ *
+ * @param {String | Color} $color [config.$focus-color] - Outline color: a color name (`primary`) or any CSS value.
+ * @param {Number} $offset [3px] - Gap between the element and the outline.
+ * @param {Number} $width [2px] - Outline thickness.
+ * @output `&:focus-visible { outline: <width> solid <color>; outline-offset: <offset>; }`
+ * @example scss
+ *   .card-link {
+ *       @include kit.focus-ring($color: primary);
+ *   }
+ *   -> .card-link:focus-visible { outline: 2px solid var(--clr-primary); outline-offset: 3px; }
+ */
+@mixin focus-ring($color: config.$focus-color, $offset: 3px, $width: 2px) {
+    &:focus-visible {
+        outline: $width solid theme.css-color($color);
+        outline-offset: $offset;
+    }
+}
+
+/**
+ * Hides an element on screen while screen readers still read it, e.g. a label for an icon button.
+ *
+ * @output A 1px clipped box: `position: absolute; width: 1px; height: 1px; clip-path: inset(50%); ...`
+ * @example scss
+ *   .sr-only {
+ *       @include kit.visually-hidden;
+ *   }
+ *   -> <button><i class="icon-search"></i><span class="sr-only">Search</span></button>
+ */
+@mixin visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}

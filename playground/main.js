@@ -1,7 +1,7 @@
 /** Playground controls: theme toggle, live accent, palette readout and a string utility demo. */
 import "@mdi/font/css/materialdesignicons.css";
 import "./style.scss";
-import { clearCssVariableCache, getHexColor, truncateString } from "../src/js/index.js";
+import { clearCssVariableCache, getHexColor, truncateString } from "@/js/index.js";
 
 const PALETTE_STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
 const TRUNCATE_LENGTH = 28;

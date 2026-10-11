@@ -1,6 +1,6 @@
 /// Kit configuration for this consumer: load the kit only through this file (`@use "settings" as kit;`).
 /// Colors and themes live here, not in a stylesheet, because kit functions (color(), btn()) need to know them.
-@forward "../scss" with (
+@forward "@/scss" with (
     $focus-color: var(--clr-accent),
     // Brand palette: each entry becomes --clr-<name>-50…950, --clr-<name> and readable -fg colors.
     $colors: (

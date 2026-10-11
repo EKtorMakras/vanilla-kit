@@ -1,0 +1,49 @@
+/**
+ * File name helpers shared by several topics.
+ */
+@use "sass:list";
+@use "sass:meta";
+@use "sass:string";
+
+// The image formats a browser can show as a background.
+$image-extensions: jpg, jpeg, png, gif, webp, avif, svg;
+
+/**
+ * The extension of a file name, lowercase and without the dot.
+ *
+ * @param {String} $file - A file name.
+ * @return {String | null} The extension, or null when there is none.
+ * @example scss
+ *   file-extension("hero.JPG") -> "jpg"
+ *   file-extension("icons/arrow.svg") -> "svg"
+ *   file-extension("README") -> null
+ */
+@function file-extension($file) {
+    $parts: string.split("#{$file}", ".");
+
+    @if list.length($parts) < 2 {
+        @return null;
+    }
+
+    @return string.to-lower-case(list.nth($parts, -1));
+}
+
+/**
+ * Whether a value is the name of an image file, judged by its extension.
+ *
+ * @param {*} $value - Any value.
+ * @return {Boolean}
+ * @example scss
+ *   is-image-file("hero.jpg") -> true
+ *   is-image-file("logo.SVG") -> true
+ *   is-image-file("notes.txt") -> false
+ *   is-image-file(url("/hero.jpg")) -> false (already a url)
+ *   is-image-file(linear-gradient(red, blue)) -> false
+ */
+@function is-image-file($value) {
+    @if meta.type-of($value) != string or string.index($value, "(") {
+        @return false;
+    }
+
+    @return list.index($image-extensions, file-extension($value)) != null;
+}

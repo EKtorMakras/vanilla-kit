@@ -2,7 +2,7 @@ import { test, vi } from "vitest";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
-import * as kit from "../src/js/index.js";
+import * as kit from "@/js/index.js";
 
 const IMPORT_STATEMENT = /^import[\s\S]*?;\n/gm;
 

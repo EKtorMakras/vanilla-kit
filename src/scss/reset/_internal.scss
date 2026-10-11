@@ -1,0 +1,97 @@
+/**
+ * Helpers of the reset topic. Not forwarded: the public API is _public.scss.
+ */
+
+/**
+ * The reset rules without a layer; reset() decides whether they go inside @layer.
+ *
+ * @output Border-box sizing, no default margins, responsive media, inherited form fonts, balanced headings,
+ *   unstyled `[role="list"]` lists, sticky-header-aware anchors and reduced motion.
+ * @example scss
+ *   @layer reset {
+ *       @include reset-rules;
+ *   }
+ */
+@mixin reset-rules {
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    * {
+        margin: 0;
+    }
+
+    html {
+        -webkit-text-size-adjust: none;
+        text-size-adjust: none;
+    }
+
+    body {
+        min-height: 100dvh;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    img,
+    picture,
+    video,
+    canvas,
+    svg {
+        display: block;
+        max-width: 100%;
+    }
+
+    input,
+    button,
+    textarea,
+    select {
+        font: inherit;
+    }
+
+    p,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        overflow-wrap: break-word;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        text-wrap: balance;
+    }
+
+    p {
+        text-wrap: pretty;
+    }
+
+    ul[role="list"],
+    ol[role="list"] {
+        padding: 0;
+        list-style: none;
+    }
+
+    // Anchored headings stop below a sticky header instead of under it.
+    :target {
+        scroll-margin-block: 5ex;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}

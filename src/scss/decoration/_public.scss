@@ -1,0 +1,211 @@
+/**
+ * Visual decoration: gradients, stripes, triangles, scrollbars, background images, overlays and transitions.
+ */
+@use "sass:list";
+@use "sass:map";
+@use "sass:meta";
+@use "sass:string";
+@use "../assets";
+@use "../theme/internal" as theme;
+@use "../tokens";
+@use "../utils";
+@use "internal";
+
+/**
+ * A gradient background from a list of color stops.
+ *
+ * @param {List} $colors - Color stops (color names or CSS colors), with or without positions, e.g. `(primary-400, blue 90%)`.
+ * @param {String} $direction [to right] - Direction or shape, e.g. `45deg`, `to bottom`, `circle`.
+ * @param {String} $type [linear] - `linear`, `radial` or `conic`.
+ * @output `background-image: <type>-gradient(<direction>, <colors>);`
+ * @throws When the type is not linear, radial or conic.
+ * @example scss
+ *   .hero {
+ *       @include kit.gradient((primary-400, secondary-500), 135deg);
+ *   }
+ *   -> background-image: linear-gradient(135deg, var(--clr-primary-400), var(--clr-secondary-500));
+ */
+@mixin gradient($colors, $direction: to right, $type: linear) {
+    @if not list.index(internal.$gradient-types, $type) {
+        @error "gradient() type must be linear, radial or conic, got `#{$type}`.";
+    }
+
+    background-image: #{$type}-gradient($direction, theme.css-color-stops(list.join((), $colors, $separator: comma)));
+}
+
+/**
+ * Equal bands of solid color with hard edges, e.g. a flag.
+ *
+ * @param {List} $colors - The band colors in order: color names or CSS colors, e.g. `(#0057b7, #ffd700)`.
+ * @param {String} $direction [to right] - Direction of the bands, e.g. `to bottom` or `90deg`.
+ * @output `background-image: linear-gradient(<direction>, <color> 0% 50%, <color> 50% 100%, ...);`
+ * @example scss
+ *   .flag {
+ *       @include kit.stripes((#0057b7, #ffd700), to bottom);
+ *   }
+ */
+@mixin stripes($colors, $direction: to right) {
+    $count: list.length($colors);
+    $stops: ();
+
+    @for $index from 1 through $count {
+        $color: theme.css-color(list.nth($colors, $index));
+        $band: $color calc(100% * ($index - 1) / $count) calc(100% * $index / $count);
+        $stops: list.append($stops, $band, comma);
+    }
+
+    background-image: linear-gradient($direction, $stops);
+}
+
+/**
+ * A triangle drawn with borders, e.g. a tooltip tail or a dropdown arrow.
+ *
+ * @param {Number} $size - Half the base width and the height of the triangle.
+ * @param {String} $direction - Where the tip points: `up`, `down`, `left` or `right`.
+ * @param {String | Color} $color - Fill color: a color name or any CSS value.
+ * @output `width: 0; height: 0; border: <size> solid transparent; border-<side>-color: <color>;`
+ * @throws When the direction is not up, down, left or right.
+ * @example scss
+ *   .tooltip::after {
+ *       content: "";
+ *       position: absolute;
+ *       top: 100%;
+ *       @include kit.triangle(0.5rem, down, $color: title);
+ *   }
+ */
+@mixin triangle($size, $direction, $color) {
+    @if not map.has-key(internal.$opposite-sides, $direction) {
+        @error "triangle() direction must be up, down, left or right, got `#{$direction}`.";
+    }
+
+    width: 0;
+    height: 0;
+    border: $size solid transparent;
+    border-#{map.get(internal.$opposite-sides, $direction)}-color: theme.css-color($color);
+}
+
+/**
+ * Styles the scrollbar of a scrolling element: full control in WebKit/Blink, thin and colored elsewhere.
+ *
+ * @param {String | Color} $thumb [rgb(0 0 0 / 15%)] - Thumb color.
+ * @param {String | Color} $thumb-hover [rgb(0 0 0 / 25%)] - Thumb color on hover (WebKit only).
+ * @param {String | Color} $track [rgb(0 0 0 / 5%)] - Track color.
+ * @param {Number} $size [0.5rem] - Scrollbar thickness (WebKit only).
+ * @param {Number} $radius [0.25rem] - Thumb and track radius (WebKit only).
+ * @output `&::-webkit-scrollbar*` rules, and `scrollbar-color` / `scrollbar-width: thin` where those are unsupported.
+ * @example scss
+ *   .code-block {
+ *       overflow-x: auto;
+ *       @include kit.scrollbar($thumb: primary-300, $size: 6px);
+ *   }
+ */
+@mixin scrollbar(
+    $thumb: rgb(0 0 0 / 15%),
+    $thumb-hover: rgb(0 0 0 / 25%),
+    $track: rgb(0 0 0 / 5%),
+    $size: 0.5rem,
+    $radius: 0.25rem
+) {
+    $thumb: theme.css-color($thumb);
+    $thumb-hover: theme.css-color($thumb-hover);
+    $track: theme.css-color($track);
+
+    &::-webkit-scrollbar {
+        inline-size: $size;
+        block-size: $size;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: $thumb;
+        border-radius: $radius;
+
+        &:hover {
+            background: $thumb-hover;
+        }
+    }
+
+    &::-webkit-scrollbar-track {
+        background: $track;
+        border-radius: $radius;
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+        scrollbar-color: $thumb $track;
+        scrollbar-width: thin;
+    }
+}
+
+/**
+ * A non-repeating background image that covers the element.
+ *
+ * @param {String} $image - A file name in `<$asset-base-path>/images/` (`"hero.jpg"`), or a `url(...)` / gradient used as given.
+ * @param {String} $size [cover] - `background-size` value.
+ * @param {String} $position [center] - `background-position` value.
+ * @output `background-image; background-size; background-position; background-repeat: no-repeat;`
+ * @example scss
+ *   .hero {
+ *       @include kit.bg-image("hero.jpg"); -> url("/assets/images/hero.jpg")
+ *   }
+ */
+@mixin bg-image($image, $size: cover, $position: center) {
+    @if utils.is-image-file($image) {
+        $image: assets.image-path($image);
+    } @else if meta.type-of($image) == string and not string.index($image, "(") {
+        @error "bg-image() needs an image file (#{utils.$image-extensions}), a url() or a gradient, got `#{$image}`.";
+    }
+
+    background-image: $image;
+    background-size: $size;
+    background-position: $position;
+    background-repeat: no-repeat;
+}
+
+/**
+ * A tinted layer between the element's background and its content, e.g. to keep text readable on a photo.
+ *
+ * @param {String | Color} $background [rgb(0 0 0 / 30%)] - Layer color (a color name or any CSS value) or a gradient.
+ * @param {String} $pseudo [after] - `before` or `after`, whichever is free.
+ * @output `position: relative; isolation: isolate;` and an `&::<pseudo>` covering the element behind the content.
+ * @example scss
+ *   .hero {
+ *       @include kit.bg-image("hero.jpg");
+ *       @include kit.overlay($background: rgb(0 0 0 / 45%));
+ *   }
+ */
+@mixin overlay($background: rgb(0 0 0 / 30%), $pseudo: after) {
+    position: relative;
+    isolation: isolate;
+
+    &::#{$pseudo} {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: theme.css-color($background);
+        border-radius: inherit;
+        pointer-events: none;
+    }
+}
+
+/**
+ * Transitions several properties with the same duration and easing.
+ *
+ * @param {List | String} $properties [all] - Property names, e.g. `color background-color`.
+ * @param {String} $duration [duration()] - Any duration; the kit's `base` by default.
+ * @param {String} $easing [ease()] - Any timing function; the kit's `out` by default.
+ * @output `transition: <property> <duration> <easing>, ...;`
+ * @example scss
+ *   .link {
+ *       @include kit.transition(color background-color, kit.duration(fast));
+ *   }
+ *   -> transition: color var(--duration-fast, 150ms) var(--ease-out, ...), background-color ...;
+ */
+@mixin transition($properties: all, $duration: tokens.duration(), $easing: tokens.ease()) {
+    $parts: ();
+
+    @each $property in $properties {
+        $parts: list.append($parts, $property $duration $easing, comma);
+    }
+
+    transition: $parts;
+}

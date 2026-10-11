@@ -1,6 +1,0 @@
-/// @include hover-enabled { … } → :hover, except on disabled and aria-disabled elements.
-@mixin hover-enabled {
-    &:hover:not(:disabled, [aria-disabled="true"]) {
-        @content;
-    }
-}

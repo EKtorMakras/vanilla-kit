@@ -1,6 +1,6 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import * as kit from "../src/js/index.js";
+import * as kit from "@/js/index.js";
 
 const ONE_EXPORT_PER_FAMILY = [
     "arrChunk",

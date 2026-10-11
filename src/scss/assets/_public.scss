@@ -1,0 +1,72 @@
+/**
+ * Paths to project assets under config $asset-base-path, and inline SVG data URLs.
+ */
+@use "sass:string";
+@use "../config";
+@use "../utils";
+@use "internal";
+
+/**
+ * A `url()` to a file in a folder under `$asset-base-path`.
+ *
+ * @param {String} $type - The folder, e.g. `"fonts"`.
+ * @param {String} $file - The file name, e.g. `"inter.woff2"`.
+ * @return {String} `url("<$asset-base-path>/<type>/<file>")`.
+ * @example scss
+ *   src: kit.asset("fonts", "inter.woff2"); -> url("/assets/fonts/inter.woff2")
+ */
+@function asset($type, $file) {
+    @return url(config.$asset-base-path + "/" + $type + "/" + $file);
+}
+
+/**
+ * A `url()` to a file in the images folder.
+ *
+ * @param {String} $file - The file name, e.g. `"hero.jpg"`.
+ * @return {String} `url("<$asset-base-path>/images/<file>")`.
+ * @example scss
+ *   background-image: kit.image-path("hero.jpg"); -> url("/assets/images/hero.jpg")
+ */
+@function image-path($file) {
+    @return asset("images", $file);
+}
+
+/**
+ * A `url()` to a file in the icons folder.
+ *
+ * @param {String} $file - The file name, e.g. `"arrow.svg"`.
+ * @return {String} `url("<$asset-base-path>/icons/<file>")`.
+ * @example scss
+ *   mask-image: kit.icon-path("arrow.svg"); -> url("/assets/icons/arrow.svg")
+ */
+@function icon-path($file) {
+    @return asset("icons", $file);
+}
+
+/**
+ * Inlines SVG markup as a data URL, so a small icon needs no extra request.
+ * The SVG namespace is added when missing and special characters are escaped.
+ *
+ * @param {String} $svg - SVG markup, e.g. `'<svg viewBox="0 0 8 8"><path d="..."/></svg>'`.
+ * @return {String} `url("data:image/svg+xml,...")`.
+ * @throws When the markup is empty.
+ * @example scss
+ *   .select {
+ *       background-image: kit.svg-url('<svg viewBox="0 0 8 8"><path d="M0 2l4 4 4-4z" fill="#555"/></svg>');
+ *   }
+ */
+@function svg-url($svg) {
+    @if $svg == "" {
+        @error "svg-url needs SVG markup.";
+    }
+
+    @if not string.index($svg, "xmlns=") {
+        $svg: utils.replace-all($svg, "<svg", "<svg #{internal.$svg-namespace}");
+    }
+
+    @each $character, $escaped in internal.$svg-escapes {
+        $svg: utils.replace-all($svg, $character, $escaped);
+    }
+
+    @return url("data:image/svg+xml,#{$svg}");
+}

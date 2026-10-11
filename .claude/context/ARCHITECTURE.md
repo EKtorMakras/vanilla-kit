@@ -1,11 +1,11 @@
 # Architecture
 
-`scss/_index.scss` is the public Sass API. Each topic is a folder whose `_index.scss` forwards only its
+`src/scss/_index.scss` is the public Sass API. Each topic is a folder whose `_index.scss` forwards only its
 `_public.scss`; topic helpers live in `_internal.scss` and generic shared helpers in `utils/`.
-`scss/config/` holds every !default setting; configure it with `@use … with (…)` on the first import.
+`src/scss/config/` holds every !default setting; configure it with `@use … with (…)` on the first import.
 `package.json` exports each public topic explicitly, so `utils/` and `*/_internal.scss` cannot be imported.
 Tokens, palettes and themes are emitted only by an explicit `@include theme` (or `properties`). Accessors return `var(--x, fallback)`.
-`scss/palettes/` is opt-in and not forwarded. No class generator, automatic reset or lookup layers
+`src/scss/palettes/` is opt-in and not forwarded. No class generator, automatic reset or lookup layers
 (prefix/default maps, `get-*` functions).
 
 `src/js/index.js` is the single JS barrel for the nine utility families; there are no per-family subpath exports.

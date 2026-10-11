@@ -19,7 +19,7 @@ export default [
             "prefer-const": "error",
         },
     },
-    { files: ["src/**/*.js", "playground/**/*.js"], languageOptions: { globals: globals.browser } },
+    { files: ["src/js/**/*.js", "playground/**/*.js"], languageOptions: { globals: globals.browser } },
     { files: ["*.config.js", "tests/**/*.mjs", "**/*.test.js"], languageOptions: { globals: globals.node } },
     prettier,
 ];

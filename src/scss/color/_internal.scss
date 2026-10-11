@@ -1,0 +1,107 @@
+/**
+ * Helpers of the color topic. Not forwarded: the public API is _public.scss.
+ */
+@use "sass:color";
+@use "sass:math";
+@use "sass:meta";
+
+/**
+ * Mixes white or black into a color in sRGB, rounded to whole channels so the CSS output stays readable.
+ *
+ * @param {Color} $target - `white` (lighter) or `black` (darker).
+ * @param {Color} $value - The base color.
+ * @param {Number} $amount - Share of `$target`, `0%`-`100%`.
+ * @return {Color} An `rgb()` color.
+ * @example scss
+ *   mix-srgb(white, #7357e8, 20%) -> rgb(143, 121, 237)
+ *   mix-srgb(black, #7357e8, 20%) -> rgb(92, 70, 186)
+ */
+@function mix-srgb($target, $value, $amount) {
+    $mixed: color.mix($target, $value, $amount, $method: srgb);
+
+    @return rgb(rounded-channel($mixed, "red"), rounded-channel($mixed, "green"), rounded-channel($mixed, "blue"));
+}
+
+/**
+ * One rgb channel of a color, rounded to a whole number.
+ *
+ * @param {Color} $value - The color.
+ * @param {String} $name - `"red"`, `"green"` or `"blue"`.
+ * @return {Number} 0-255.
+ * @example scss
+ *   rounded-channel(#7357e8, "red") -> 115
+ */
+@function rounded-channel($value, $name) {
+    @return math.round(color.channel($value, $name, $space: rgb));
+}
+
+/**
+ * Checks that a value is an opaque sRGB color, which the WCAG math needs; returns it unchanged, so a base
+ * color keeps its original notation in the scale.
+ *
+ * @param {*} $value - The value to check.
+ * @return {Color} `$value` unchanged.
+ * @throws When the value is a CSS variable or string, transparent, or outside the sRGB gamut.
+ * @example scss
+ *   require-opaque-srgb(#7357e8) -> #7357e8
+ *   require-opaque-srgb(var(--x)) -> error: Expected an opaque sRGB color...
+ *   require-opaque-srgb(rgb(0 0 0 / 50%)) -> error: Contrast requires an opaque color...
+ */
+@function require-opaque-srgb($value) {
+    @if meta.type-of($value) != color {
+        @error "Expected an opaque sRGB color, not a CSS variable or string: `#{$value}`.";
+    }
+
+    @if color.channel($value, "alpha") != 1 or not color.is-in-gamut($value, $space: rgb) {
+        @error "Contrast requires an opaque color in the sRGB gamut. Composite alpha over its background first.";
+    }
+
+    @return $value;
+}
+
+/**
+ * Converts a gamma-encoded channel to linear light, the first step of WCAG luminance.
+ *
+ * @param {Number} $channel - 0-255.
+ * @return {Number} 0-1.
+ * @example scss
+ *   linear-channel(255) -> 1
+ *   linear-channel(128) -> 0.2158...
+ */
+@function linear-channel($channel) {
+    $channel: math.div($channel, 255);
+
+    @if $channel <= 0.04045 {
+        @return math.div($channel, 12.92);
+    }
+
+    @return math.pow(math.div($channel + 0.055, 1.055), 2.4);
+}
+
+/**
+ * One step of a generated scale: a positive weight mixes white, a negative one black, zero keeps the base.
+ *
+ * @param {Color} $base - The base color.
+ * @param {Number} $weight - `-100%`-`100%`, from `$color-steps`.
+ * @return {Color} The step color.
+ * @throws When the weight is outside -100%-100%.
+ * @example scss
+ *   scale-step-color(#7357e8, 95%) -> rgb(248, 247, 254) (step 50)
+ *   scale-step-color(#7357e8, 0%) -> #7357e8 (step 500)
+ *   scale-step-color(#7357e8, -75%) -> rgb(29, 22, 58) (step 950)
+ */
+@function scale-step-color($base, $weight) {
+    @if $weight < -100% or $weight > 100% {
+        @error "Color step weights must be within -100% and 100%, got `#{$weight}`.";
+    }
+
+    @if $weight > 0% {
+        @return mix-srgb(white, $base, $weight);
+    }
+
+    @if $weight < 0% {
+        @return mix-srgb(black, $base, -$weight);
+    }
+
+    @return $base;
+}

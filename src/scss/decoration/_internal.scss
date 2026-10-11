@@ -1,0 +1,13 @@
+/**
+ * Helpers of the decoration topic. Not forwarded: the public API is _public.scss.
+ */
+// The values gradient() accepts for $type.
+$gradient-types: linear, radial, conic;
+
+// triangle() direction -> the border side that draws the triangle.
+$opposite-sides: (
+    up: bottom,
+    down: top,
+    left: right,
+    right: left,
+);

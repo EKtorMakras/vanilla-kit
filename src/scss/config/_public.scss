@@ -1,0 +1,423 @@
+/**
+ * Every setting of the kit. All values are !default.
+ * - Override them once, on the first import: `@use ".../scss" as kit with ($container: 80rem)`.
+ * - Map settings are merged into the defaults below, nested maps included: list only what changes,
+ *   e.g. `$breakpoints: (sm: 40rem)`. A `null` value removes a key: `$breakpoints: (xxl: null)`.
+ * - `$colors`, `$themes` and `$color-steps` are your own data and replace the defaults as a whole.
+ * - Lengths assume the browser default root font size (1rem = 16px).
+ */
+@use "../utils/maps";
+
+// ======== Media ======== //
+/**
+ * Screen widths for `respond()`, `respond-below()` and `respond-between()`.
+ * @type Map
+ * @example scss
+ *   $breakpoints: (sm: 40rem) -> sm moves to 40rem, md...xxl stay
+ *   $breakpoints: (xxl: null) -> no xxl breakpoint
+ */
+$breakpoints: () !default;
+$breakpoints: maps.with-defaults(
+    $breakpoints,
+    (
+        sm: 36rem,
+        md: 48rem,
+        lg: 64rem,
+        xl: 80rem,
+        xxl: 96rem,
+    )
+);
+
+// ======== Spacing ======== //
+/**
+ * One spacing step: `space(n)` is n times this unit, emitted as `--space-1...<$space-steps>`.
+ * @type Number
+ */
+$space-unit: 0.25rem !default;
+/**
+ * The highest `space()` step.
+ * @type Number
+ */
+$space-steps: 16 !default;
+
+// ======== Layout ======== //
+/**
+ * Maximum width of `container()` and the `--container` variable.
+ * @type Number
+ */
+$container: 72rem !default;
+/**
+ * Minimum side space of `container()` and the `--gutter` variable.
+ * @type Number
+ */
+$gutter: 1.5rem !default;
+
+/**
+ * Default column count of `columns()`, as in Vuetify and Bootstrap.
+ * @type Number
+ */
+$columns: 12 !default;
+
+// ======== Shape ======== //
+/**
+ * Border radii for `radius(<key>)` and `--radius-<key>`.
+ * @type Map
+ */
+$radius-scale: () !default;
+$radius-scale: maps.with-defaults(
+    $radius-scale,
+    (
+        sm: 0.25rem,
+        md: 0.5rem,
+        lg: 1rem,
+        xl: 1.5rem,
+        full: 999px,
+    )
+);
+
+/**
+ * Box shadows for `shadow(<key>)` and `--shadow-<key>`. A value can be a list of shadows.
+ * @type Map
+ */
+$shadows: () !default;
+$shadows: maps.with-defaults(
+    $shadows,
+    (
+        sm: 0 1px 2px 0 rgb(0 0 0 / 6%),
+        md: (
+            0 4px 8px -1px rgb(0 0 0 / 10%),
+            0 2px 4px -2px rgb(0 0 0 / 10%),
+        ),
+        lg: (
+            0 10px 15px -3px rgb(0 0 0 / 10%),
+            0 4px 6px -4px rgb(0 0 0 / 10%),
+        ),
+        xl: 0 25px 50px -12px rgb(0 0 0 / 25%),
+    )
+);
+
+// ======== Typography ======== //
+/**
+ * Font sizes for `fs(<key>)` and `--fs-<key>`; `lg` and up grow with the screen.
+ * @type Map
+ */
+$font-sizes: () !default;
+$font-sizes: maps.with-defaults(
+    $font-sizes,
+    (
+        xs: 0.75rem,
+        sm: 0.875rem,
+        md: 1rem,
+        lg: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem),
+        xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem),
+        xxl: clamp(1.5rem, 1.25rem + 1vw, 2rem),
+        xxxl: clamp(1.875rem, 1.5rem + 1.5vw, 2.5rem),
+        display: clamp(2.5rem, 1.75rem + 3vw, 4rem),
+    )
+);
+
+/**
+ * Font weights for `fw(<key>)` and `--fw-<key>`.
+ * @type Map
+ */
+$font-weights: () !default;
+$font-weights: maps.with-defaults(
+    $font-weights,
+    (
+        light: 300,
+        regular: 400,
+        medium: 500,
+        semibold: 600,
+        bold: 700,
+    )
+);
+
+/**
+ * Font stacks for `ff(<key>)` and `--ff-<key>`. Quote names with spaces or digits.
+ * @type Map
+ * @example scss
+ *   $font-families: (body: ("Baloo Tamma 2", system-ui, sans-serif)) -> heading and mono stay
+ */
+$font-families: () !default;
+$font-families: maps.with-defaults(
+    $font-families,
+    (
+        body: (
+            system-ui,
+            sans-serif,
+        ),
+        heading: (
+            system-ui,
+            sans-serif,
+        ),
+        mono: (
+            ui-monospace,
+            SFMono-Regular,
+            Menlo,
+            Consolas,
+            monospace,
+        ),
+    )
+);
+
+// ======== Motion ======== //
+/**
+ * Transition durations for `duration(<key>)` and `--duration-<key>`.
+ * @type Map
+ */
+$durations: () !default;
+$durations: maps.with-defaults(
+    $durations,
+    (
+        fast: 150ms,
+        base: 250ms,
+        slow: 400ms,
+    )
+);
+
+/**
+ * Timing functions for `ease(<key>)` and `--ease-<key>`.
+ * @type Map
+ */
+$easings: () !default;
+$easings: maps.with-defaults(
+    $easings,
+    (
+        in: cubic-bezier(0.55, 0.055, 0.675, 0.19),
+        out: cubic-bezier(0.215, 0.61, 0.355, 1),
+        in-out: cubic-bezier(0.645, 0.045, 0.355, 1),
+        out-expo: cubic-bezier(0.19, 1, 0.22, 1),
+        out-back: cubic-bezier(0.175, 0.885, 0.32, 1.275),
+    )
+);
+
+// ======== Stacking ======== //
+/**
+ * Stacking layers for `z(<key>)` and `--z-<key>`.
+ * @type Map
+ */
+$z-indexes: () !default;
+$z-indexes: maps.with-defaults(
+    $z-indexes,
+    (
+        content: 1,
+        header: 100,
+        dropdown: 200,
+        overlay: 900,
+        modal: 1000,
+        toast: 1100,
+    )
+);
+
+// ======== Variable prefixes ======== //
+/**
+ * The prefix of every CSS variable the kit emits or reads (`--clr-primary-500`, `--space-4`, `--radius-md`...)
+ * and of its @keyframes names (`kit-fade-in`).
+ * @type Map
+ * @example scss
+ *   $prefixes: (color: c) -> --c-primary-500; the other prefixes stay
+ */
+$prefixes: () !default;
+$prefixes: maps.with-defaults(
+    $prefixes,
+    (
+        color: clr,
+        space: space,
+        radius: radius,
+        shadow: shadow,
+        font-size: fs,
+        font-weight: fw,
+        font-family: ff,
+        duration: duration,
+        ease: ease,
+        z-index: z,
+        animation: kit,
+    )
+);
+
+// ======== Colors ======== //
+/**
+ * The palettes, emitted by `theme()`.
+ * - A base color becomes `--clr-<name>-50...950`; a map of steps (e.g. a Tailwind hue) is used as it is.
+ * - Every palette also gets `--clr-<name>` (step 500) and readable `-fg` text colors.
+ * - A list of maps is merged in order; a name defined twice is an error.
+ * @type Map | List
+ * @example scss
+ *   $colors: (primary: #7357e8, neutral: #6b6878)
+ *   $colors: (tailwind.$colors, (primary: #7357e8))
+ */
+$colors: () !default;
+
+/**
+ * Semantic colors per theme, emitted by theme().
+ * - The first theme is the default (:root); the others apply with [data-theme="<name>"].
+ * - A value is a color, a palette token (primary-500, primary-500-fg) or any CSS value.
+ * - A palette name with a color value re-tints that palette for the theme only.
+ * - A `color-scheme` key (light | dark) sets the CSS property; themes named light or dark set it automatically.
+ * @type Map
+ * @example scss
+ *   $themes: (
+ *       light: (surface: neutral-50, text: neutral-900),
+ *       dark: (primary: #a594f9, surface: neutral-900, text: neutral-50),
+ *   )
+ */
+$themes: () !default;
+
+/**
+ * The attribute on `<html>` that selects a theme: `:root[data-theme="dark"]`.
+ * @type String
+ */
+$theme-attribute: data-theme !default;
+
+/**
+ * The steps of a generated scale and their weights: positive mixes white, negative mixes black, 0% is the base.
+ * @type Map
+ */
+$color-steps: (
+    50: 95%,
+    100: 90%,
+    200: 75%,
+    300: 60%,
+    400: 30%,
+    500: 0%,
+    600: -15%,
+    700: -30%,
+    800: -45%,
+    900: -60%,
+    950: -75%,
+) !default;
+
+/**
+ * Status colors; they join the palette like `$colors`: `--clr-success-50...950`, `--clr-success` and `-fg` colors.
+ * - Replace one in `$colors` (`success: ...`) and change it per theme in `$themes` (`dark: (success: ...)`).
+ * @type Map
+ */
+$status-colors: () !default;
+$status-colors: maps.with-defaults(
+    $status-colors,
+    (
+        success: #2e7d32,
+        warning: #f5a623,
+        error: #d32752,
+        info: #1976d2,
+    )
+);
+
+/**
+ * Outline color of `focus-ring()` and buttons; any CSS value, e.g. `var(--clr-primary-500)`.
+ * @type Color | String
+ */
+$focus-color: currentColor !default;
+
+/**
+ * How a button's hover background moves from its color: negative mixes in black (darker), positive white (lighter).
+ * Same sign as `$color-steps`. `btn($hover-shift: ...)` overrides it for one button.
+ * @type Number
+ * @example scss
+ *   $hover-shift: -12% -> darker on hover (default)
+ *   $hover-shift: 15% -> lighter on hover
+ */
+$hover-shift: -12% !default;
+
+// ======== Components ======== //
+/**
+ * Opacity of disabled buttons.
+ * @type Number
+ */
+$disabled-opacity: 0.5 !default;
+
+/**
+ * Button sizes for `btn($size)` and `btn-size()`: padding and a `$font-sizes` key.
+ * @type Map
+ * @example scss
+ *   $button-sizes: (xl: (padding: 0.9em 2em, font-size: xl)) -> adds xl next to sm, md, lg
+ *   $button-sizes: (md: (padding: 1em 2em)) -> md keeps its font size
+ */
+$button-sizes: () !default;
+$button-sizes: maps.with-defaults(
+    $button-sizes,
+    (
+        sm: (
+            padding: 0.4em 0.9em,
+            font-size: sm,
+        ),
+        md: (
+            padding: 0.6em 1.3em,
+            font-size: md,
+        ),
+        lg: (
+            padding: 0.75em 1.6em,
+            font-size: lg,
+        ),
+    )
+);
+
+/**
+ * Official brand colors for `social-color()` and `social-icon()`.
+ * @type Map
+ */
+$social-colors: () !default;
+$social-colors: maps.with-defaults(
+    $social-colors,
+    (
+        facebook: #0866ff,
+        instagram: #e4405f,
+        x: #000000,
+        twitter: #1da1f2,
+        linkedin: #0a66c2,
+        youtube: #ff0000,
+        github: #181717,
+        tiktok: #000000,
+        whatsapp: #25d366,
+        telegram: #26a5e4,
+        discord: #5865f2,
+        pinterest: #e60023,
+        reddit: #ff4500,
+        threads: #000000,
+        bluesky: #1185fe,
+        twitch: #9146ff,
+        spotify: #1ed760,
+        viber: #7360f2,
+        gitlab: #fc6d26,
+    )
+);
+
+/**
+ * Brand gradients, applied to icon fonts (`<i>`); the solid color is the fallback.
+ * @type Map
+ */
+$social-gradients: () !default;
+$social-gradients: maps.with-defaults(
+    $social-gradients,
+    (
+        instagram: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%),
+    )
+);
+
+/**
+ * Size of the round `social-icon()` box, relative to the icon font size.
+ * @type Number
+ */
+$social-icon-box: 1.7em !default;
+
+/**
+ * Icon sizes for `social-icon($size)`.
+ * @type Map
+ */
+$social-icon-sizes: () !default;
+$social-icon-sizes: maps.with-defaults(
+    $social-icon-sizes,
+    (
+        sm: 1rem,
+        md: 1.5rem,
+        lg: 2rem,
+        xl: 2.5rem,
+    )
+);
+
+// ======== Assets ======== //
+/**
+ * The folder `asset()`, `image-path()`, `icon-path()` and `bg-image()` start from.
+ * @type String
+ */
+$asset-base-path: "/assets" !default;

@@ -1,0 +1,59 @@
+/**
+ * Helpers of the layout topic. Not forwarded: the public API is _public.scss.
+ */
+@use "sass:list";
+@use "../utils";
+
+/**
+ * The minimum column width of grid(). With $max-columns a column never drops below 1/N of the row,
+ * which caps the count at N; min(100%, ...) lets a column shrink on screens narrower than $min.
+ *
+ * @param {Number} $min - Minimum column width.
+ * @param {Number} $gap - Gap between columns.
+ * @param {Number | null} $max-columns - Column limit, or null.
+ * @return {String} The first argument of `minmax()`.
+ * @example scss
+ *   grid-min-column(16rem, 1rem, null) -> min(100%, 16rem)
+ *   grid-min-column(16rem, 1rem, 4) -> min(100%, max(16rem, (100% - 1rem * 3) / 4))
+ */
+@function grid-min-column($min, $gap, $max-columns) {
+    @if not $max-columns {
+        @return min(100%, $min);
+    }
+
+    $column-share: calc((100% - #{$gap} * #{$max-columns - 1}) / #{$max-columns});
+
+    @return min(100%, max($min, $column-share));
+}
+
+/**
+ * The grid-column value of span().
+ *
+ * @param {Number | String} $count - A whole column count, or `full`.
+ * @param {Number | null} $start - The first column, or null.
+ * @return {List} The `grid-column` value.
+ * @throws When the count or start is not a whole number from 1.
+ * @example scss
+ *   span-value(6, null) -> span 6
+ *   span-value(6, 4) -> 4 / span 6
+ *   span-value(full, null) -> 1 / -1
+ */
+@function span-value($count, $start) {
+    @if $count == full {
+        @return list.slash(1, -1);
+    }
+
+    @if not utils.is-whole-number($count) or $count < 1 {
+        @error "span() needs `full` or a whole column count from 1, got `#{$count}`.";
+    }
+
+    @if $start == null {
+        @return span $count;
+    }
+
+    @if not utils.is-whole-number($start) or $start < 1 {
+        @error "span() $start must be a whole column number from 1, got `#{$start}`.";
+    }
+
+    @return list.slash($start, span $count);
+}

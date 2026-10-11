@@ -1,0 +1,19 @@
+/**
+ * Helpers of the assets topic. Not forwarded: the public API is _public.scss.
+ */
+
+// Added to svg-url() markup that has no xmlns, which data URLs require.
+$svg-namespace: 'xmlns="http://www.w3.org/2000/svg"';
+
+// Characters that break a data URL -> their percent-encoding, applied by svg-url().
+$svg-escapes: (
+    "%": "%25",
+    '"': "%22",
+    "#": "%23",
+    "{": "%7B",
+    "}": "%7D",
+    "<": "%3C",
+    ">": "%3E",
+    "&": "%26",
+    " ": "%20",
+);

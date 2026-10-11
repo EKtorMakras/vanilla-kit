@@ -1,11 +1,11 @@
-# @emakras/vanilla-kit API — v0.3.1
+# @emakras/vanilla-kit API — v0.4.0
 
 Everything the package exports to consumers. Copy this file into a consumer project so tools and people know
 the API of the installed version. Anything not listed here is internal and cannot be imported.
 
-- SCSS ships as source: `@use "@emakras/vanilla-kit/scss" as kit;`. No `@use` emits CSS; only `@include` does.
+- SCSS ships as source: `@use "@emakras/vanilla-kit/scss" as kit;`. No `@use` emits CSS rules; only `@include` does. The docs are `/** */` comments: they appear in dev CSS and minifiers remove them.
 - JS is one barrel: `import { … } from "@emakras/vanilla-kit";`. Imports are DOM-free; browser helpers need a DOM when called.
-- Install: `pnpm add "git+ssh://git@github.com/EKtorMakras/vanilla-kit.git#v0.3.1"`.
+- Install: `pnpm add "git+ssh://git@github.com/EKtorMakras/vanilla-kit.git#v0.4.0"`.
 
 ## SCSS
 
@@ -40,7 +40,9 @@ the API of the installed version. Anything not listed here is internal and canno
 @include kit.theme; // tokens, palettes and themes as CSS variables
 ```
 
-The settings file must be the first place the kit is loaded. Overriding a map replaces the whole map.
+The settings file must be the first place the kit is loaded. Map settings merge into the defaults, nested maps
+included: list only what changes, e.g. `$breakpoints: (sm: 40rem)`; `null` removes a key. `$colors`, `$themes` and
+`$color-steps` replace the default as a whole.
 
 ### Imports
 
@@ -53,38 +55,42 @@ The settings file must be the first place the kit is loaded. Overriding a map re
 
 ### Configuration (`config`, all `!default`)
 
-| Variable             | Default                                                                                         | Meaning                                                              |
-| -------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `$breakpoints`       | `sm 36rem, md 48rem, lg 64rem, xl 80rem, xxl 96rem`                                             | Keys for `respond()`                                                 |
-| `$space-unit`        | `0.25rem`                                                                                       | `space(n)` = n × unit                                                |
-| `$space-steps`       | `16`                                                                                            | Highest `space()` step                                               |
-| `$container`         | `72rem`                                                                                         | `container` max width, `--container`                                 |
-| `$gutter`            | `1.5rem`                                                                                        | `container` side padding, `--gutter`                                 |
-| `$columns`           | `12`                                                                                            | Default `columns()` count                                            |
-| `$radius-scale`      | `sm, md, lg, xl, full`                                                                          | `radius()` keys                                                      |
-| `$shadows`           | `sm, md, lg, xl`                                                                                | `shadow()` keys                                                      |
-| `$font-sizes`        | `xs, sm, md, lg, xl, xxl, xxxl, display` (fluid from lg)                                        | `fs()` keys                                                          |
-| `$font-weights`      | `light 300, regular 400, medium 500, semibold 600, bold 700`                                    | `fw()` keys                                                          |
-| `$durations`         | `fast 150ms, base 250ms, slow 400ms`                                                            | `duration()` keys                                                    |
-| `$easings`           | `in, out, in-out, out-expo, out-back`                                                           | `ease()` keys                                                        |
-| `$z-indexes`         | `content 1, header 100, dropdown 200, overlay 900, modal 1000, toast 1100`                      | `z()` keys                                                           |
-| `$prefixes`          | `color: clr, space, radius, shadow, font-size: fs, font-weight: fw, duration, ease, z-index: z` | CSS variable prefixes                                                |
-| `$colors`            | `()`                                                                                            | Palette: a map, or a list of maps merged in order (duplicates error) |
-| `$status-colors`     | `success #2e7d32, warning #f5a623, error #d32752, info #1976d2`                                 | Joined to the palette; a `$colors` entry with the same name wins     |
-| `$color-steps`       | `50: 95% … 500: 0% … 950: -75%`                                                                 | Tint (+) / shade (−) per generated step                              |
-| `$themes`            | `()`                                                                                            | Semantic colors per theme; the first is the default                  |
-| `$theme-attribute`   | `data-theme`                                                                                    | `:root[data-theme="<name>"]` selects a theme                         |
-| `$focus-color`       | `currentColor`                                                                                  | `focus-ring` and button focus                                        |
-| `$hover-darken`      | `12%`                                                                                           | Black mixed into hover backgrounds                                   |
-| `$disabled-opacity`  | `0.5`                                                                                           | Disabled buttons                                                     |
-| `$button-sizes`      | `sm, md, lg: (padding, font-size: <$font-sizes key>)`                                           | `btn($size)`, `btn-size()`                                           |
-| `$social-colors`     | 13 brands (facebook, instagram, x, linkedin, youtube, github…)                                  | `social-color()`                                                     |
-| `$social-gradients`  | `instagram`                                                                                     | Gradient on icon fonts                                               |
-| `$social-icon-box`   | `1.7em`                                                                                         | Round box size relative to the icon                                  |
-| `$social-icon-sizes` | `sm 1rem, md 1.5rem, lg 2rem, xl 2.5rem`                                                        | `social-icon($size)`                                                 |
-| `$asset-base-path`   | `/assets`                                                                                       | Root of `asset()` paths                                              |
+| Variable             | Default                                                                                                                                               | Meaning                                                              |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `$breakpoints`       | `sm 36rem, md 48rem, lg 64rem, xl 80rem, xxl 96rem`                                                                                                   | Keys for `respond()`                                                 |
+| `$space-unit`        | `0.25rem`                                                                                                                                             | `space(n)` = n × unit                                                |
+| `$space-steps`       | `16`                                                                                                                                                  | Highest `space()` step                                               |
+| `$container`         | `72rem`                                                                                                                                               | `container` max width, `--container`                                 |
+| `$gutter`            | `1.5rem`                                                                                                                                              | `container` side padding, `--gutter`                                 |
+| `$columns`           | `12`                                                                                                                                                  | Default `columns()` count                                            |
+| `$radius-scale`      | `sm, md, lg, xl, full`                                                                                                                                | `radius()` keys                                                      |
+| `$shadows`           | `sm, md, lg, xl`                                                                                                                                      | `shadow()` keys                                                      |
+| `$font-sizes`        | `xs, sm, md, lg, xl, xxl, xxxl, display` (fluid from lg)                                                                                              | `fs()` keys                                                          |
+| `$font-weights`      | `light 300, regular 400, medium 500, semibold 600, bold 700`                                                                                          | `fw()` keys                                                          |
+| `$font-families`     | `body`, `heading`: `system-ui, sans-serif`; `mono`: `ui-monospace, …, monospace`                                                                      | `ff()` keys; quote names with spaces                                 |
+| `$durations`         | `fast 150ms, base 250ms, slow 400ms`                                                                                                                  | `duration()` keys                                                    |
+| `$easings`           | `in, out, in-out, out-expo, out-back`                                                                                                                 | `ease()` keys                                                        |
+| `$z-indexes`         | `content 1, header 100, dropdown 200, overlay 900, modal 1000, toast 1100`                                                                            | `z()` keys                                                           |
+| `$prefixes`          | `color: clr, space, radius, shadow, font-size: fs, font-weight: fw, font-family: ff, duration, ease, z-index: z, animation: kit`                      | CSS variable and @keyframes prefixes                                 |
+| `$colors`            | `()`                                                                                                                                                  | Palette: a map, or a list of maps merged in order (duplicates error) |
+| `$status-colors`     | `success #2e7d32, warning #f5a623, error #d32752, info #1976d2`                                                                                       | Joined to the palette; a `$colors` entry with the same name wins     |
+| `$color-steps`       | `50: 95% … 500: 0% … 950: -75%`                                                                                                                       | Tint (+) / shade (−) per generated step                              |
+| `$themes`            | `()`                                                                                                                                                  | Semantic colors per theme; the first is the default                  |
+| `$theme-attribute`   | `data-theme`                                                                                                                                          | `:root[data-theme="<name>"]` selects a theme                         |
+| `$focus-color`       | `currentColor`                                                                                                                                        | `focus-ring` and button focus                                        |
+| `$hover-shift`       | `-12%`                                                                                                                                                | Hover background change: negative mixes black, positive white        |
+| `$disabled-opacity`  | `0.5`                                                                                                                                                 | Disabled buttons                                                     |
+| `$button-sizes`      | `sm, md, lg: (padding, font-size: <$font-sizes key>)`                                                                                                 | `btn($size)`, `btn-size()`                                           |
+| `$social-colors`     | 19 brands (facebook, instagram, x, threads, bluesky, linkedin, youtube, tiktok, twitch, spotify, github, gitlab, whatsapp, viber, telegram, discord…) | `social-color()`                                                     |
+| `$social-gradients`  | `instagram`                                                                                                                                           | Gradient on icon fonts                                               |
+| `$social-icon-box`   | `1.7em`                                                                                                                                               | Round box size relative to the icon                                  |
+| `$social-icon-sizes` | `sm 1rem, md 1.5rem, lg 2rem, xl 2.5rem`                                                                                                              | `social-icon($size)`                                                 |
+| `$asset-base-path`   | `/assets`                                                                                                                                             | Root of `asset()` paths                                              |
 
 ### Colors and themes
+
+Every mixin argument that takes a color accepts a color name (`primary-500`, `surface`) as well as any CSS value;
+names become their CSS variable and unknown names fail the build. Use `color(name)` for plain properties.
 
 - `$colors` entry: a base color → generated `50…950` scale; a map of steps (a Tailwind hue) → used as given.
 - Every palette name emits `--clr-<name>`, `--clr-<name>-fg`, `--clr-<name>-<step>` and `--clr-<name>-<step>-fg`
@@ -111,6 +117,7 @@ The settings file must be the first place the kit is loaded. Overriding a map re
 | `shadow`            | `shadow($key: md)`              | `var(--shadow-md, …)`                               |
 | `fs`                | `fs($key: md)`                  | `var(--fs-md, 1rem)`                                |
 | `fw`                | `fw($key: regular)`             | `var(--fw-regular, 400)`                            |
+| `ff`                | `ff($key: body)`                | `var(--ff-body, system-ui, sans-serif)`             |
 | `duration`          | `duration($key: base)`          | `var(--duration-base, 250ms)`                       |
 | `ease`              | `ease($key: out)`               | `var(--ease-out, cubic-bezier(…))`                  |
 | `z`                 | `z($key)`                       | `var(--z-modal, 1000)`                              |
@@ -156,15 +163,16 @@ Unknown keys are a compile error listing the available keys. `properties` also e
 
 ### Components
 
-| Mixin      | Signature                                                                                                      | Output                                       |
-| ---------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| `btn`      | `btn($color: null, $variant: filled \| outlined, $size: md, $text, $hover-text, $radius: radius(md), $shadow)` | Button with hover, focus and disabled states |
-| `btn-size` | `btn-size($size)`                                                                                              | Padding and font size from `$button-sizes`   |
-| `surface`  | `surface($background, $color, $padding: space(6), $radius: radius(md), $border, $shadow)`                      | Box; `null` arguments emit nothing           |
-| `card`     | `card($background, $padding: space(6), $radius: radius(lg), $shadow: shadow(md))`                              | Surface with larger radius and shadow        |
+| Mixin      | Signature                                                                                                                    | Output                                       |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `btn`      | `btn($color: null, $variant: filled \| outlined, $size: md, $text, $hover-text, $hover-shift, $radius: radius(md), $shadow)` | Button with hover, focus and disabled states |
+| `btn-size` | `btn-size($size)`                                                                                                            | Padding and font size from `$button-sizes`   |
+| `surface`  | `surface($background, $color, $padding: space(6), $radius: radius(md), $border, $shadow)`                                    | Box; `null` arguments emit nothing           |
+| `card`     | `card($background, $padding: space(6), $radius: radius(lg), $shadow: shadow(md))`                                            | Surface with larger radius and shadow        |
 
-`btn` colors: a Sass color → compile-time hover shade and `fg-color` text; a color name (`primary`, `success-600`,
-`accent`) → `var(--clr-…)`, `var(--clr-…-fg)` and `color-mix()` hover; any other value → used as given, pass `$text`.
+`btn` colors: a color name (`primary`, `success-600`, `accent`) → `var(--clr-…)`, `var(--clr-…-fg)` and a `color-mix()`
+hover, following the theme; an unknown name or a name without `-fg` (and no `$text`) is a compile error. Any other CSS
+value (`var(--brand)`, `#7357e8`) → used as given with a `color-mix()` hover; pass `$text`.
 Without `$color` only layout, size, focus and disabled styles are emitted.
 
 ### Accessibility, typography, reset
@@ -188,6 +196,18 @@ Without `$color` only layout, size, focus and disabled styles are emitted.
 | `bg-image`   | `bg-image($image, $size: cover, $position: center)`                         | Background from `image-path()` or a url/gradient |
 | `overlay`    | `overlay($background: rgb(0 0 0 / 30%), $pseudo: after)`                    | Tinted layer between background and content      |
 | `transition` | `transition($properties: all, $duration: duration(), $easing: ease())`      | Same timing for each property                    |
+
+### Animation
+
+Emit the @keyframes once at the root, then apply them anywhere. Names: `fade-in`, `fade-out`, `slide-up`,
+`slide-down`, `scale-in`, `spin`, `pulse`, `shake`. The reset turns animations off for reduced motion.
+
+| Mixin       | Signature                                                                                   | Output                                             |
+| ----------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `keyframes` | `keyframes($names...)`; none = all                                                          | `@keyframes kit-<name> { … }`. Root level, once.   |
+| `animate`   | `animate($name, $duration, $easing, $delay, $iterations, $fill: both)`; null = the defaults | `animation: kit-<name> <duration> <easing> … both` |
+
+Defaults: `duration()` and `ease()`, played once; `spin` is 1s linear infinite, `pulse` 2s ease-in-out infinite.
 
 ### Assets, units, social
 

@@ -1,0 +1,113 @@
+/**
+ * Helpers of the animation topic. Not forwarded: the public API is _public.scss.
+ */
+@use "sass:map";
+@use "../utils";
+
+/**
+ * Every animation: keyframe step -> properties. Individual transforms (translate, scale, rotate) leave the
+ * element's own `transform` untouched.
+ */
+$frames: (
+    fade-in: (
+        from: (
+            opacity: 0,
+        ),
+    ),
+    fade-out: (
+        to: (
+            opacity: 0,
+        ),
+    ),
+    slide-up: (
+        from: (
+            opacity: 0,
+            translate: 0 1rem,
+        ),
+    ),
+    slide-down: (
+        from: (
+            opacity: 0,
+            translate: 0 -1rem,
+        ),
+    ),
+    scale-in: (
+        from: (
+            opacity: 0,
+            scale: 0.95,
+        ),
+    ),
+    spin: (
+        to: (
+            rotate: 1turn,
+        ),
+    ),
+    pulse: (
+        "50%": (
+            opacity: 0.5,
+        ),
+    ),
+    shake: (
+        "20%, 60%": (
+            translate: -0.375rem 0,
+        ),
+        "40%, 80%": (
+            translate: 0.375rem 0,
+        ),
+    ),
+);
+
+/**
+ * Defaults that differ from the kit's duration and easing: continuous animations repeat at a steady pace.
+ */
+$defaults: (
+    spin: (
+        duration: 1s,
+        easing: linear,
+        iterations: infinite,
+    ),
+    pulse: (
+        duration: 2s,
+        easing: ease-in-out,
+        iterations: infinite,
+    ),
+);
+
+/**
+ * The @keyframes name of an animation, with the configured prefix.
+ *
+ * @param {String} $name - A `$frames` key.
+ * @return {String} The keyframes name.
+ * @throws When the animation does not exist; the message lists them.
+ * @example scss
+ *   keyframes-name(fade-in) -> kit-fade-in
+ *   keyframes-name(bounce) -> error: Unknown animation `bounce`. Available: fade-in, fade-out, ...
+ */
+@function keyframes-name($name) {
+    @if not map.has-key($frames, $name) {
+        @error "Unknown animation `#{$name}`. Available: #{map.keys($frames)}.";
+    }
+
+    @return #{utils.variable-prefix(animation)}-#{$name};
+}
+
+/**
+ * Emits the @keyframes block of one animation from its `$frames` entry.
+ *
+ * @param {String} $name - A `$frames` key.
+ * @output `@keyframes kit-<name> { <step> { <property>: <value>; } ... }`
+ * @example scss
+ *   @include keyframes-block(fade-in);
+ *   -> @keyframes kit-fade-in { from { opacity: 0; } }
+ */
+@mixin keyframes-block($name) {
+    @keyframes #{keyframes-name($name)} {
+        @each $step, $properties in map.get($frames, $name) {
+            #{$step} {
+                @each $property, $value in $properties {
+                    #{$property}: $value;
+                }
+            }
+        }
+    }
+}

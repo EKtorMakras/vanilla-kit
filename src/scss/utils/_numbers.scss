@@ -1,0 +1,20 @@
+/**
+ * Number helpers shared by several topics.
+ */
+@use "sass:math";
+@use "sass:meta";
+
+/**
+ * Whether a value is a whole number without a unit, e.g. a `space()` step or a column count.
+ *
+ * @param {*} $value - Any value.
+ * @return {Boolean}
+ * @example scss
+ *   is-whole-number(3) -> true
+ *   is-whole-number(1.5) -> false
+ *   is-whole-number(2px) -> false
+ *   is-whole-number("3") -> false
+ */
+@function is-whole-number($value) {
+    @return meta.type-of($value) == number and math.is-unitless($value) and math.round($value) == $value;
+}

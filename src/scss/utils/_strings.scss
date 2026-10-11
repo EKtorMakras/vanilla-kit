@@ -1,0 +1,58 @@
+/**
+ * String helpers shared by several topics.
+ */
+@use "sass:string";
+
+/**
+ * Replaces every occurrence of a substring (Sass has no built-in for it).
+ *
+ * @param {String} $string - The text to search.
+ * @param {String} $search - What to find; an empty string returns the text unchanged.
+ * @param {String} $replace [""] - What to put instead; empty removes the matches.
+ * @return {String} The new text.
+ * @example scss
+ *   replace-all("a-b-c", "-", "+") -> "a+b+c"
+ *   replace-all("<svg>", "<", "%3C") -> "%3Csvg>"
+ */
+@function replace-all($string, $search, $replace: "") {
+    @if $search == "" {
+        @return $string;
+    }
+
+    $string: "#{$string}";
+    $index: string.index($string, $search);
+
+    @if not $index {
+        @return $string;
+    }
+
+    $before: string.slice($string, 1, $index - 1);
+    $after: string.slice($string, $index + string.length($search));
+
+    @return $before + $replace + replace-all($after, $search, $replace);
+}
+
+/**
+ * Whether a string has only the digits 0-9, e.g. the step part of `primary-500`.
+ *
+ * @param {String} $text - The text.
+ * @return {Boolean}
+ * @example scss
+ *   is-digits("500") -> true
+ *   is-digits("") -> false
+ *   is-digits("5a") -> false
+ *   is-digits("-5") -> false
+ */
+@function is-digits($text) {
+    @if string.length($text) == 0 {
+        @return false;
+    }
+
+    @for $index from 1 through string.length($text) {
+        @if not string.index("0123456789", string.slice($text, $index, $index)) {
+            @return false;
+        }
+    }
+
+    @return true;
+}

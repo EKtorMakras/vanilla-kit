@@ -1,0 +1,60 @@
+/**
+ * CSS value helpers shared by several topics.
+ */
+@use "sass:list";
+@use "sass:math";
+@use "sass:meta";
+
+// CSS keywords that look like names but are values of their own.
+$css-keywords: currentColor, currentcolor, transparent, inherit, initial, unset, revert, none;
+
+/**
+ * A value written as CSS text. Plain interpolation drops quotes, which breaks font names such as
+ * "Baloo Tamma 2"; this keeps them.
+ *
+ * @param {*} $value - Any value.
+ * @return {String} The value as it appears in CSS.
+ * @example scss
+ *   css-value(("Baloo Tamma 2", sans-serif)) -> "Baloo Tamma 2", sans-serif
+ *   #{("Baloo Tamma 2", sans-serif)} -> Baloo Tamma 2, sans-serif (quotes lost)
+ */
+@function css-value($value) {
+    @return meta.inspect($value);
+}
+
+/**
+ * Whether a value is a CSS keyword such as currentColor or transparent.
+ *
+ * @param {*} $value - Any value.
+ * @return {Boolean}
+ * @example scss
+ *   is-css-keyword(currentColor) -> true
+ *   is-css-keyword(transparent) -> true
+ *   is-css-keyword(primary-500) -> false
+ */
+@function is-css-keyword($value) {
+    @return list.index($css-keywords, $value) != null;
+}
+
+/**
+ * Darkens or lightens any CSS color in the browser with color-mix(), so it works with CSS variables and themes.
+ *
+ * @param {*} $value - A CSS color value.
+ * @param {Number} $shift - `-100%`-`100%`: negative mixes black, positive white.
+ * @return {String} A `color-mix()` expression.
+ * @throws When the shift is outside -100%-100%.
+ * @example scss
+ *   mix-css-color(var(--clr-primary-500), -12%) -> color-mix(in srgb, var(--clr-primary-500), black 12%)
+ *   mix-css-color(#7357e8, 15%) -> color-mix(in srgb, #7357e8, white 15%)
+ */
+@function mix-css-color($value, $shift) {
+    @if $shift < -100% or $shift > 100% {
+        @error "Hover shift must be within -100% and 100%, got `#{$shift}`.";
+    }
+
+    @if $shift > 0% {
+        @return color-mix(in srgb, #{$value}, white #{$shift});
+    }
+
+    @return color-mix(in srgb, #{$value}, black #{math.abs($shift)});
+}

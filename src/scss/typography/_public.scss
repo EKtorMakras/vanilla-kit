@@ -1,0 +1,71 @@
+/**
+ * Text helpers: truncation and animated link underlines.
+ */
+@use "../theme/internal" as theme;
+@use "../tokens";
+
+/**
+ * Cuts overflowing text with an ellipsis: on one line, or after a number of lines.
+ *
+ * @param {Number} $lines [1] - Visible lines; `1` keeps the text on a single line.
+ * @output `overflow: hidden; text-overflow: ellipsis;` plus `white-space: nowrap` (1 line)
+ *   or `display: -webkit-box; line-clamp: <lines>` (several lines).
+ * @example scss
+ *   .title {
+ *       @include kit.truncate; -> "A very long title th..."
+ *   }
+ *   .excerpt {
+ *       @include kit.truncate(3); -> three lines, then "..."
+ *   }
+ */
+@mixin truncate($lines: 1) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    @if $lines == 1 {
+        white-space: nowrap;
+    } @else {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: $lines;
+        line-clamp: $lines;
+    }
+}
+
+/**
+ * Replaces the text underline with a bar that grows on hover and keyboard focus.
+ *
+ * @param {String | Color} $color [currentColor] - Bar color: a color name or any CSS value.
+ * @param {Number} $thickness [2px] - Bar height.
+ * @param {Number} $offset [0.15em] - Distance below the text.
+ * @param {String} $origin [left] - Where the bar grows from: `left`, `center` or `right`.
+ * @output `position: relative; text-decoration: none;` and an `&::after` bar scaled from 0 to 1 on
+ *   `:hover` / `:focus-visible`, timed with `duration()` and `ease()`.
+ * @example scss
+ *   .nav-link {
+ *       @include kit.link-underline($color: primary, $origin: center);
+ *   }
+ */
+@mixin link-underline($color: currentColor, $thickness: 2px, $offset: 0.15em, $origin: left) {
+    position: relative;
+    text-decoration: none;
+
+    &::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: calc(-1 * #{$offset});
+        width: 100%;
+        height: $thickness;
+        background-color: theme.css-color($color);
+        border-radius: $thickness;
+        transform: scaleX(0);
+        transform-origin: $origin;
+        transition: transform tokens.duration() tokens.ease();
+    }
+
+    &:hover::after,
+    &:focus-visible::after {
+        transform: scaleX(1);
+    }
+}

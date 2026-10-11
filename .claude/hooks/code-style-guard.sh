@@ -4,7 +4,7 @@
 #
 # Registered under two hook events, both calling this one script:
 #   - PostToolUse (Read): marks CODE_STYLE.md as read for this session.
-#   - PreToolUse (Write|Edit): blocks scss/, src/ and playground/ edits until it is marked.
+#   - PreToolUse (Write|Edit): blocks src/ and playground/ edits until it is marked.
 SENTINEL_DIR="/tmp/claude-code-style-sentinel"
 
 input=$(cat)
@@ -25,9 +25,9 @@ Read)
     ;;
 Write | Edit)
     case "$file_path" in
-    */scss/* | */src/* | */playground/*)
+    */src/* | */playground/*)
         if [ ! -f "$SENTINEL_DIR/$sid_safe" ]; then
-            printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Read .claude/context/CODE_STYLE.md before writing or editing files under scss/, src/ or playground/ (required per CLAUDE.md). Read it now, then retry this edit."}}'
+            printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Read .claude/context/CODE_STYLE.md before writing or editing files under src/ or playground/ (required per CLAUDE.md). Read it now, then retry this edit."}}'
         fi
         ;;
     esac
