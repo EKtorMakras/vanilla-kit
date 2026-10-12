@@ -1,0 +1,50 @@
+/// Helpers of the forms topic. Not forwarded: the public API is _public.scss.
+@use "../accessibility";
+@use "../config";
+@use "../tokens";
+
+// Border of an unchecked control or an empty field: the text color, faded.
+$default-border: color-mix(in srgb, currentColor 45%, transparent);
+
+/// What checkbox(), radio() and switch() share: no native look, a bordered box that centers its ::before mark,
+/// keyboard focus ring and disabled state.
+///
+/// @param {Number} $inline-size - Width of the control.
+/// @param {Number} $block-size - Height of the control.
+/// @param {String} $border-color - Border color of the unchecked control (a CSS value).
+/// @param {String} $radius - Corner radius.
+/// @output `appearance: none; display: inline-grid; place-content: center; ...` plus focus and disabled rules.
+/// @example scss
+///   input[type="checkbox"] {
+///       @include toggle-base(1.15em, 1.15em, currentColor, 0.25em);
+///   }
+@mixin toggle-base($inline-size, $block-size, $border-color, $radius) {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex-shrink: 0;
+    inline-size: $inline-size;
+    block-size: $block-size;
+    margin: 0;
+    border: 0.125em solid $border-color;
+    border-radius: $radius;
+    background-color: transparent;
+    font: inherit;
+    color: inherit;
+    vertical-align: -0.2em;
+    cursor: pointer;
+    transition-property: background-color, border-color;
+    transition-duration: tokens.duration(fast);
+
+    &::before {
+        content: "";
+        transition: transform tokens.duration(fast) tokens.ease();
+    }
+
+    @include accessibility.focus-ring($offset: 2px);
+
+    &:disabled {
+        opacity: config.$disabled-opacity;
+        cursor: not-allowed;
+    }
+}

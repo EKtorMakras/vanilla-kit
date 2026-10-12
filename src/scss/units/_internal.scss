@@ -1,22 +1,18 @@
-/**
- * Helpers of the units topic. Not forwarded: the public API is _public.scss.
- */
+/// Helpers of the units topic. Not forwarded: the public API is _public.scss.
 @use "sass:math";
 @use "sass:meta";
 
 $root-font-size: 16px;
 
-/**
- * Reads a px length or a unitless number as px, so rem() and em() accept values copied from a design file.
- *
- * @param {Number} $value - A px length or a unitless number.
- * @return {Number} A px length.
- * @throws When the value is not a number, or has a unit other than px.
- * @example scss
- *   to-px(24px) -> 24px
- *   to-px(24) -> 24px
- *   to-px(1.5rem) -> error: Expected a pixel length or a unitless number...
- */
+/// Reads a px length or a unitless number as px, so rem() and em() accept values copied from a design file.
+///
+/// @param {Number} $value - A px length or a unitless number.
+/// @return {Number} A px length.
+/// @throws When the value is not a number, or has a unit other than px.
+/// @example scss
+///   to-px(24px) -> 24px
+///   to-px(24) -> 24px
+///   to-px(1.5rem) -> error: Expected a pixel length or a unitless number...
 @function to-px($value) {
     @if meta.type-of($value) != number {
         @error "Expected a pixel length or a unitless number, got `#{$value}`.";

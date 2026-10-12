@@ -4,23 +4,21 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 const { compileString } = createRequire(import.meta.url)("sass");
 const loadPaths = [fileURLToPath(new URL("./", import.meta.url))];
-// Docs are /** */ comments, which Sass keeps in expanded output; minifiers drop them, and so do the tests.
-const withoutComments = (output) => output.replace(/\/\*[\s\S]*?\*\/\n?/g, "").trim();
-const css = (source) => withoutComments(compileString(source, { loadPaths }).css);
+const css = (source) => compileString(source, { loadPaths }).css;
 const kit = (body, config = "") => css(`@use "index" as kit${config}; ${body}`);
 
 const TOPICS = readdirSync(new URL("./", import.meta.url), { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && !["palettes", "utils"].includes(entry.name))
     .map((entry) => entry.name);
 
-test("Every topic, palette and internal module imports without emitting rules", () => {
+test("Every topic, palette and internal module imports without emitting CSS", () => {
     for (const name of [...TOPICS, "utils", "palettes/tailwind", "index"]) {
         expect(css(`@use "${name}";`), name).toBe("");
     }
 });
 
 test("Only public members reach consumers: utils and topic internals are not forwarded", () => {
-    expect(TOPICS).toHaveLength(15);
+    expect(TOPICS).toHaveLength(16);
     expect(() => kit(".x { a: kit.button-colors(red, 0%); }")).toThrow(/Undefined function/);
     expect(() => kit(".x { a: kit.require-key((a: 1), a, x); }")).toThrow(/Undefined function/);
     expect(() => kit(".x { a: kit.breakpoint(md); }")).toThrow(/Undefined function/);
@@ -189,6 +187,31 @@ test("bg-image(): image files go through image-path(), url() and gradients stay,
     expect(kit('.a { @include kit.bg-image(url("/x.png")); }')).toContain('background-image: url("/x.png")');
     expect(kit(".a { @include kit.bg-image(linear-gradient(red, blue)); }")).toContain("linear-gradient(red, blue)");
     expect(() => kit('.a { @include kit.bg-image("hero"); }')).toThrow(/needs an image file \(jpg, jpeg, png/);
+});
+
+test("Form controls: native inputs without the default look, colored by name, with focus and disabled states", () => {
+    const colors = " with ($colors: (primary: #7357e8))";
+    const result = kit(
+        `.f { @include kit.field($focus-color: primary); }
+        .s { @include kit.select; }
+        .c { @include kit.checkbox($color: primary); }
+        .r { @include kit.radio($color: primary, $size: 1.5em); }
+        .w { @include kit.switch($color: success); }`,
+        colors
+    );
+
+    expect(result).toMatch(/\.f:focus-visible \{\s*outline: none;\s*border-color: var\(--clr-primary\)/);
+    expect(result).toMatch(/\.f\[aria-invalid=true\], \.f:user-invalid \{\s*border-color: var\(--clr-error\)/);
+    expect(result).toMatch(/\.s \{[^}]*appearance: none;[^}]*background-image: linear-gradient\(45deg/);
+    expect(result).toMatch(/\.c:checked, \.c:indeterminate \{\s*border-color: var\(--clr-primary\);/);
+    expect(result).toMatch(/\.c:checked::before \{\s*transform: scale\(1\)/);
+    expect(result).toMatch(/\.r \{[^}]*inline-size: 1\.5em;[^}]*border-radius: 50%/);
+    expect(result).toMatch(/\.w \{[^}]*inline-size: 2\.5em;[^}]*block-size: 1\.25em/);
+    expect(result).toMatch(/\.w:checked \{\s*background-color: var\(--clr-success\)/);
+    expect(result).toMatch(/\.w:checked::before \{\s*transform: translateX\(1\.25em\)/);
+    expect(result).toContain(".c:disabled");
+    expect(result).toContain(".c:focus-visible");
+    expect(() => kit(".c { @include kit.checkbox($color: primry); }", colors)).toThrow(/Unknown color `primry`/);
 });
 
 test("Hover shift: negative darkens, positive lightens, globally or for one button", () => {

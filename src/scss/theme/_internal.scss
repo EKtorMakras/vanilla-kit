@@ -1,10 +1,8 @@
-/**
- * Helpers of the theme topic. Not forwarded: the public API is _public.scss.
- * - The palette: config $status-colors and $colors merged into one map, name -> base color or scale.
- * - Palette variables: every palette name becomes --clr-<name>, --clr-<name>-<step> and their -fg colors.
- * - Theme variables: every $themes key becomes --clr-<key>, or re-tints a palette when the key is a palette name.
- * - Color arguments: every mixin that takes a color accepts a color name through css-color() and its two siblings.
- */
+/// Helpers of the theme topic. Not forwarded: the public API is _public.scss.
+/// - The palette: config $status-colors and $colors merged into one map, name -> base color or scale.
+/// - Palette variables: every palette name becomes --clr-<name>, --clr-<name>-<step> and their -fg colors.
+/// - Theme variables: every $themes key becomes --clr-<key>, or re-tints a palette when the key is a palette name.
+/// - Color arguments: every mixin that takes a color accepts a color name through css-color() and its two siblings.
 @use "sass:list";
 @use "sass:map";
 @use "sass:math";
@@ -21,17 +19,15 @@ $color-schemes: light, dark;
 // Theme keys that set a CSS property instead of a color variable.
 $reserved-keys: color-scheme;
 
-/**
- * Turns config $colors into one map: a map is used as it is, a list of maps is merged in order.
- *
- * @param {Map | List} $colors - The config value.
- * @return {Map} Name -> base color or scale.
- * @throws When an entry is not a map, or a name appears in two maps.
- * @example scss
- *   merge-color-maps((primary: #7357e8)) -> (primary: #7357e8)
- *   merge-color-maps(((slate: (50: #f8fafc, ...)), (primary: #7357e8)))
- *   -> (slate: (50: #f8fafc, ...), primary: #7357e8)
- */
+/// Turns config $colors into one map: a map is used as it is, a list of maps is merged in order.
+///
+/// @param {Map | List} $colors - The config value.
+/// @return {Map} Name -> base color or scale.
+/// @throws When an entry is not a map, or a name appears in two maps.
+/// @example scss
+///   merge-color-maps((primary: #7357e8)) -> (primary: #7357e8)
+///   merge-color-maps(((slate: (50: #f8fafc, ...)), (primary: #7357e8)))
+///   -> (slate: (50: #f8fafc, ...), primary: #7357e8)
 @function merge-color-maps($colors) {
     @if meta.type-of($colors) == map {
         @return $colors;
@@ -46,18 +42,16 @@ $reserved-keys: color-scheme;
     @return $merged;
 }
 
-/**
- * Adds one map of the $colors list to the colors so far; a name that already exists is an error, so two
- * palettes never overwrite each other silently.
- *
- * @param {Map} $merged - The colors so far.
- * @param {Map} $source - The next map of the list.
- * @return {Map} Both maps together.
- * @throws When `$source` is not a map, or shares a name with `$merged`.
- * @example scss
- *   add-unique-colors((primary: #7357e8), (red: #ef4444)) -> (primary: #7357e8, red: #ef4444)
- *   add-unique-colors((red: #ef4444), (red: #f44336)) -> error: Color `red` is defined twice in $colors...
- */
+/// Adds one map of the $colors list to the colors so far; a name that already exists is an error, so two
+/// palettes never overwrite each other silently.
+///
+/// @param {Map} $merged - The colors so far.
+/// @param {Map} $source - The next map of the list.
+/// @return {Map} Both maps together.
+/// @throws When `$source` is not a map, or shares a name with `$merged`.
+/// @example scss
+///   add-unique-colors((primary: #7357e8), (red: #ef4444)) -> (primary: #7357e8, red: #ef4444)
+///   add-unique-colors((red: #ef4444), (red: #f44336)) -> error: Color `red` is defined twice in $colors...
 @function add-unique-colors($merged, $source) {
     @if meta.type-of($source) != map {
         @error "$colors entries must be maps of colors or palettes, got `#{$source}`.";
@@ -72,30 +66,26 @@ $reserved-keys: color-scheme;
     @return map.merge($merged, $source);
 }
 
-/**
- * The CSS variable of a color name, with the configured color prefix.
- *
- * @param {String} $name - A palette token or theme key.
- * @return {String} A `var()` reference.
- * @example scss
- *   color-variable(primary-500) -> var(--clr-primary-500)
- *   color-variable(surface) -> var(--clr-surface)
- */
+/// The CSS variable of a color name, with the configured color prefix.
+///
+/// @param {String} $name - A palette token or theme key.
+/// @return {String} A `var()` reference.
+/// @example scss
+///   color-variable(primary-500) -> var(--clr-primary-500)
+///   color-variable(surface) -> var(--clr-surface)
 @function color-variable($name) {
     @return var(--#{utils.variable-prefix(color)}-#{$name});
 }
 
-/**
- * The 50-950 scale of a palette entry: a base color builds one, a map of steps (a Tailwind hue) is used as it is.
- *
- * @param {String} $name - The palette name, for the error message.
- * @param {Color | Map} $value - A base color or a scale.
- * @return {Map} Step -> color.
- * @throws When the value is neither a color nor a map.
- * @example scss
- *   scale-for(primary, #7357e8) -> (50: rgb(248, 247, 254), ..., 500: #7357e8, ..., 950: rgb(29, 22, 58))
- *   scale-for(slate, (50: #f8fafc, ..., 950: #020617)) -> (50: #f8fafc, ..., 950: #020617)
- */
+/// The 50-950 scale of a palette entry: a base color builds one, a map of steps (a Tailwind hue) is used as it is.
+///
+/// @param {String} $name - The palette name, for the error message.
+/// @param {Color | Map} $value - A base color or a scale.
+/// @return {Map} Step -> color.
+/// @throws When the value is neither a color nor a map.
+/// @example scss
+///   scale-for(primary, #7357e8) -> (50: rgb(248, 247, 254), ..., 500: #7357e8, ..., 950: rgb(29, 22, 58))
+///   scale-for(slate, (50: #f8fafc, ..., 950: #020617)) -> (50: #f8fafc, ..., 950: #020617)
 @function scale-for($name, $value) {
     @if meta.type-of($value) == map {
         @return $value;
@@ -108,15 +98,13 @@ $reserved-keys: color-scheme;
     @error "Palette color `#{$name}` must be a color or a map of steps (50: ..., 950: ...), got `#{$value}`.";
 }
 
-/**
- * The step that --clr-<name> points to: 500, or the middle step of a scale without one.
- *
- * @param {Map} $scale - Step -> color.
- * @return {Number} A step key.
- * @example scss
- *   main-step((50: ..., 500: ..., 950: ...)) -> 500
- *   main-step((100: ..., 200: ..., 300: ...)) -> 200
- */
+/// The step that --clr-<name> points to: 500, or the middle step of a scale without one.
+///
+/// @param {Map} $scale - Step -> color.
+/// @return {Number} A step key.
+/// @example scss
+///   main-step((50: ..., 500: ..., 950: ...)) -> 500
+///   main-step((100: ..., 200: ..., 300: ...)) -> 200
 @function main-step($scale) {
     @if map.has-key($scale, 500) {
         @return 500;
@@ -127,17 +115,15 @@ $reserved-keys: color-scheme;
     @return list.nth($steps, math.ceil(math.div(list.length($steps), 2)));
 }
 
-/**
- * Every token of one palette: the main color, each step, and a readable text color for each.
- *
- * @param {String} $name - The palette name.
- * @param {Color | Map} $value - A base color or a scale.
- * @return {Map} Token name -> color.
- * @example scss
- *   palette-tokens(primary, #7357e8)
- *   -> (primary: #7357e8, primary-fg: #fff, primary-50: rgb(248, 247, 254), primary-50-fg: #000, ...,
- *       primary-950: rgb(29, 22, 58), primary-950-fg: #fff)
- */
+/// Every token of one palette: the main color, each step, and a readable text color for each.
+///
+/// @param {String} $name - The palette name.
+/// @param {Color | Map} $value - A base color or a scale.
+/// @return {Map} Token name -> color.
+/// @example scss
+///   palette-tokens(primary, #7357e8)
+///   -> (primary: #7357e8, primary-fg: #fff, primary-50: rgb(248, 247, 254), primary-50-fg: #000, ...,
+///       primary-950: rgb(29, 22, 58), primary-950-fg: #fff)
 @function palette-tokens($name, $value) {
     $scale: scale-for($name, $value);
     $main: map.get($scale, main-step($scale));
@@ -149,13 +135,11 @@ $reserved-keys: color-scheme;
     @return map.merge($main-tokens, color.color-tokens($name, $scale));
 }
 
-/**
- * Every name that color() accepts: the tokens of every palette and the keys of every theme.
- *
- * @return {List} Names.
- * @example scss
- *   all-color-names() -> (primary, primary-fg, primary-50, ..., success, ..., surface, text, ...)
- */
+/// Every name that color() accepts: the tokens of every palette and the keys of every theme.
+///
+/// @return {List} Names.
+/// @example scss
+///   all-color-names() -> (primary, primary-fg, primary-50, ..., success, ..., surface, text, ...)
 @function all-color-names() {
     $names: ();
 
@@ -175,31 +159,27 @@ $reserved-keys: color-scheme;
 $palette: map.merge(config.$status-colors, merge-color-maps(config.$colors));
 $color-names: all-color-names();
 
-/**
- * Whether color() accepts a name.
- *
- * @param {String} $name - Any name.
- * @return {Boolean}
- * @example scss
- *   has-color(primary-500) -> true (with primary in $colors)
- *   has-color(primry-500) -> false
- */
+/// Whether color() accepts a name.
+///
+/// @param {String} $name - Any name.
+/// @return {Boolean}
+/// @example scss
+///   has-color(primary-500) -> true (with primary in $colors)
+///   has-color(primry-500) -> false
 @function has-color($name) {
     @return list.index($color-names, $name) != null;
 }
 
-/**
- * Whether a theme value is shaped like a palette token (a name ending in a step, with an optional -fg),
- * so a typo such as `slate-55` fails instead of reaching the CSS as an invalid value.
- *
- * @param {*} $value - A theme value.
- * @return {Boolean}
- * @example scss
- *   looks-like-palette-token(slate-50) -> true
- *   looks-like-palette-token(primary-500-fg) -> true
- *   looks-like-palette-token(transparent) -> false
- *   looks-like-palette-token(currentColor) -> false
- */
+/// Whether a theme value is shaped like a palette token (a name ending in a step, with an optional -fg),
+/// so a typo such as `slate-55` fails instead of reaching the CSS as an invalid value.
+///
+/// @param {*} $value - A theme value.
+/// @return {Boolean}
+/// @example scss
+///   looks-like-palette-token(slate-50) -> true
+///   looks-like-palette-token(primary-500-fg) -> true
+///   looks-like-palette-token(transparent) -> false
+///   looks-like-palette-token(currentColor) -> false
 @function looks-like-palette-token($value) {
     $text: "#{$value}";
 
@@ -212,18 +192,16 @@ $color-names: all-color-names();
     @return list.length($parts) >= 2 and utils.is-digits(list.nth($parts, -1));
 }
 
-/**
- * The CSS value of a theme entry: a palette token becomes its variable; colors and other CSS values stay as written.
- *
- * @param {*} $value - A theme value.
- * @return {*} The value to emit.
- * @throws When the value looks like a palette token that does not exist.
- * @example scss
- *   theme-value(neutral-900) -> var(--clr-neutral-900)
- *   theme-value(#f5f4f0) -> #f5f4f0
- *   theme-value(rgb(0 0 0 / 50%)) -> rgb(0 0 0 / 50%)
- *   theme-value(slate-55) -> error: Unknown palette token `slate-55` in $themes...
- */
+/// The CSS value of a theme entry: a palette token becomes its variable; colors and other CSS values stay as written.
+///
+/// @param {*} $value - A theme value.
+/// @return {*} The value to emit.
+/// @throws When the value looks like a palette token that does not exist.
+/// @example scss
+///   theme-value(neutral-900) -> var(--clr-neutral-900)
+///   theme-value(#f5f4f0) -> #f5f4f0
+///   theme-value(rgb(0 0 0 / 50%)) -> rgb(0 0 0 / 50%)
+///   theme-value(slate-55) -> error: Unknown palette token `slate-55` in $themes...
 @function theme-value($value) {
     @if meta.type-of($value) != string {
         @return $value;
@@ -240,34 +218,30 @@ $color-names: all-color-names();
     @return $value;
 }
 
-/**
- * Emits the CSS variables of every palette in a map.
- *
- * @param {Map} $colors - Name -> base color or scale.
- * @output `--clr-<name>`, `--clr-<name>-fg`, `--clr-<name>-<step>` and `--clr-<name>-<step>-fg` per palette.
- * @example scss
- *   :root {
- *       @include palette-variables((primary: #7357e8));
- *   }
- *   -> :root { --clr-primary: #7357e8; --clr-primary-fg: #fff; --clr-primary-50: rgb(248, 247, 254); ... }
- */
+/// Emits the CSS variables of every palette in a map.
+///
+/// @param {Map} $colors - Name -> base color or scale.
+/// @output `--clr-<name>`, `--clr-<name>-fg`, `--clr-<name>-<step>` and `--clr-<name>-<step>-fg` per palette.
+/// @example scss
+///   :root {
+///       @include palette-variables((primary: #7357e8));
+///   }
+///   -> :root { --clr-primary: #7357e8; --clr-primary-fg: #fff; --clr-primary-50: rgb(248, 247, 254); ... }
 @mixin palette-variables($colors) {
     @each $name, $value in $colors {
         @include tokens.custom-properties(palette-tokens($name, $value), "#{utils.variable-prefix(color)}-");
     }
 }
 
-/**
- * Emits one theme key: a palette name re-tints that whole palette, any other key is a semantic color.
- *
- * @param {String} $key - The theme key.
- * @param {*} $value - Its value.
- * @output Palette variables, or one `--clr-<key>: <value>;`.
- * @throws When a palette name gets a value that is not a color or a scale.
- * @example scss
- *   @include theme-key-variables(primary, #a594f9); -> --clr-primary: #a594f9; --clr-primary-50: ...; ...
- *   @include theme-key-variables(surface, neutral-900); -> --clr-surface: var(--clr-neutral-900);
- */
+/// Emits one theme key: a palette name re-tints that whole palette, any other key is a semantic color.
+///
+/// @param {String} $key - The theme key.
+/// @param {*} $value - Its value.
+/// @output Palette variables, or one `--clr-<key>: <value>;`.
+/// @throws When a palette name gets a value that is not a color or a scale.
+/// @example scss
+///   @include theme-key-variables(primary, #a594f9); -> --clr-primary: #a594f9; --clr-primary-50: ...; ...
+///   @include theme-key-variables(surface, neutral-900); -> --clr-surface: var(--clr-neutral-900);
 @mixin theme-key-variables($key, $value) {
     @if map.has-key($palette, $key) {
         @if meta.type-of($value) != color and meta.type-of($value) != map {
@@ -284,17 +258,15 @@ $color-names: all-color-names();
     }
 }
 
-/**
- * The color-scheme of a theme: its own `color-scheme` key, else its name when it is light or dark.
- *
- * @param {String} $name - The theme name.
- * @param {Map} $values - The theme values.
- * @return {String | null} `light`, `dark` or null (no property emitted).
- * @example scss
- *   theme-color-scheme(dark, (surface: ...)) -> dark
- *   theme-color-scheme(sepia, (color-scheme: light, ...)) -> light
- *   theme-color-scheme(sepia, (surface: ...)) -> null
- */
+/// The color-scheme of a theme: its own `color-scheme` key, else its name when it is light or dark.
+///
+/// @param {String} $name - The theme name.
+/// @param {Map} $values - The theme values.
+/// @return {String | null} `light`, `dark` or null (no property emitted).
+/// @example scss
+///   theme-color-scheme(dark, (surface: ...)) -> dark
+///   theme-color-scheme(sepia, (color-scheme: light, ...)) -> light
+///   theme-color-scheme(sepia, (surface: ...)) -> null
 @function theme-color-scheme($name, $values) {
     @if map.has-key($values, color-scheme) {
         @return map.get($values, color-scheme);
@@ -307,18 +279,16 @@ $color-names: all-color-names();
     @return null;
 }
 
-/**
- * Emits one theme: a variable per key and its color-scheme.
- *
- * @param {String} $name - The theme name.
- * @param {Map} $values - The theme values.
- * @output The theme's variables and `color-scheme`, for a `:root` or `:root[data-theme]` block.
- * @example scss
- *   :root[data-theme="dark"] {
- *       @include theme-variables(dark, (surface: neutral-900));
- *   }
- *   -> :root[data-theme="dark"] { --clr-surface: var(--clr-neutral-900); color-scheme: dark; }
- */
+/// Emits one theme: a variable per key and its color-scheme.
+///
+/// @param {String} $name - The theme name.
+/// @param {Map} $values - The theme values.
+/// @output The theme's variables and `color-scheme`, for a `:root` or `:root[data-theme]` block.
+/// @example scss
+///   :root[data-theme="dark"] {
+///       @include theme-variables(dark, (surface: neutral-900));
+///   }
+///   -> :root[data-theme="dark"] { --clr-surface: var(--clr-neutral-900); color-scheme: dark; }
 @mixin theme-variables($name, $values) {
     @each $key, $value in $values {
         @if not list.index($reserved-keys, $key) {
@@ -329,18 +299,16 @@ $color-names: all-color-names();
     color-scheme: theme-color-scheme($name, $values);
 }
 
-/**
- * Whether a color argument is a color name, as opposed to a CSS value such as var(--x), #7357e8 or currentColor.
- *
- * @param {*} $value - A color argument of a mixin.
- * @return {Boolean}
- * @example scss
- *   is-color-name(primary-500) -> true
- *   is-color-name(surface) -> true
- *   is-color-name(var(--brand)) -> false
- *   is-color-name(#7357e8) -> false
- *   is-color-name(currentColor) -> false
- */
+/// Whether a color argument is a color name, as opposed to a CSS value such as var(--x), #7357e8 or currentColor.
+///
+/// @param {*} $value - A color argument of a mixin.
+/// @return {Boolean}
+/// @example scss
+///   is-color-name(primary-500) -> true
+///   is-color-name(surface) -> true
+///   is-color-name(var(--brand)) -> false
+///   is-color-name(#7357e8) -> false
+///   is-color-name(currentColor) -> false
 @function is-color-name($value) {
     @if meta.type-of($value) != string or string.index($value, "(") {
         @return false;
@@ -349,21 +317,19 @@ $color-names: all-color-names();
     @return not utils.is-css-keyword($value);
 }
 
-/**
- * A color argument as CSS: a color name becomes its variable, anything else stays as written.
- * Every mixin passes its color arguments through it, so `card` and `kit.color(card)` mean the same thing.
- *
- * @param {*} $value - A color name, a CSS value, or null.
- * @return {*} The CSS value, or null.
- * @throws When a color name does not exist in $colors or $themes.
- * @example scss
- *   css-color(surface) -> var(--clr-surface)
- *   css-color(primary-500-fg) -> var(--clr-primary-500-fg)
- *   css-color(white) -> white
- *   css-color(var(--brand)) -> var(--brand)
- *   css-color(null) -> null
- *   css-color(surfce) -> error: Unknown color `surfce`...
- */
+/// A color argument as CSS: a color name becomes its variable, anything else stays as written.
+/// Every mixin passes its color arguments through it, so `card` and `kit.color(card)` mean the same thing.
+///
+/// @param {*} $value - A color name, a CSS value, or null.
+/// @return {*} The CSS value, or null.
+/// @throws When a color name does not exist in $colors or $themes.
+/// @example scss
+///   css-color(surface) -> var(--clr-surface)
+///   css-color(primary-500-fg) -> var(--clr-primary-500-fg)
+///   css-color(white) -> white
+///   css-color(var(--brand)) -> var(--brand)
+///   css-color(null) -> null
+///   css-color(surfce) -> error: Unknown color `surfce`...
 @function css-color($value) {
     @if not is-color-name($value) {
         @return $value;
@@ -376,16 +342,14 @@ $color-names: all-color-names();
     @return color-variable($value);
 }
 
-/**
- * css-color() for every stop of a gradient: the color of each stop, with or without a position.
- *
- * @param {List} $stops - Comma-separated stops, e.g. `(primary-400, secondary-500 80%)`.
- * @return {List} The same stops with their colors as CSS.
- * @throws When a stop's color name does not exist.
- * @example scss
- *   css-color-stops((primary-400, secondary-500 80%)) -> (var(--clr-primary-400), var(--clr-secondary-500) 80%)
- *   css-color-stops((red 10%, blue)) -> (red 10%, blue)
- */
+/// css-color() for every stop of a gradient: the color of each stop, with or without a position.
+///
+/// @param {List} $stops - Comma-separated stops, e.g. `(primary-400, secondary-500 80%)`.
+/// @return {List} The same stops with their colors as CSS.
+/// @throws When a stop's color name does not exist.
+/// @example scss
+///   css-color-stops((primary-400, secondary-500 80%)) -> (var(--clr-primary-400), var(--clr-secondary-500) 80%)
+///   css-color-stops((red 10%, blue)) -> (red 10%, blue)
 @function css-color-stops($stops) {
     $result: ();
 
@@ -396,15 +360,13 @@ $color-names: all-color-names();
     @return $result;
 }
 
-/**
- * One gradient stop: its first item is the color, the rest (a position) stays as written.
- *
- * @param {*} $stop - A color, or a space-separated color and position.
- * @return {*} The stop with its color as CSS.
- * @example scss
- *   css-color-stop(primary-400) -> var(--clr-primary-400)
- *   css-color-stop(primary-400 10%) -> var(--clr-primary-400) 10%
- */
+/// One gradient stop: its first item is the color, the rest (a position) stays as written.
+///
+/// @param {*} $stop - A color, or a space-separated color and position.
+/// @return {*} The stop with its color as CSS.
+/// @example scss
+///   css-color-stop(primary-400) -> var(--clr-primary-400)
+///   css-color-stop(primary-400 10%) -> var(--clr-primary-400) 10%
 @function css-color-stop($stop) {
     @if list.separator($stop) != space or list.length($stop) < 2 {
         @return css-color($stop);
@@ -413,16 +375,14 @@ $color-names: all-color-names();
     @return list.set-nth($stop, 1, css-color(list.nth($stop, 1)));
 }
 
-/**
- * css-color() for the words of a shorthand such as a border: known color names become variables, every other
- * word (widths, styles) stays as written.
- *
- * @param {*} $value - A shorthand, e.g. `1px solid line`, or null.
- * @return {*} The shorthand with its colors as CSS.
- * @example scss
- *   css-color-words(1px solid line) -> 1px solid var(--clr-line)
- *   css-color-words(2px dashed var(--x)) -> 2px dashed var(--x)
- */
+/// css-color() for the words of a shorthand such as a border: known color names become variables, every other
+/// word (widths, styles) stays as written.
+///
+/// @param {*} $value - A shorthand, e.g. `1px solid line`, or null.
+/// @return {*} The shorthand with its colors as CSS.
+/// @example scss
+///   css-color-words(1px solid line) -> 1px solid var(--clr-line)
+///   css-color-words(2px dashed var(--x)) -> 2px dashed var(--x)
 @function css-color-words($value) {
     @if list.separator($value) != space {
         @return $value;

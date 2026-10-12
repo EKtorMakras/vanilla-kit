@@ -1,9 +1,7 @@
-/**
- * Buttons and surfaces. Each mixin styles your selector; it never creates classes.
- * - A color name (primary-500, success, accent): var(--clr-<name>), text var(--clr-<name>-fg), hover via color-mix().
- *   It follows the active theme. Unknown names, and names without a -fg color, fail the build.
- * - Any other CSS value (var(--brand), #7357e8) is used as given, with a color-mix() hover; pass $text yourself.
- */
+/// Buttons and surfaces. Each mixin styles your selector; it never creates classes.
+/// - A color name (primary-500, success, accent): var(--clr-<name>), text var(--clr-<name>-fg), hover via color-mix().
+///   It follows the active theme. Unknown names, and names without a -fg color, fail the build.
+/// - Any other CSS value (var(--brand), #7357e8) is used as given, with a color-mix() hover; pass $text yourself.
 @use "sass:list";
 @use "sass:map";
 @use "../accessibility";
@@ -14,42 +12,40 @@
 @use "internal";
 
 // *** Buttons
-/**
- * A complete button: layout, size, colors, hover, keyboard focus and disabled state.
- *
- * @param {String | null} $color [null] - The button color:
- *   - a color name from `$colors` / `$themes` (`primary`, `primary-600`, `success`, `accent`): `var(--clr-<name>)`
- *     with `var(--clr-<name>-fg)` text; it follows the theme;
- *   - any other CSS value (`var(--brand)`, `#7357e8`): used as given; pass `$text` yourself;
- *   - `null`: no colors, only layout, size, focus and disabled styles.
- * @param {String} $variant [filled] - `filled` (solid background) or `outlined` (border, filled on hover).
- * @param {String} $size [md] - A `$button-sizes` key: `sm`, `md`, `lg` or your own.
- * @param {String | null} $text [null] - Overrides the text color: a color name (`surface`) or a CSS value.
- * @param {String | null} $hover-text [null] - Overrides the text color on hover: a color name or a CSS value.
- * @param {Number} $hover-shift [config.$hover-shift] - Hover background change: negative darker, positive lighter.
- * @param {String} $radius [radius(md)] - Corner radius.
- * @param {String | null} $shadow [null] - Box shadow.
- * @output `display: inline-flex; padding; font-size; border; background-color; color;`, a `:hover` that skips
- *   disabled buttons, `:focus-visible` outline and `:disabled` / `[aria-disabled="true"]` styles.
- * @throws When the variant or size is unknown, a color name does not exist, or a color name has no -fg color
- *   and no `$text` (`$hover-text` for outlined) was passed.
- * @example scss
- *   .cta {
- *       @include kit.btn(primary, $size: lg);
- *   }
- *   .cancel {
- *       @include kit.btn(neutral-600, outlined);
- *   }
- *   .delete {
- *       @include kit.btn(error); -> background var(--clr-error), text var(--clr-error-fg)
- *   }
- *   .partner {
- *       @include kit.btn(var(--partner-brand), $text: white); -> your own variable, your own text
- *   }
- *   .menu {
- *       @include kit.btn(surface-fg, outlined, $hover-text: surface); -> theme keys work like palette names
- *   }
- */
+/// A complete button: layout, size, colors, hover, keyboard focus and disabled state.
+///
+/// @param {String | null} $color [null] - The button color:
+///   - a color name from `$colors` / `$themes` (`primary`, `primary-600`, `success`, `accent`): `var(--clr-<name>)`
+///     with `var(--clr-<name>-fg)` text; it follows the theme;
+///   - any other CSS value (`var(--brand)`, `#7357e8`): used as given; pass `$text` yourself;
+///   - `null`: no colors, only layout, size, focus and disabled styles.
+/// @param {String} $variant [filled] - `filled` (solid background) or `outlined` (border, filled on hover).
+/// @param {String} $size [md] - A `$button-sizes` key: `sm`, `md`, `lg` or your own.
+/// @param {String | null} $text [null] - Overrides the text color: a color name (`surface`) or a CSS value.
+/// @param {String | null} $hover-text [null] - Overrides the text color on hover: a color name or a CSS value.
+/// @param {Number} $hover-shift [config.$hover-shift] - Hover background change: negative darker, positive lighter.
+/// @param {String} $radius [radius(md)] - Corner radius.
+/// @param {String | null} $shadow [null] - Box shadow.
+/// @output `display: inline-flex; padding; font-size; border; background-color; color;`, a `:hover` that skips
+///   disabled buttons, `:focus-visible` outline and `:disabled` / `[aria-disabled="true"]` styles.
+/// @throws When the variant or size is unknown, a color name does not exist, or a color name has no -fg color
+///   and no `$text` (`$hover-text` for outlined) was passed.
+/// @example scss
+///   .cta {
+///       @include kit.btn(primary, $size: lg);
+///   }
+///   .cancel {
+///       @include kit.btn(neutral-600, outlined);
+///   }
+///   .delete {
+///       @include kit.btn(error); -> background var(--clr-error), text var(--clr-error-fg)
+///   }
+///   .partner {
+///       @include kit.btn(var(--partner-brand), $text: white); -> your own variable, your own text
+///   }
+///   .menu {
+///       @include kit.btn(surface-fg, outlined, $hover-text: surface); -> theme keys work like palette names
+///   }
 @mixin btn(
     $color: null,
     $variant: filled,
@@ -93,21 +89,19 @@
     }
 }
 
-/**
- * Only the size of a button, e.g. to change it at a breakpoint.
- *
- * @param {String} $size - A `$button-sizes` key: `sm`, `md`, `lg` or your own.
- * @output `padding: <padding>; font-size: fs(<font-size>);`
- * @throws When the size is unknown; the message lists the sizes.
- * @example scss
- *   .cta {
- *       @include kit.btn(primary, $size: sm);
- *
- *       @include kit.respond(md) {
- *           @include kit.btn-size(lg);
- *       }
- *   }
- */
+/// Only the size of a button, e.g. to change it at a breakpoint.
+///
+/// @param {String} $size - A `$button-sizes` key: `sm`, `md`, `lg` or your own.
+/// @output `padding: <padding>; font-size: fs(<font-size>);`
+/// @throws When the size is unknown; the message lists the sizes.
+/// @example scss
+///   .cta {
+///       @include kit.btn(primary, $size: sm);
+///
+///       @include kit.respond(md) {
+///           @include kit.btn-size(lg);
+///       }
+///   }
 @mixin btn-size($size) {
     $values: utils.require-key(config.$button-sizes, $size, "button size");
 
@@ -116,21 +110,19 @@
 }
 
 // *** Surfaces
-/**
- * A box with background, text color, padding, radius, border and shadow. `null` arguments emit nothing.
- *
- * @param {String | Color | null} $background [null] - Background: a color name (`card`) or any CSS value.
- * @param {String | Color | null} $color [null] - Text color.
- * @param {String} $padding [space(6)] - Inner spacing.
- * @param {String} $radius [radius(md)] - Corner radius.
- * @param {String | null} $border [null] - Full border shorthand; color names in it become variables, e.g. `1px solid line`.
- * @param {String | null} $shadow [null] - Box shadow.
- * @output `background; color; padding; border-radius; border; box-shadow;` (only the non-null ones).
- * @example scss
- *   .panel {
- *       @include kit.surface($background: card, $border: 1px solid line);
- *   }
- */
+/// A box with background, text color, padding, radius, border and shadow. `null` arguments emit nothing.
+///
+/// @param {String | Color | null} $background [null] - Background: a color name (`card`) or any CSS value.
+/// @param {String | Color | null} $color [null] - Text color.
+/// @param {String} $padding [space(6)] - Inner spacing.
+/// @param {String} $radius [radius(md)] - Corner radius.
+/// @param {String | null} $border [null] - Full border shorthand; color names in it become variables, e.g. `1px solid line`.
+/// @param {String | null} $shadow [null] - Box shadow.
+/// @output `background; color; padding; border-radius; border; box-shadow;` (only the non-null ones).
+/// @example scss
+///   .panel {
+///       @include kit.surface($background: card, $border: 1px solid line);
+///   }
 @mixin surface(
     $background: null,
     $color: null,
@@ -147,19 +139,17 @@
     box-shadow: $shadow;
 }
 
-/**
- * A `surface()` with card defaults: larger radius and a medium shadow.
- *
- * @param {String | Color | null} $background [null] - Background.
- * @param {String} $padding [space(6)] - Inner spacing.
- * @param {String} $radius [radius(lg)] - Corner radius.
- * @param {String | null} $shadow [shadow(md)] - Box shadow; `null` removes it.
- * @output `background; padding; border-radius; box-shadow;`
- * @example scss
- *   .product {
- *       @include kit.card($background: card, $shadow: kit.shadow(lg));
- *   }
- */
+/// A `surface()` with card defaults: larger radius and a medium shadow.
+///
+/// @param {String | Color | null} $background [null] - Background.
+/// @param {String} $padding [space(6)] - Inner spacing.
+/// @param {String} $radius [radius(lg)] - Corner radius.
+/// @param {String | null} $shadow [shadow(md)] - Box shadow; `null` removes it.
+/// @output `background; padding; border-radius; box-shadow;`
+/// @example scss
+///   .product {
+///       @include kit.card($background: card, $shadow: kit.shadow(lg));
+///   }
 @mixin card($background: null, $padding: tokens.space(6), $radius: tokens.radius(lg), $shadow: tokens.shadow(md)) {
     @include surface($background, $padding: $padding, $radius: $radius, $shadow: $shadow);
 }

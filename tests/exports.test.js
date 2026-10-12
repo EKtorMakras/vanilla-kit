@@ -9,6 +9,7 @@ const ONE_EXPORT_PER_FAMILY = [
     "createElement",
     "getJSON",
     "sanitizeInput",
+    "createLogger",
     "formatCurrency",
     "getItemLs",
     "truncateString",

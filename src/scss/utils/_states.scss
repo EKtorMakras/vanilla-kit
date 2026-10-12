@@ -1,20 +1,16 @@
-/**
- * Interaction states shared by several topics.
- */
+/// Interaction states shared by several topics.
 
-/**
- * Hover styles that never apply to a disabled element, so a disabled button does not react to the mouse.
- *
- * @content The hover styles.
- * @output `&:hover:not(:disabled, [aria-disabled="true"]) { ... }`
- * @example scss
- *   .button {
- *       @include hover-when-enabled {
- *           background: darkblue;
- *       }
- *   }
- *   -> .button:hover:not(:disabled, [aria-disabled="true"]) { background: darkblue; }
- */
+/// Hover styles that never apply to a disabled element, so a disabled button does not react to the mouse.
+///
+/// @content The hover styles.
+/// @output `&:hover:not(:disabled, [aria-disabled="true"]) { ... }`
+/// @example scss
+///   .button {
+///       @include hover-when-enabled {
+///           background: darkblue;
+///       }
+///   }
+///   -> .button:hover:not(:disabled, [aria-disabled="true"]) { background: darkblue; }
 @mixin hover-when-enabled {
     &:hover:not(:disabled, [aria-disabled="true"]) {
         @content;

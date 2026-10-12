@@ -1,103 +1,91 @@
-/**
- * Mobile-first media queries. Breakpoints accept a $breakpoints key or any length.
- */
+/// Mobile-first media queries. Breakpoints accept a $breakpoints key or any length.
 @use "internal";
 
-/**
- * Applies styles from a breakpoint up (mobile first).
- *
- * @param {String | Number} $breakpoint - A `$breakpoints` key (`sm`, `md`, `lg`, `xl`, `xxl`) or a length, e.g. `50rem`.
- * @content The styles for that width and wider.
- * @output `@media (width >= <breakpoint>) { ... }`
- * @throws When the key is unknown and the value is not a length.
- * @example scss
- *   .grid {
- *       grid-template-columns: 1fr;
- *
- *       @include kit.respond(md) {
- *           grid-template-columns: 1fr 1fr; -> @media (width >= 48rem)
- *       }
- *   }
- */
+/// Applies styles from a breakpoint up (mobile first).
+///
+/// @param {String | Number} $breakpoint - A `$breakpoints` key (`sm`, `md`, `lg`, `xl`, `xxl`) or a length, e.g. `50rem`.
+/// @content The styles for that width and wider.
+/// @output `@media (width >= <breakpoint>) { ... }`
+/// @throws When the key is unknown and the value is not a length.
+/// @example scss
+///   .grid {
+///       grid-template-columns: 1fr;
+///
+///       @include kit.respond(md) {
+///           grid-template-columns: 1fr 1fr; -> @media (width >= 48rem)
+///       }
+///   }
 @mixin respond($breakpoint) {
     @media (width >= #{internal.breakpoint-width($breakpoint)}) {
         @content;
     }
 }
 
-/**
- * Applies styles below a breakpoint only.
- *
- * @param {String | Number} $breakpoint - A `$breakpoints` key or a length.
- * @content The styles for narrower screens.
- * @output `@media (width < <breakpoint>) { ... }`
- * @throws When the key is unknown and the value is not a length.
- * @example scss
- *   .sidebar {
- *       @include kit.respond-below(md) {
- *           display: none; -> @media (width < 48rem)
- *       }
- *   }
- */
+/// Applies styles below a breakpoint only.
+///
+/// @param {String | Number} $breakpoint - A `$breakpoints` key or a length.
+/// @content The styles for narrower screens.
+/// @output `@media (width < <breakpoint>) { ... }`
+/// @throws When the key is unknown and the value is not a length.
+/// @example scss
+///   .sidebar {
+///       @include kit.respond-below(md) {
+///           display: none; -> @media (width < 48rem)
+///       }
+///   }
 @mixin respond-below($breakpoint) {
     @media (width < #{internal.breakpoint-width($breakpoint)}) {
         @content;
     }
 }
 
-/**
- * Applies styles between two breakpoints: from `$from` included, up to `$to` excluded.
- *
- * @param {String | Number} $from - Lower breakpoint key or length.
- * @param {String | Number} $to - Upper breakpoint key or length.
- * @content The styles for that range.
- * @output `@media (<from> <= width < <to>) { ... }`
- * @throws When a key is unknown and the value is not a length.
- * @example scss
- *   .hero {
- *       @include kit.respond-between(sm, lg) {
- *           padding-inline: kit.space(8); -> @media (36rem <= width < 64rem)
- *       }
- *   }
- */
+/// Applies styles between two breakpoints: from `$from` included, up to `$to` excluded.
+///
+/// @param {String | Number} $from - Lower breakpoint key or length.
+/// @param {String | Number} $to - Upper breakpoint key or length.
+/// @content The styles for that range.
+/// @output `@media (<from> <= width < <to>) { ... }`
+/// @throws When a key is unknown and the value is not a length.
+/// @example scss
+///   .hero {
+///       @include kit.respond-between(sm, lg) {
+///           padding-inline: kit.space(8); -> @media (36rem <= width < 64rem)
+///       }
+///   }
 @mixin respond-between($from, $to) {
     @media (#{internal.breakpoint-width($from)} <= width < #{internal.breakpoint-width($to)}) {
         @content;
     }
 }
 
-/**
- * Applies styles when the user asks the system to reduce motion.
- *
- * @content The calmer styles, usually without animations.
- * @output `@media (prefers-reduced-motion: reduce) { ... }`
- * @example scss
- *   .spinner {
- *       animation: spin 1s linear infinite;
- *
- *       @include kit.reduced-motion {
- *           animation: none;
- *       }
- *   }
- */
+/// Applies styles when the user asks the system to reduce motion.
+///
+/// @content The calmer styles, usually without animations.
+/// @output `@media (prefers-reduced-motion: reduce) { ... }`
+/// @example scss
+///   .spinner {
+///       animation: spin 1s linear infinite;
+///
+///       @include kit.reduced-motion {
+///           animation: none;
+///       }
+///   }
 @mixin reduced-motion {
     @media (prefers-reduced-motion: reduce) {
         @content;
     }
 }
 
-/**
- * Hover styles only on devices that can hover, so touch screens never keep a "stuck" hover.
- *
- * @content The hover styles.
- * @output `@media (hover: hover) { &:hover { ... } }`
- * @example scss
- *   .card {
- *       @include kit.hover {
- *           box-shadow: kit.shadow(lg);
- *       }
- *   }
- */
+/// Hover styles only on devices that can hover, so touch screens never keep a "stuck" hover.
+///
+/// @content The hover styles.
+/// @output `@media (hover: hover) { &:hover { ... } }`
+/// @example scss
+///   .card {
+///       @include kit.hover {
+///           box-shadow: kit.shadow(lg);
+///       }
+///   }
 @mixin hover {
     @media (hover: hover) {
         &:hover {

@@ -34,7 +34,7 @@ const TOPICS = readdirSync(new URL("../src/scss/", import.meta.url), { withFileT
 function publicMembers() {
     return TOPICS.flatMap((topic) => {
         const source = read(`../src/scss/${topic}/_public.scss`);
-        const pattern = /^\/\*\*\n((?:^ \*.*\n)+?) \*\/\n@(mixin|function) ([a-z-]+)(?:\(([\s\S]*?)\))?\s*\{/gm;
+        const pattern = /((?:^\/\/\/.*\n)+)@(mixin|function) ([a-z-]+)(?:\(([\s\S]*?)\))?\s*\{/gm;
 
         return [...source.matchAll(pattern)].map(([, doc, kind, name, params = ""]) => ({
             doc,
@@ -53,7 +53,7 @@ test("Every public Sass member has docs: description, params, return or output, 
         const missingTags = tags.filter((tag) => !doc.includes(tag));
         const missingParams = params.filter((param) => !doc.includes(`} $${param}`));
 
-        if (doc.startsWith(" * @")) problems.push(`${name}: no description`);
+        if (doc.startsWith("/// @")) problems.push(`${name}: no description`);
         if (missingTags.length > 0) problems.push(`${name}: ${missingTags.join(", ")}`);
         if (missingParams.length > 0) problems.push(`${name}: @param ${missingParams.join(", ")}`);
     }

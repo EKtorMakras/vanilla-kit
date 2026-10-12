@@ -1,20 +1,16 @@
-/**
- * CSS custom properties shared by several topics.
- */
+/// CSS custom properties shared by several topics.
 @use "css";
 
-/**
- * Emits every entry of a map as a CSS custom property.
- *
- * @param {Map} $values - Name -> value, e.g. `(bg: #fff, font: ("Inter", sans-serif))`.
- * @param {String} $prefix [""] - Put before every name, e.g. `"app-"`.
- * @output `--<prefix><name>: <value>;` per entry.
- * @example scss
- *   :root {
- *       @include custom-properties((bg: #fff, font: ("Inter", sans-serif)), "app-");
- *   }
- *   -> :root { --app-bg: #fff; --app-font: "Inter", sans-serif; }
- */
+/// Emits every entry of a map as a CSS custom property.
+///
+/// @param {Map} $values - Name -> value, e.g. `(bg: #fff, font: ("Inter", sans-serif))`.
+/// @param {String} $prefix [""] - Put before every name, e.g. `"app-"`.
+/// @output `--<prefix><name>: <value>;` per entry.
+/// @example scss
+///   :root {
+///       @include custom-properties((bg: #fff, font: ("Inter", sans-serif)), "app-");
+///   }
+///   -> :root { --app-bg: #fff; --app-font: "Inter", sans-serif; }
 @mixin custom-properties($values, $prefix: "") {
     @each $name, $value in $values {
         --#{$prefix}#{$name}: #{css.css-value($value)};

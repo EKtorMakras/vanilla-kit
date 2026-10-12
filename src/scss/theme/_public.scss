@@ -1,27 +1,23 @@
-/**
- * Colors and themes from config $colors / $themes.
- * - `@include kit.theme;` once, at the root of a stylesheet (not inside a selector).
- * - `kit.color(name)` reads them back as CSS variables, with a compile error for unknown names.
- */
+/// Colors and themes from config $colors / $themes.
+/// - `@include kit.theme;` once, at the root of a stylesheet (not inside a selector).
+/// - `kit.color(name)` reads them back as CSS variables, with a compile error for unknown names.
 @use "sass:list";
 @use "sass:map";
 @use "../config";
 @use "../tokens";
 @use "internal";
 
-/**
- * Emits every token, palette and theme as CSS variables. Include it once, at the root of a stylesheet.
- *
- * @output `:root { <tokens>; <palettes>; <first theme>; color-scheme }` and
- *   `:root[data-theme="<name>"] { <theme values> }` for every other theme in `$themes`.
- * @throws When a theme references a palette token that does not exist, or re-tints a palette with a non-color.
- * @example scss
- *   @use "settings" as kit;
- *
- *   @include kit.theme;
- *   -> :root { --space-1: 0.25rem; ...; --clr-primary-500: #7357e8; --clr-surface: var(--clr-neutral-50); ... }
- *   -> :root[data-theme=dark] { --clr-primary-500: #a594f9; ...; color-scheme: dark; }
- */
+/// Emits every token, palette and theme as CSS variables. Include it once, at the root of a stylesheet.
+///
+/// @output `:root { <tokens>; <palettes>; <first theme>; color-scheme }` and
+///   `:root[data-theme="<name>"] { <theme values> }` for every other theme in `$themes`.
+/// @throws When a theme references a palette token that does not exist, or re-tints a palette with a non-color.
+/// @example scss
+///   @use "settings" as kit;
+///
+///   @include kit.theme;
+///   -> :root { --space-1: 0.25rem; ...; --clr-primary-500: #7357e8; --clr-surface: var(--clr-neutral-50); ... }
+///   -> :root[data-theme=dark] { --clr-primary-500: #a594f9; ...; color-scheme: dark; }
 @mixin theme {
     $theme-names: map.keys(config.$themes);
     $default: null;
@@ -48,19 +44,17 @@
     }
 }
 
-/**
- * Reads a palette or theme color as its CSS variable, so it follows the active theme.
- *
- * @param {String} $name - A palette token (`primary`, `primary-500`, `primary-500-fg`, `success-100`)
- *   or a `$themes` key (`surface`, `text`).
- * @return {String} `var(--clr-<name>)`.
- * @throws When the name is not in `$colors`, `$status-colors` or `$themes`, so typos fail the build.
- * @example scss
- *   .card {
- *       background: kit.color(surface); -> var(--clr-surface)
- *       color: kit.color(primary-700); -> var(--clr-primary-700)
- *   }
- */
+/// Reads a palette or theme color as its CSS variable, so it follows the active theme.
+///
+/// @param {String} $name - A palette token (`primary`, `primary-500`, `primary-500-fg`, `success-100`)
+///   or a `$themes` key (`surface`, `text`).
+/// @return {String} `var(--clr-<name>)`.
+/// @throws When the name is not in `$colors`, `$status-colors` or `$themes`, so typos fail the build.
+/// @example scss
+///   .card {
+///       background: kit.color(surface); -> var(--clr-surface)
+///       color: kit.color(primary-700); -> var(--clr-primary-700)
+///   }
 @function color($name) {
     @if not internal.has-color($name) {
         @error "Unknown color `#{$name}`. Define it in $colors or $themes, or use var() for your own variables.";

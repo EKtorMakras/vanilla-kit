@@ -4,8 +4,7 @@ import { createRequire } from "node:module";
 import chroma from "chroma-js";
 const { compileString } = createRequire(import.meta.url)("sass");
 const loadPaths = [fileURLToPath(new URL("./", import.meta.url))];
-const css = (source) =>
-    compileString(`@use "index" as kit; ${source}`, { loadPaths }).css.replace(/\/\*[\s\S]*?\*\/\n?/g, "");
+const css = (source) => compileString(`@use "index" as kit; ${source}`, { loadPaths }).css;
 
 test("WCAG reference ratios and explicit failure for unsuitable input", () => {
     expect(css(".x { ratio: kit.contrast(black, white); }")).toContain("ratio: 21");

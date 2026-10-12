@@ -83,17 +83,17 @@ Applies to `src/scss/`, `src/js/` and `playground/`. A hook blocks edits there u
 
 - Comments explain **why**, not what — well-named code already says what it does.
 - Keep comments as short and declarative as possible. If a comment genuinely needs more than one line, format it as a proper multiline comment rather than stretching a single line.
-- A file's own top-of-file intro comment is a `/** */` block, in JS and in the kit's SCSS, never stacked `//` lines. Keep it tight.
+- A file's own top-of-file intro comment is a `/** */` block in JS and a `///` block in SCSS, never stacked `//` lines. Keep it tight.
 - Don't add a comment when the code is already self-explanatory.
 - When a comment makes more than one point, format it as a bulleted list — one point per bullet, each a short declarative sentence ending with a period — instead of a dense flowing paragraph.
 - Avoid commenting a single declaration — prefer a self-explanatory name. Only add one when truly needed, with a blank line before and after.
-- Public functions and mixins get full docs in `/** */` blocks: JSDoc in JS, SassDoc tags in SCSS.
+- Public functions and mixins get full docs: JSDoc `/** */` in JS, SassDoc `///` in SCSS.
     - A short description, `@param` for every parameter with its type, default and shape, `@return` (functions) or
       `@output` (mixins), `@throws` when it can fail, and an `@example`.
     - SCSS internals and `utils/` get the same docs, `@example` included, showing what the input and the output
       look like (e.g. the map a function returns). Name them after what they return or do, not a metaphor.
-    - Sass keeps `/** */` comments in expanded CSS, so the dev CSS carries the docs; production minifiers remove them.
-    - Keep SCSS docs ASCII (`->`, `...`): a non-ASCII character makes Sass add `@charset "UTF-8"` to the output.
+    - SCSS docs are `///`, never `/* */` or `/** */`: Sass emits those into the consumer's CSS, and editor tools
+      (Some Sass) read only `///` as documentation.
     - Never start a doc line with `//`: show results with `->` (e.g. `gap: kit.space(4); -> var(--space-4, 1rem)`).
     - `tests/api-doc.test.js` checks that every public Sass member has these tags.
 
@@ -102,7 +102,7 @@ Applies to `src/scss/`, `src/js/` and `playground/`. A hook blocks edits there u
 ## Library Boundaries
 
 - Never touch `window`, `document`, `localStorage` or other browser-only APIs at module load time. Browser work happens inside functions.
-- Sass imports emit no CSS rules, only doc comments. Public SCSS contains definitions only: no global selectors, resets, fonts or generated classes.
+- Sass imports emit no CSS. Public SCSS contains definitions only: no global selectors, resets, fonts or generated classes.
 - Consumer selectors, palette, theme and component variants belong to the consumer.
 - Plain ESM with explicit `.js` extensions and relative internal imports. No consumer aliases.
 

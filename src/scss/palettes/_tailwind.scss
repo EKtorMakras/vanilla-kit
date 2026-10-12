@@ -1,11 +1,9 @@
-/**
- * Tailwind CSS v3.4 palette: 22 hues, steps 50-950. Opt-in, not forwarded by the kit.
- * - Register what you need in $colors; ready-made scales are used as they are:
- *   $colors: map.merge(tailwind.$colors, (primary: #7357e8))
- *   $colors: (primary: #7357e8, slate: map.get(tailwind.$colors, slate))
- *   $colors: (tailwind.$colors, other.$colors, (primary: #7357e8)) -> several palettes, merged in order
- * - Source: tailwindcss/colors (MIT).
- */
+/// Tailwind CSS v3.4 palette: 22 hues, steps 50-950. Opt-in, not forwarded by the kit.
+/// - Register what you need in $colors; ready-made scales are used as they are:
+///   $colors: map.merge(tailwind.$colors, (primary: #7357e8))
+///   $colors: (primary: #7357e8, slate: map.get(tailwind.$colors, slate))
+///   $colors: (tailwind.$colors, other.$colors, (primary: #7357e8)) -> several palettes, merged in order
+/// - Source: tailwindcss/colors (MIT).
 $colors: (
     slate: (
         50: #f8fafc,

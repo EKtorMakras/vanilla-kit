@@ -1,20 +1,16 @@
-/**
- * Modern CSS reset, opt-in: `@include kit.reset;` once, at the root of a stylesheet.
- * - Wrapped in `@layer reset`, so every project style wins regardless of order or specificity.
- * - Pass `$layer: null` to emit it without a cascade layer.
- * - Lists keep their bullets unless they have `role="list"`, which also keeps them announced as lists.
- */
+/// Modern CSS reset, opt-in: `@include kit.reset;` once, at the root of a stylesheet.
+/// - Wrapped in `@layer reset`, so every project style wins regardless of order or specificity.
+/// - Pass `$layer: null` to emit it without a cascade layer.
+/// - Lists keep their bullets unless they have `role="list"`, which also keeps them announced as lists.
 @use "internal";
 
-/**
- * Emits a modern reset: border-box sizing, no default margins, responsive media, inherited form fonts.
- *
- * @param {String | null} $layer [reset] - The cascade layer name; `null` emits the rules unlayered.
- * @output `@layer reset { *, *::before, *::after { box-sizing: border-box; } ... }`
- * @example scss
- *   @layer reset, base, components; -> your layer order, with reset first
- *   @include kit.reset;
- */
+/// Emits a modern reset: border-box sizing, no default margins, responsive media, inherited form fonts.
+///
+/// @param {String | null} $layer [reset] - The cascade layer name; `null` emits the rules unlayered.
+/// @output `@layer reset { *, *::before, *::after { box-sizing: border-box; } ... }`
+/// @example scss
+///   @layer reset, base, components; -> your layer order, with reset first
+///   @include kit.reset;
 @mixin reset($layer: reset) {
     @if $layer {
         @layer #{$layer} {

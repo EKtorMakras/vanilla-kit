@@ -1,23 +1,19 @@
-/**
- * Map helpers shared by several topics.
- */
+/// Map helpers shared by several topics.
 @use "sass:list";
 @use "sass:map";
 @use "sass:meta";
 
-/**
- * Reads a map key like map.get(), but a missing key is a compile error that lists the valid keys,
- * so a typo in a consumer's call names the options instead of emitting nothing.
- *
- * @param {Map} $values - The map to read, e.g. `config.$radius-scale`.
- * @param {*} $key - The key, e.g. `lg`.
- * @param {String} $label - What the key is, for the error message, e.g. `"radius"`.
- * @return {*} The value.
- * @throws `Unknown radius `huge`. Available: sm, md, lg, xl, full.`
- * @example scss
- *   require-key((sm: 0.25rem, lg: 1rem), lg, "radius") -> 1rem
- *   require-key((sm: 0.25rem, lg: 1rem), huge, "radius") -> error: Unknown radius `huge`. Available: sm, lg.
- */
+/// Reads a map key like map.get(), but a missing key is a compile error that lists the valid keys,
+/// so a typo in a consumer's call names the options instead of emitting nothing.
+///
+/// @param {Map} $values - The map to read, e.g. `config.$radius-scale`.
+/// @param {*} $key - The key, e.g. `lg`.
+/// @param {String} $label - What the key is, for the error message, e.g. `"radius"`.
+/// @return {*} The value.
+/// @throws `Unknown radius `huge`. Available: sm, md, lg, xl, full.`
+/// @example scss
+///   require-key((sm: 0.25rem, lg: 1rem), lg, "radius") -> 1rem
+///   require-key((sm: 0.25rem, lg: 1rem), huge, "radius") -> error: Unknown radius `huge`. Available: sm, lg.
 @function require-key($values, $key, $label) {
     @if not map.has-key($values, $key) {
         @error "Unknown #{$label} `#{$key}`. Available: #{map.keys($values)}.";
@@ -26,20 +22,18 @@
     @return map.get($values, $key);
 }
 
-/**
- * Merges a consumer's map setting into the kit's defaults, nested maps included; a null value removes its key.
- * So a consumer lists only what changes.
- *
- * @param {Map | List} $changes - The consumer's map, or `()` when the setting was not configured.
- * @param {Map} $defaults - The kit's defaults.
- * @return {Map} The defaults with the changes applied.
- * @throws When `$changes` is not a map.
- * @example scss
- *   with-defaults((), (sm: 36rem, md: 48rem)) -> (sm: 36rem, md: 48rem)
- *   with-defaults((sm: 40rem), (sm: 36rem, md: 48rem)) -> (sm: 40rem, md: 48rem)
- *   with-defaults((md: null, xl: 80rem), (sm: 36rem, md: 48rem)) -> (sm: 36rem, xl: 80rem)
- *   with-defaults((md: (padding: 1em)), (md: (padding: 0.6em, font-size: md))) -> (md: (padding: 1em, font-size: md))
- */
+/// Merges a consumer's map setting into the kit's defaults, nested maps included; a null value removes its key.
+/// So a consumer lists only what changes.
+///
+/// @param {Map | List} $changes - The consumer's map, or `()` when the setting was not configured.
+/// @param {Map} $defaults - The kit's defaults.
+/// @return {Map} The defaults with the changes applied.
+/// @throws When `$changes` is not a map.
+/// @example scss
+///   with-defaults((), (sm: 36rem, md: 48rem)) -> (sm: 36rem, md: 48rem)
+///   with-defaults((sm: 40rem), (sm: 36rem, md: 48rem)) -> (sm: 40rem, md: 48rem)
+///   with-defaults((md: null, xl: 80rem), (sm: 36rem, md: 48rem)) -> (sm: 36rem, xl: 80rem)
+///   with-defaults((md: (padding: 1em)), (md: (padding: 0.6em, font-size: md))) -> (md: (padding: 1em, font-size: md))
 @function with-defaults($changes, $defaults) {
     @if meta.type-of($changes) == list and list.length($changes) == 0 {
         @return $defaults;
@@ -52,15 +46,13 @@
     @return without-nulls(map.deep-merge($defaults, $changes));
 }
 
-/**
- * Removes every key whose value is null, in nested maps too; this is how a consumer deletes a default key.
- *
- * @param {Map} $values - The merged map.
- * @return {Map} The map without null values.
- * @example scss
- *   without-nulls((sm: 36rem, xxl: null)) -> (sm: 36rem)
- *   without-nulls((md: (padding: 1em, shadow: null))) -> (md: (padding: 1em))
- */
+/// Removes every key whose value is null, in nested maps too; this is how a consumer deletes a default key.
+///
+/// @param {Map} $values - The merged map.
+/// @return {Map} The map without null values.
+/// @example scss
+///   without-nulls((sm: 36rem, xxl: null)) -> (sm: 36rem)
+///   without-nulls((md: (padding: 1em, shadow: null))) -> (md: (padding: 1em))
 @function without-nulls($values) {
     $result: ();
 

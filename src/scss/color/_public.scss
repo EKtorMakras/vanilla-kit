@@ -1,6 +1,4 @@
-/**
- * Compile-time color math. Functions need real Sass colors, not CSS variables.
- */
+/// Compile-time color math. Functions need real Sass colors, not CSS variables.
 @use "sass:color";
 @use "sass:map";
 @use "sass:math";
@@ -8,43 +6,37 @@
 @use "internal";
 
 // *** Mixing
-/**
- * Lightens a color by mixing white into it.
- *
- * @param {Color} $value - The base color, e.g. `#7357e8`.
- * @param {Number} $amount [15%] - How much white, from `0%` to `100%`.
- * @return {Color} The lighter color, as `rgb()`.
- * @example scss
- *   background: kit.tint(#7357e8, 20%); -> rgb(143, 121, 237)
- */
+/// Lightens a color by mixing white into it.
+///
+/// @param {Color} $value - The base color, e.g. `#7357e8`.
+/// @param {Number} $amount [15%] - How much white, from `0%` to `100%`.
+/// @return {Color} The lighter color, as `rgb()`.
+/// @example scss
+///   background: kit.tint(#7357e8, 20%); -> rgb(143, 121, 237)
 @function tint($value, $amount: 15%) {
     @return internal.mix-srgb(white, $value, $amount);
 }
 
-/**
- * Darkens a color by mixing black into it.
- *
- * @param {Color} $value - The base color, e.g. `#7357e8`.
- * @param {Number} $amount [15%] - How much black, from `0%` to `100%`.
- * @return {Color} The darker color, as `rgb()`.
- * @example scss
- *   border-color: kit.shade(#7357e8, 20%); -> rgb(92, 70, 186)
- */
+/// Darkens a color by mixing black into it.
+///
+/// @param {Color} $value - The base color, e.g. `#7357e8`.
+/// @param {Number} $amount [15%] - How much black, from `0%` to `100%`.
+/// @return {Color} The darker color, as `rgb()`.
+/// @example scss
+///   border-color: kit.shade(#7357e8, 20%); -> rgb(92, 70, 186)
 @function shade($value, $amount: 15%) {
     @return internal.mix-srgb(black, $value, $amount);
 }
 
 // *** Contrast (WCAG 2)
-/**
- * Relative luminance of a color, as defined by WCAG.
- *
- * @param {Color} $value - An opaque sRGB color.
- * @return {Number} From `0` (black) to `1` (white).
- * @throws When the color is transparent, out of the sRGB gamut or not a Sass color.
- * @example scss
- *   kit.luminance(white); -> 1
- *   kit.luminance(black); -> 0
- */
+/// Relative luminance of a color, as defined by WCAG.
+///
+/// @param {Color} $value - An opaque sRGB color.
+/// @return {Number} From `0` (black) to `1` (white).
+/// @throws When the color is transparent, out of the sRGB gamut or not a Sass color.
+/// @example scss
+///   kit.luminance(white); -> 1
+///   kit.luminance(black); -> 0
 @function luminance($value) {
     $value: internal.require-opaque-srgb($value);
 
@@ -55,16 +47,14 @@
     @return 0.2126 * $red + 0.7152 * $green + 0.0722 * $blue;
 }
 
-/**
- * WCAG contrast ratio between two colors. AA needs 4.5 for normal text, 3 for large text.
- *
- * @param {Color} $first - An opaque sRGB color.
- * @param {Color} $second - An opaque sRGB color; the order does not matter.
- * @return {Number} From `1` (same luminance) to `21` (black on white).
- * @example scss
- *   kit.contrast(black, white); -> 21
- *   kit.contrast(#7357e8, white); -> 4.93...
- */
+/// WCAG contrast ratio between two colors. AA needs 4.5 for normal text, 3 for large text.
+///
+/// @param {Color} $first - An opaque sRGB color.
+/// @param {Color} $second - An opaque sRGB color; the order does not matter.
+/// @return {Number} From `1` (same luminance) to `21` (black on white).
+/// @example scss
+///   kit.contrast(black, white); -> 21
+///   kit.contrast(#7357e8, white); -> 4.93...
 @function contrast($first, $second) {
     $lighter: math.max(luminance($first), luminance($second));
     $darker: math.min(luminance($first), luminance($second));
@@ -72,19 +62,17 @@
     @return math.div($lighter + 0.05, $darker + 0.05);
 }
 
-/**
- * Picks the readable text color for a background: `$dark` or `$light`, whichever contrasts more.
- *
- * @param {Color} $background - The background color.
- * @param {Color} $dark [#000] - The dark text candidate.
- * @param {Color} $light [#fff] - The light text candidate.
- * @param {Number} $min-contrast [4.5] - Minimum ratio, from 1 to 21. Pass `1` to always get the better one.
- * @return {Color} `$dark` or `$light`.
- * @throws When neither candidate reaches `$min-contrast`, or the threshold is outside 1-21.
- * @example scss
- *   color: kit.fg-color(#7357e8); -> #fff
- *   color: kit.fg-color(#f5a623, $dark: #1a1a1a); -> #1a1a1a
- */
+/// Picks the readable text color for a background: `$dark` or `$light`, whichever contrasts more.
+///
+/// @param {Color} $background - The background color.
+/// @param {Color} $dark [#000] - The dark text candidate.
+/// @param {Color} $light [#fff] - The light text candidate.
+/// @param {Number} $min-contrast [4.5] - Minimum ratio, from 1 to 21. Pass `1` to always get the better one.
+/// @return {Color} `$dark` or `$light`.
+/// @throws When neither candidate reaches `$min-contrast`, or the threshold is outside 1-21.
+/// @example scss
+///   color: kit.fg-color(#7357e8); -> #fff
+///   color: kit.fg-color(#f5a623, $dark: #1a1a1a); -> #1a1a1a
 @function fg-color($background, $dark: #000, $light: #fff, $min-contrast: 4.5) {
     @if $min-contrast < 1 or $min-contrast > 21 {
         @error "Contrast threshold must be between 1 and 21.";
@@ -105,17 +93,15 @@
 }
 
 // *** Scales and tokens
-/**
- * Builds a 50-950 scale from one base color: positive weights mix white, negative weights mix black.
- *
- * @param {Color} $base - An opaque sRGB color; it becomes step 500 unchanged.
- * @param {Map} $steps [config.$color-steps] - Step -> weight, e.g. `(50: 95%, 500: 0%, 950: -75%)`.
- * @return {Map} Step -> color, e.g. `(50: rgb(248, 247, 254), ..., 500: #7357e8, ..., 950: rgb(29, 22, 58))`.
- * @throws When the base is not an opaque sRGB color or a weight is outside -100%-100%.
- * @example scss
- *   $scale: kit.color-scale(#7357e8);
- *   background: map.get($scale, 100);
- */
+/// Builds a 50-950 scale from one base color: positive weights mix white, negative weights mix black.
+///
+/// @param {Color} $base - An opaque sRGB color; it becomes step 500 unchanged.
+/// @param {Map} $steps [config.$color-steps] - Step -> weight, e.g. `(50: 95%, 500: 0%, 950: -75%)`.
+/// @return {Map} Step -> color, e.g. `(50: rgb(248, 247, 254), ..., 500: #7357e8, ..., 950: rgb(29, 22, 58))`.
+/// @throws When the base is not an opaque sRGB color or a weight is outside -100%-100%.
+/// @example scss
+///   $scale: kit.color-scale(#7357e8);
+///   background: map.get($scale, 100);
 @function color-scale($base, $steps: config.$color-steps) {
     $base: internal.require-opaque-srgb($base);
     $scale: ();
@@ -127,21 +113,19 @@
     @return $scale;
 }
 
-/**
- * Names every step of a scale and adds its readable text color. `theme` does this for `$colors`.
- *
- * @param {String} $name - The palette name, e.g. `"primary"`.
- * @param {Map} $scale - Step -> color, e.g. from `color-scale()` or a Tailwind hue.
- * @param {Color} $dark [#000] - Dark text candidate for `fg-color()`.
- * @param {Color} $light [#fff] - Light text candidate for `fg-color()`.
- * @param {Number} $min-contrast [4.5] - Minimum ratio for `fg-color()`.
- * @return {Map} `("primary-50": ..., "primary-50-fg": ..., ..., "primary-950-fg": ...)`.
- * @example scss
- *   .promo {
- *       @include kit.custom-properties(kit.color-tokens("promo", kit.color-scale(#e8577a)), "clr-");
- *   }
- *   -> .promo { --clr-promo-50: ...; --clr-promo-50-fg: #000; ... }
- */
+/// Names every step of a scale and adds its readable text color. `theme` does this for `$colors`.
+///
+/// @param {String} $name - The palette name, e.g. `"primary"`.
+/// @param {Map} $scale - Step -> color, e.g. from `color-scale()` or a Tailwind hue.
+/// @param {Color} $dark [#000] - Dark text candidate for `fg-color()`.
+/// @param {Color} $light [#fff] - Light text candidate for `fg-color()`.
+/// @param {Number} $min-contrast [4.5] - Minimum ratio for `fg-color()`.
+/// @return {Map} `("primary-50": ..., "primary-50-fg": ..., ..., "primary-950-fg": ...)`.
+/// @example scss
+///   .promo {
+///       @include kit.custom-properties(kit.color-tokens("promo", kit.color-scale(#e8577a)), "clr-");
+///   }
+///   -> .promo { --clr-promo-50: ...; --clr-promo-50-fg: #000; ... }
 @function color-tokens($name, $scale, $dark: #000, $light: #fff, $min-contrast: 4.5) {
     $tokens: ();
 

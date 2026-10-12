@@ -8,7 +8,7 @@
     <body>
         <header class="topbar">
             <a class="wordmark" href="#">vk<span>/</span> vanilla kit</a
-            ><span class="version">LOCAL PREVIEW · 0.4.0</span
+            ><span class="version">LOCAL PREVIEW · 0.5.0</span
             ><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">Dark theme</button>
         </header>
         <main>
@@ -191,6 +191,39 @@ getHexColor("primary-500"); // JS readout of the same variable</code></pre>
 .centered {
     @include kit.respond(md) { @include kit.span(6, $start: 4); }
 }</code></pre>
+            </section>
+            <section class="panel" aria-labelledby="forms-title">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">07 / FORMS</p>
+                        <h2 id="forms-title">Form controls without the default look.</h2>
+                    </div>
+                    <span class="file-tag">src/scss/forms</span>
+                </div>
+                <div class="form-demo">
+                    <div class="form-fields">
+                        <input type="text" placeholder="Your name" aria-label="Name" />
+                        <input type="email" value="not-an-email" aria-label="Email" aria-invalid="true" />
+                        <select aria-label="Plan">
+                            <option>Free</option>
+                            <option>Pro</option>
+                        </select>
+                        <textarea rows="2" placeholder="Message" aria-label="Message"></textarea>
+                    </div>
+                    <div class="form-choices">
+                        <label><input type="checkbox" checked /> Checkbox</label>
+                        <label><input type="checkbox" id="indeterminate" /> Indeterminate</label>
+                        <label><input type="radio" name="size" checked /> Radio one</label>
+                        <label><input type="radio" name="size" /> Radio two</label>
+                        <label><input type="checkbox" role="switch" checked /> Switch</label>
+                        <label><input type="checkbox" disabled /> Disabled</label>
+                    </div>
+                </div>
+                <pre><code>input[type="checkbox"] { @include kit.checkbox($color: primary); }
+input[type="radio"] { @include kit.radio($color: primary); }
+input[role="switch"] { @include kit.switch($color: success); }
+select { @include kit.select($focus-color: primary); }
+input, textarea { @include kit.field($focus-color: primary); }</code></pre>
             </section>
             <footer>
                 <p>Library: <code>src/scss/</code> + <code>src/js/</code></p>

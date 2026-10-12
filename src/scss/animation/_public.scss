@@ -1,23 +1,19 @@
-/**
- * Ready-made animations: emit their @keyframes once, then apply them anywhere.
- * - Names: fade-in, fade-out, slide-up, slide-down, scale-in, spin, pulse, shake.
- * - The reset turns animations off for users who prefer reduced motion.
- */
+/// Ready-made animations: emit their @keyframes once, then apply them anywhere.
+/// - Names: fade-in, fade-out, slide-up, slide-down, scale-in, spin, pulse, shake.
+/// - The reset turns animations off for users who prefer reduced motion.
 @use "sass:list";
 @use "sass:map";
 @use "../tokens";
 @use "internal";
 
-/**
- * Emits the @keyframes of the kit's animations. Include it once, at the root, like `theme`.
- *
- * @param {String} $names... - The animations to emit; none means all of them.
- * @output `@keyframes kit-<name> { ... }` for each animation (the prefix follows `$prefixes`).
- * @throws When a name is not one of the kit's animations; the message lists them.
- * @example scss
- *   @include kit.keyframes; -> all eight
- *   @include kit.keyframes(fade-in, spin); -> only these two
- */
+/// Emits the @keyframes of the kit's animations. Include it once, at the root, like `theme`.
+///
+/// @param {String} $names... - The animations to emit; none means all of them.
+/// @output `@keyframes kit-<name> { ... }` for each animation (the prefix follows `$prefixes`).
+/// @throws When a name is not one of the kit's animations; the message lists them.
+/// @example scss
+///   @include kit.keyframes; -> all eight
+///   @include kit.keyframes(fade-in, spin); -> only these two
 @mixin keyframes($names...) {
     @if list.length($names) == 0 {
         $names: map.keys(internal.$frames);
@@ -28,28 +24,26 @@
     }
 }
 
-/**
- * Plays one of the kit's animations on the element. Its @keyframes must be emitted with `keyframes`.
- *
- * @param {String} $name - `fade-in`, `fade-out`, `slide-up`, `slide-down`, `scale-in`, `spin`, `pulse` or `shake`.
- * @param {String | Number | null} $duration [null] - Any duration; null uses `duration()` (spin 1s, pulse 2s).
- * @param {String | null} $easing [null] - Any timing function; null uses `ease()` (spin linear, pulse ease-in-out).
- * @param {Number | null} $delay [null] - Wait before it starts.
- * @param {Number | String | null} $iterations [null] - A count or `infinite`; null plays once (spin, pulse loop).
- * @param {String} $fill [both] - `animation-fill-mode`; `both` keeps the first and last frame.
- * @output `animation: kit-<name> <duration> <easing> <delay> <iterations> <fill>;`
- * @throws When the name is not one of the kit's animations.
- * @example scss
- *   .toast {
- *       @include kit.animate(slide-up); -> animation: kit-slide-up var(--duration-base, 250ms) var(--ease-out, ...) both
- *   }
- *   .loader {
- *       @include kit.animate(spin); -> 1s linear infinite
- *   }
- *   .field--invalid {
- *       @include kit.animate(shake, $duration: kit.duration(slow));
- *   }
- */
+/// Plays one of the kit's animations on the element. Its @keyframes must be emitted with `keyframes`.
+///
+/// @param {String} $name - `fade-in`, `fade-out`, `slide-up`, `slide-down`, `scale-in`, `spin`, `pulse` or `shake`.
+/// @param {String | Number | null} $duration [null] - Any duration; null uses `duration()` (spin 1s, pulse 2s).
+/// @param {String | null} $easing [null] - Any timing function; null uses `ease()` (spin linear, pulse ease-in-out).
+/// @param {Number | null} $delay [null] - Wait before it starts.
+/// @param {Number | String | null} $iterations [null] - A count or `infinite`; null plays once (spin, pulse loop).
+/// @param {String} $fill [both] - `animation-fill-mode`; `both` keeps the first and last frame.
+/// @output `animation: kit-<name> <duration> <easing> <delay> <iterations> <fill>;`
+/// @throws When the name is not one of the kit's animations.
+/// @example scss
+///   .toast {
+///       @include kit.animate(slide-up); -> animation: kit-slide-up var(--duration-base, 250ms) var(--ease-out, ...) both
+///   }
+///   .loader {
+///       @include kit.animate(spin); -> 1s linear infinite
+///   }
+///   .field--invalid {
+///       @include kit.animate(shake, $duration: kit.duration(slow));
+///   }
 @mixin animate($name, $duration: null, $easing: null, $delay: null, $iterations: null, $fill: both) {
     $keyframes: internal.keyframes-name($name);
     $own: map.get(internal.$defaults, $name) or ();

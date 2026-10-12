@@ -50,5 +50,8 @@ themeButton.addEventListener("click", toggleTheme);
 accentInput.addEventListener("input", updateAccent);
 textInput.addEventListener("input", updateText);
 
+// The indeterminate state exists only in JavaScript, not as an HTML attribute.
+document.querySelector("#indeterminate").indeterminate = true;
+
 renderPalette();
 updateText();

@@ -1,7 +1,5 @@
-/**
- * Helpers of the components topic. Not forwarded: the public API is _public.scss.
- * - A button color is a color name (themed CSS variables, text and hover derived) or any CSS value (used as given).
- */
+/// Helpers of the components topic. Not forwarded: the public API is _public.scss.
+/// - A button color is a color name (themed CSS variables, text and hover derived) or any CSS value (used as given).
 @use "sass:map";
 @use "../theme/internal" as theme;
 @use "../utils";
@@ -9,22 +7,20 @@
 // The values btn() accepts for $variant.
 $button-variants: filled, outlined;
 
-/**
- * The colors of a button: its background, its text (null when it cannot be derived) and its hover background.
- * A color name must exist in $colors or $themes; its text is the matching -fg color.
- *
- * @param {*} $color - A color name (`primary-500`, `success`, `accent`) or any CSS value (`var(--brand)`).
- * @param {Number} $hover-shift - Hover change, e.g. `-12%`.
- * @return {Map} `(background, text, hover-background)`.
- * @throws When a color name is unknown.
- * @example scss
- *   button-colors(primary-500, -12%)
- *   -> (background: var(--clr-primary-500), text: var(--clr-primary-500-fg),
- *       hover-background: color-mix(in srgb, var(--clr-primary-500), black 12%))
- *
- *   button-colors(var(--brand), 15%)
- *   -> (background: var(--brand), text: null, hover-background: color-mix(in srgb, var(--brand), white 15%))
- */
+/// The colors of a button: its background, its text (null when it cannot be derived) and its hover background.
+/// A color name must exist in $colors or $themes; its text is the matching -fg color.
+///
+/// @param {*} $color - A color name (`primary-500`, `success`, `accent`) or any CSS value (`var(--brand)`).
+/// @param {Number} $hover-shift - Hover change, e.g. `-12%`.
+/// @return {Map} `(background, text, hover-background)`.
+/// @throws When a color name is unknown.
+/// @example scss
+///   button-colors(primary-500, -12%)
+///   -> (background: var(--clr-primary-500), text: var(--clr-primary-500-fg),
+///       hover-background: color-mix(in srgb, var(--clr-primary-500), black 12%))
+///
+///   button-colors(var(--brand), 15%)
+///   -> (background: var(--brand), text: null, hover-background: color-mix(in srgb, var(--brand), white 15%))
 @function button-colors($color, $hover-shift) {
     @if not theme.is-color-name($color) {
         @return (background: $color, text: null, hover-background: utils.mix-css-color($color, $hover-shift));
@@ -40,36 +36,32 @@ $button-variants: filled, outlined;
     @return (background: $background, text: $text, hover-background: utils.mix-css-color($background, $hover-shift));
 }
 
-/**
- * Fails when a color name has no -fg color and none was passed, instead of emitting text that does not exist.
- *
- * @param {*} $color - The btn() color.
- * @param {*} $text - The text color the button will use, or null.
- * @param {String} $argument - The btn() argument that supplies it: `$text` or `$hover-text`.
- * @throws `btn(surface) has no text color: surface-fg does not exist. Pass $text, or define surface-fg in $themes.`
- * @example scss
- *   @include require-text-color(primary-500, var(--clr-primary-500-fg), "$text"); -> nothing
- *   @include require-text-color(surface, null, "$text"); -> error: btn(surface) has no text color...
- */
+/// Fails when a color name has no -fg color and none was passed, instead of emitting text that does not exist.
+///
+/// @param {*} $color - The btn() color.
+/// @param {*} $text - The text color the button will use, or null.
+/// @param {String} $argument - The btn() argument that supplies it: `$text` or `$hover-text`.
+/// @throws `btn(surface) has no text color: surface-fg does not exist. Pass $text, or define surface-fg in $themes.`
+/// @example scss
+///   @include require-text-color(primary-500, var(--clr-primary-500-fg), "$text"); -> nothing
+///   @include require-text-color(surface, null, "$text"); -> error: btn(surface) has no text color...
 @mixin require-text-color($color, $text, $argument) {
     @if theme.is-color-name($color) and $text == null {
         @error "btn(#{$color}) has no text color: #{$color}-fg does not exist. Pass #{$argument}, or define #{$color}-fg in $themes.";
     }
 }
 
-/**
- * The color part of btn(): resolves the color once, then styles it as the chosen variant.
- *
- * @param {*} $color - A color name or any CSS value.
- * @param {String} $variant - `filled` or `outlined`.
- * @param {*} $text - Text color override, or null.
- * @param {*} $hover-text - Hover text color override, or null.
- * @param {Number} $hover-shift - Hover background change, e.g. `-12%`.
- * @output The declarations of btn-filled() or btn-outlined().
- * @example scss
- *   @include btn-colors(primary-500, filled, null, null, -12%);
- *   -> background-color: var(--clr-primary-500); color: var(--clr-primary-500-fg); &:hover... { ... }
- */
+/// The color part of btn(): resolves the color once, then styles it as the chosen variant.
+///
+/// @param {*} $color - A color name or any CSS value.
+/// @param {String} $variant - `filled` or `outlined`.
+/// @param {*} $text - Text color override, or null.
+/// @param {*} $hover-text - Hover text color override, or null.
+/// @param {Number} $hover-shift - Hover background change, e.g. `-12%`.
+/// @output The declarations of btn-filled() or btn-outlined().
+/// @example scss
+///   @include btn-colors(primary-500, filled, null, null, -12%);
+///   -> background-color: var(--clr-primary-500); color: var(--clr-primary-500-fg); &:hover... { ... }
 @mixin btn-colors($color, $variant, $text, $hover-text, $hover-shift) {
     $colors: button-colors($color, $hover-shift);
     $text: theme.css-color($text);
@@ -84,18 +76,16 @@ $button-variants: filled, outlined;
     }
 }
 
-/**
- * A filled button: solid background and readable text; hover shifts the background darker or lighter.
- *
- * @param {Map} $colors - `(background, text, hover-background)` from `button-colors()`.
- * @param {*} $text - Text color override, or null.
- * @param {*} $hover-text - Hover text color override, or null.
- * @output `background-color; color;` and the same two in a hover that skips disabled buttons.
- * @example scss
- *   @include btn-filled((background: var(--clr-primary-500), text: var(--clr-primary-500-fg), hover-background: ...), null, null);
- *   -> background-color: var(--clr-primary-500); color: var(--clr-primary-500-fg);
- *      &:hover:not(:disabled, [aria-disabled="true"]) { background-color: color-mix(...); color: var(--clr-primary-500-fg); }
- */
+/// A filled button: solid background and readable text; hover shifts the background darker or lighter.
+///
+/// @param {Map} $colors - `(background, text, hover-background)` from `button-colors()`.
+/// @param {*} $text - Text color override, or null.
+/// @param {*} $hover-text - Hover text color override, or null.
+/// @output `background-color; color;` and the same two in a hover that skips disabled buttons.
+/// @example scss
+///   @include btn-filled((background: var(--clr-primary-500), text: var(--clr-primary-500-fg), hover-background: ...), null, null);
+///   -> background-color: var(--clr-primary-500); color: var(--clr-primary-500-fg);
+///      &:hover:not(:disabled, [aria-disabled="true"]) { background-color: color-mix(...); color: var(--clr-primary-500-fg); }
 @mixin btn-filled($colors, $text, $hover-text) {
     $text: $text or map.get($colors, text);
 
@@ -108,18 +98,16 @@ $button-variants: filled, outlined;
     }
 }
 
-/**
- * An outlined button: transparent background, border and text in the color; hover fills it with the color.
- *
- * @param {Map} $colors - `(background, text, hover-background)` from `button-colors()`.
- * @param {*} $text - Text color override at rest, or null.
- * @param {*} $hover-text - Hover text color override, or null.
- * @output `background-color: transparent; border-color; color;` and a filled hover.
- * @example scss
- *   @include btn-outlined((background: var(--clr-primary-500), text: var(--clr-primary-500-fg), ...), null, null);
- *   -> background-color: transparent; border-color: var(--clr-primary-500); color: var(--clr-primary-500);
- *      &:hover... { background-color: var(--clr-primary-500); color: var(--clr-primary-500-fg); }
- */
+/// An outlined button: transparent background, border and text in the color; hover fills it with the color.
+///
+/// @param {Map} $colors - `(background, text, hover-background)` from `button-colors()`.
+/// @param {*} $text - Text color override at rest, or null.
+/// @param {*} $hover-text - Hover text color override, or null.
+/// @output `background-color: transparent; border-color; color;` and a filled hover.
+/// @example scss
+///   @include btn-outlined((background: var(--clr-primary-500), text: var(--clr-primary-500-fg), ...), null, null);
+///   -> background-color: transparent; border-color: var(--clr-primary-500); color: var(--clr-primary-500);
+///      &:hover... { background-color: var(--clr-primary-500); color: var(--clr-primary-500-fg); }
 @mixin btn-outlined($colors, $text, $hover-text) {
     background-color: transparent;
     border-color: map.get($colors, background);

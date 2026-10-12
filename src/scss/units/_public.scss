@@ -1,45 +1,37 @@
-/**
- * Unit conversions for pixel values from a design file.
- */
+/// Unit conversions for pixel values from a design file.
 @use "sass:math";
 @use "internal";
 
-/**
- * Converts a pixel length to rem.
- *
- * @param {Number} $pixels - A px length or a unitless number read as px, e.g. `24px` or `24`.
- * @param {Number} $base [16px] - The root font size the rem is relative to.
- * @return {Number} A rem length, e.g. `1.5rem`.
- * @throws When a value is neither px nor unitless.
- * @example scss
- *   padding: kit.rem(24px); -> padding: 1.5rem
- */
+/// Converts a pixel length to rem.
+///
+/// @param {Number} $pixels - A px length or a unitless number read as px, e.g. `24px` or `24`.
+/// @param {Number} $base [16px] - The root font size the rem is relative to.
+/// @return {Number} A rem length, e.g. `1.5rem`.
+/// @throws When a value is neither px nor unitless.
+/// @example scss
+///   padding: kit.rem(24px); -> padding: 1.5rem
 @function rem($pixels, $base: internal.$root-font-size) {
     @return math.div(internal.to-px($pixels), internal.to-px($base)) * 1rem;
 }
 
-/**
- * Converts a pixel length to em, relative to the element's own font size.
- *
- * @param {Number} $pixels - A px length or a unitless number read as px.
- * @param {Number} $base [16px] - The font size of the element.
- * @return {Number} An em length, e.g. `2em`.
- * @throws When a value is neither px nor unitless.
- * @example scss
- *   gap: kit.em(24px, 12px); -> gap: 2em
- */
+/// Converts a pixel length to em, relative to the element's own font size.
+///
+/// @param {Number} $pixels - A px length or a unitless number read as px.
+/// @param {Number} $base [16px] - The font size of the element.
+/// @return {Number} An em length, e.g. `2em`.
+/// @throws When a value is neither px nor unitless.
+/// @example scss
+///   gap: kit.em(24px, 12px); -> gap: 2em
 @function em($pixels, $base: internal.$root-font-size) {
     @return math.div(internal.to-px($pixels), internal.to-px($base)) * 1em;
 }
 
-/**
- * Removes the unit of a number.
- *
- * @param {Number} $number - Any number, e.g. `24px` or `1.5rem`.
- * @return {Number} The unitless value, e.g. `24`.
- * @example scss
- *   $ratio: kit.strip-unit(24px) * 2; -> 48
- */
+/// Removes the unit of a number.
+///
+/// @param {Number} $number - Any number, e.g. `24px` or `1.5rem`.
+/// @return {Number} The unitless value, e.g. `24`.
+/// @example scss
+///   $ratio: kit.strip-unit(24px) * 2; -> 48
 @function strip-unit($number) {
     @return math.div($number, $number * 0 + 1);
 }

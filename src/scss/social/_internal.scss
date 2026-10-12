@@ -1,17 +1,13 @@
-/**
- * Helpers of the social topic. Not forwarded: the public API is _public.scss.
- */
+/// Helpers of the social topic. Not forwarded: the public API is _public.scss.
 
-/**
- * Colors an icon in its brand color; a brand gradient also paints the glyph of an icon font (<i>).
- *
- * @param {Color} $brand - The solid brand color, e.g. from `$social-colors`.
- * @param {String | null} $gradient - A `$social-gradients` value, or null.
- * @output `color: <brand>;` and, with a gradient, `i { background-image; background-clip: text; ... }`.
- * @example scss
- *   @include brand-color-styles(#0a66c2, null); -> color: #0a66c2;
- *   @include brand-color-styles(#e4405f, linear-gradient(...)); -> color: #e4405f; i { background-image: linear-gradient(...); ... }
- */
+/// Colors an icon in its brand color; a brand gradient also paints the glyph of an icon font (<i>).
+///
+/// @param {Color} $brand - The solid brand color, e.g. from `$social-colors`.
+/// @param {String | null} $gradient - A `$social-gradients` value, or null.
+/// @output `color: <brand>;` and, with a gradient, `i { background-image; background-clip: text; ... }`.
+/// @example scss
+///   @include brand-color-styles(#0a66c2, null); -> color: #0a66c2;
+///   @include brand-color-styles(#e4405f, linear-gradient(...)); -> color: #e4405f; i { background-image: linear-gradient(...); ... }
 @mixin brand-color-styles($brand, $gradient) {
     color: $brand;
 
@@ -24,18 +20,16 @@
     }
 }
 
-/**
- * The hover state of a social icon: the brand color when $official-on-hover, else $hover-color.
- *
- * @param {Color} $brand - The solid brand color.
- * @param {String | null} $gradient - A `$social-gradients` value, or null.
- * @param {Boolean} $official-on-hover - Use the brand color on hover.
- * @param {*} $hover-color - The hover color otherwise; null emits nothing.
- * @output `&:hover { color: ...; }`
- * @example scss
- *   @include hover-color-styles(#0a66c2, null, true, null); -> &:hover { color: #0a66c2; }
- *   @include hover-color-styles(#0a66c2, null, false, white); -> &:hover { color: white; }
- */
+/// The hover state of a social icon: the brand color when $official-on-hover, else $hover-color.
+///
+/// @param {Color} $brand - The solid brand color.
+/// @param {String | null} $gradient - A `$social-gradients` value, or null.
+/// @param {Boolean} $official-on-hover - Use the brand color on hover.
+/// @param {*} $hover-color - The hover color otherwise; null emits nothing.
+/// @output `&:hover { color: ...; }`
+/// @example scss
+///   @include hover-color-styles(#0a66c2, null, true, null); -> &:hover { color: #0a66c2; }
+///   @include hover-color-styles(#0a66c2, null, false, white); -> &:hover { color: white; }
 @mixin hover-color-styles($brand, $gradient, $official-on-hover, $hover-color) {
     &:hover {
         @if $official-on-hover {

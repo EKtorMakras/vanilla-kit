@@ -269,3 +269,42 @@ footer {
         @include kit.span(6, $start: 4);
     }
 }
+
+// Form controls: real inputs without the browser's default look.
+.form-demo {
+    @include kit.grid(14rem, kit.space(6));
+    align-items: start;
+}
+
+.form-fields {
+    @include kit.stack(kit.space(3));
+
+    input,
+    textarea {
+        @include kit.field($focus-color: primary);
+    }
+
+    select {
+        @include kit.select($focus-color: primary);
+    }
+}
+
+.form-choices {
+    @include kit.stack(kit.space(3));
+
+    label {
+        @include kit.cluster(kit.space(2));
+    }
+
+    input[type="checkbox"]:not([role="switch"]) {
+        @include kit.checkbox($color: primary);
+    }
+
+    input[type="radio"] {
+        @include kit.radio($color: primary);
+    }
+
+    input[role="switch"] {
+        @include kit.switch($color: success);
+    }
+}

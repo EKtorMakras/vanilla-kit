@@ -1,0 +1,199 @@
+/// Form controls without the browser's default look. Each mixin styles your selector; it never creates classes.
+/// - Controls stay real inputs, so keyboard, forms and screen readers work as usual.
+/// - Sizes are in em: a control follows the font size of its text.
+/// - Colors accept color names (`primary`) or any CSS value, and follow the active theme.
+@use "../accessibility";
+@use "../config";
+@use "../theme/internal" as theme;
+@use "../tokens";
+@use "internal";
+
+/// A text field: input, textarea or the base of select().
+///
+/// @param {String | Color} $border-color [faded currentColor] - Border at rest: a color name or any CSS value.
+/// @param {String | Color} $focus-color [config.$focus-color] - Border and glow while focused.
+/// @param {String | Color} $invalid-color [error] - Border of an invalid field (`aria-invalid="true"`, or `:user-invalid`).
+/// @param {String | Color} $background [transparent] - Background color.
+/// @param {String} $radius [radius(md)] - Corner radius.
+/// @param {String} $padding [0.5em 0.75em] - Inner spacing.
+/// @output `font: inherit; padding; border; border-radius; background-color;` plus `::placeholder`, `:focus-visible`,
+///   invalid and `:disabled` rules.
+/// @example scss
+///   input:not([type="checkbox"], [type="radio"]),
+///   textarea {
+///       @include kit.field($focus-color: primary);
+///   }
+@mixin field(
+    $border-color: null,
+    $focus-color: config.$focus-color,
+    $invalid-color: error,
+    $background: transparent,
+    $radius: tokens.radius(md),
+    $padding: 0.5em 0.75em
+) {
+    $border-color: theme.css-color($border-color) or internal.$default-border;
+    $focus-color: theme.css-color($focus-color);
+    $invalid-color: theme.css-color($invalid-color);
+
+    font: inherit;
+    color: inherit;
+    padding: $padding;
+    border: 1px solid $border-color;
+    border-radius: $radius;
+    background-color: theme.css-color($background);
+    transition-property: border-color, box-shadow;
+    transition-duration: tokens.duration(fast);
+
+    &::placeholder {
+        color: color-mix(in srgb, currentColor 55%, transparent);
+    }
+
+    &:focus-visible {
+        outline: none;
+        border-color: $focus-color;
+        box-shadow: 0 0 0 3px color-mix(in srgb, #{$focus-color} 25%, transparent);
+    }
+
+    &[aria-invalid="true"],
+    &:user-invalid {
+        border-color: $invalid-color;
+    }
+
+    &:disabled {
+        opacity: config.$disabled-opacity;
+        cursor: not-allowed;
+    }
+}
+
+/// A select with field() styling and its own arrow, drawn with gradients so it follows the text color.
+///
+/// @param {Arglist} $field-options... - Any field() argument, e.g. `$focus-color: primary`.
+/// @output field() rules, `appearance: none`, room for the arrow and the arrow itself as background images.
+/// @example scss
+///   select {
+///       @include kit.select($focus-color: primary);
+///   }
+@mixin select($field-options...) {
+    @include field($field-options...);
+    appearance: none;
+    padding-inline-end: 2.5em;
+    background-image:
+        linear-gradient(45deg, transparent 50%, currentColor 50%),
+        linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position:
+        calc(100% - 1.2em) 55%,
+        calc(100% - 0.85em) 55%;
+    background-size: 0.35em 0.35em;
+    background-repeat: no-repeat;
+    cursor: pointer;
+}
+
+/// A checkbox: a bordered box that fills with $color and shows a check when checked, a dash when indeterminate.
+///
+/// @param {String | Color} $color [currentColor] - Fill when checked: a color name (`primary`) or any CSS value.
+/// @param {String | Color} $mark-color [#fff] - The check and the dash.
+/// @param {String | Color} $border-color [faded currentColor] - Border when unchecked.
+/// @param {Number} $size [1.15em] - Width and height.
+/// @param {String} $radius [0.25em] - Corner radius.
+/// @output A box, an `&::before` check mark scaled in on `:checked`, a dash on `:indeterminate`, focus and disabled styles.
+/// @example scss
+///   input[type="checkbox"] {
+///       @include kit.checkbox($color: primary);
+///   }
+@mixin checkbox($color: currentColor, $mark-color: #fff, $border-color: null, $size: 1.15em, $radius: 0.25em) {
+    $color: theme.css-color($color);
+
+    @include internal.toggle-base($size, $size, theme.css-color($border-color) or internal.$default-border, $radius);
+
+    &::before {
+        inline-size: 0.65em;
+        block-size: 0.65em;
+        background-color: theme.css-color($mark-color);
+        clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        transform: scale(0);
+    }
+
+    &:checked,
+    &:indeterminate {
+        border-color: $color;
+        background-color: $color;
+    }
+
+    &:checked::before {
+        transform: scale(1);
+    }
+
+    &:indeterminate::before {
+        clip-path: inset(40% 5%);
+        transform: scale(1);
+    }
+}
+
+/// A radio button: a ring that shows a $color dot when checked.
+///
+/// @param {String | Color} $color [currentColor] - Ring and dot when checked: a color name or any CSS value.
+/// @param {String | Color} $border-color [faded currentColor] - Ring when unchecked.
+/// @param {Number} $size [1.15em] - Width and height.
+/// @output A round box, an `&::before` dot scaled in on `:checked`, focus and disabled styles.
+/// @example scss
+///   input[type="radio"] {
+///       @include kit.radio($color: primary);
+///   }
+@mixin radio($color: currentColor, $border-color: null, $size: 1.15em) {
+    $color: theme.css-color($color);
+
+    @include internal.toggle-base($size, $size, theme.css-color($border-color) or internal.$default-border, 50%);
+
+    &::before {
+        inline-size: 0.5em;
+        block-size: 0.5em;
+        border-radius: 50%;
+        background-color: $color;
+        transform: scale(0);
+    }
+
+    &:checked {
+        border-color: $color;
+    }
+
+    &:checked::before {
+        transform: scale(1);
+    }
+}
+
+/// A toggle switch on a checkbox: a track with a knob that slides over and fills the track with $color when on.
+/// Add `role="switch"` to the input so screen readers announce it as a switch.
+///
+/// @param {String | Color} $color [currentColor] - Track when on: a color name or any CSS value.
+/// @param {String | Color} $knob-color [#fff] - The knob.
+/// @param {String | Color} $track-color [faded currentColor] - Track when off.
+/// @param {Number} $size [1.25em] - Height; the width is twice the height.
+/// @output A pill-shaped track, an `&::before` knob that moves on `:checked`, focus and disabled styles.
+/// @example scss
+///   input[role="switch"] {
+///       @include kit.switch($color: success);
+///   }
+@mixin switch($color: currentColor, $knob-color: #fff, $track-color: null, $size: 1.25em) {
+    $color: theme.css-color($color);
+    $track-color: theme.css-color($track-color) or internal.$default-border;
+
+    @include internal.toggle-base($size * 2, $size, transparent, $size);
+    place-content: center start;
+    padding-inline: 0.125em;
+    background-color: $track-color;
+
+    &::before {
+        inline-size: $size - 0.5em;
+        block-size: $size - 0.5em;
+        border-radius: 50%;
+        background-color: theme.css-color($knob-color);
+    }
+
+    &:checked {
+        background-color: $color;
+    }
+
+    &:checked::before {
+        transform: translateX($size);
+    }
+}

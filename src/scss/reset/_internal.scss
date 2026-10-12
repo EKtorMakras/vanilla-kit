@@ -1,17 +1,13 @@
-/**
- * Helpers of the reset topic. Not forwarded: the public API is _public.scss.
- */
+/// Helpers of the reset topic. Not forwarded: the public API is _public.scss.
 
-/**
- * The reset rules without a layer; reset() decides whether they go inside @layer.
- *
- * @output Border-box sizing, no default margins, responsive media, inherited form fonts, balanced headings,
- *   unstyled `[role="list"]` lists, sticky-header-aware anchors and reduced motion.
- * @example scss
- *   @layer reset {
- *       @include reset-rules;
- *   }
- */
+/// The reset rules without a layer; reset() decides whether they go inside @layer.
+///
+/// @output Border-box sizing, no default margins, responsive media, inherited form fonts, balanced headings,
+///   unstyled `[role="list"]` lists, sticky-header-aware anchors and reduced motion.
+/// @example scss
+///   @layer reset {
+///       @include reset-rules;
+///   }
 @mixin reset-rules {
     *,
     *::before,

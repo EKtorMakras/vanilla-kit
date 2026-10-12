@@ -89,8 +89,8 @@ Configure the kit once, in a settings file, and import that file everywhere:
 }
 ```
 
-- No `@use` emits CSS rules on its own; without an `@include` there are no classes. The kit's `/** */` docs
-  appear in the dev CSS; the production build minifies them away.
+- No `@use` emits CSS on its own; without an `@include` there are no classes. The kit documents every member
+  with SassDoc `///` comments: editors such as Some Sass show them on hover, and they never reach the CSS.
 - A theme that sets a palette name (`dark: (primary: #a594f9)`) re-tints that whole scale for the theme.
 - Any number of themes works; switch with `document.documentElement.dataset.theme = "sepia"`. Add
   `color-scheme: light | dark` to a theme so scrollbars and form controls match (automatic for themes named light/dark).
@@ -206,6 +206,8 @@ import { arrChunk, formatDate, truncateString } from "@emakras/vanilla-kit";
 - Color helpers only read `--clr-*` CSS variables (`getColor`, `getHexColor`, `getRgbColor`, e.g. for
   canvas or charts) and convert with Chroma.js. Palettes and contrast are generated in Sass.
 - Color lookups are cached: call `clearCssVariableCache()` after a theme change.
+- `createLogger("App", { catchErrors: true })` returns `log.info/warn/error…` with colored labels; the console
+  links to the calling line. Debug and trace print only in development.
 - Storage helpers let browser/JSON errors reach the caller.
 - `createHtmlElement` accepts trusted HTML only. `sanitizeInput` escapes text for text nodes; it is not
   a general HTML sanitizer.
@@ -216,7 +218,7 @@ import { arrChunk, formatDate, truncateString } from "@emakras/vanilla-kit";
 pnpm check
 pnpm pack --pack-destination /tmp
 # From another project:
-pnpm add /tmp/emakras-vanilla-kit-0.4.0.tgz
+pnpm add /tmp/emakras-vanilla-kit-0.5.0.tgz
 ```
 
 The archive contains only SCSS, JS and package documentation. Vite, the tests and the playground are
@@ -224,7 +226,7 @@ development tools; no library build or registry is needed for a local install.
 The package stays private. It is distributed from GitHub through version tags, without npm publish.
 
 ```sh
-pnpm add "git+ssh://git@github.com/EKtorMakras/vanilla-kit.git#v0.4.0"
+pnpm add "git+ssh://git@github.com/EKtorMakras/vanilla-kit.git#v0.5.0"
 ```
 
 The SCSS API is a simplified version of the Big starter, not a compatible copy. Class generators and the

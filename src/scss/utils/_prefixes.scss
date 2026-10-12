@@ -1,19 +1,15 @@
-/**
- * CSS variable prefixes from config $prefixes.
- * Kept apart from _maps.scss, so config can use the map helpers without a module cycle.
- */
+/// CSS variable prefixes from config $prefixes.
+/// Kept apart from _maps.scss, so config can use the map helpers without a module cycle.
 @use "../config";
 @use "maps";
 
-/**
- * The CSS variable prefix of a token group, from config $prefixes.
- *
- * @param {String} $group - A `$prefixes` key: `color`, `space`, `radius`, `font-size`, `animation`...
- * @return {String} The prefix without dashes.
- * @example scss
- *   variable-prefix(color) -> clr, so a color variable is --clr-primary-500
- *   variable-prefix(font-size) -> fs
- */
+/// The CSS variable prefix of a token group, from config $prefixes.
+///
+/// @param {String} $group - A `$prefixes` key: `color`, `space`, `radius`, `font-size`, `animation`...
+/// @return {String} The prefix without dashes.
+/// @example scss
+///   variable-prefix(color) -> clr, so a color variable is --clr-primary-500
+///   variable-prefix(font-size) -> fs
 @function variable-prefix($group) {
     @return maps.require-key(config.$prefixes, $group, "prefix group");
 }

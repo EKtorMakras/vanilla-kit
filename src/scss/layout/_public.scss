@@ -1,24 +1,20 @@
-/**
- * Layout mixins: flex and grid patterns, a 12-column grid, containers and centering.
- */
+/// Layout mixins: flex and grid patterns, a 12-column grid, containers and centering.
 @use "../config";
 @use "../utils";
 @use "internal";
 
-/**
- * A flex container with every common option in one call.
- *
- * @param {String} $direction [row] - `row`, `column`, `row-reverse` or `column-reverse`.
- * @param {String} $justify [flex-start] - `justify-content` value.
- * @param {String} $align [center] - `align-items` value.
- * @param {Number | null} $gap [null] - Space between items; `null` emits no gap.
- * @param {String} $wrap [nowrap] - `flex-wrap` value.
- * @output `display: flex; flex-direction; flex-wrap; justify-content; align-items; gap;`
- * @example scss
- *   .toolbar {
- *       @include kit.flex($justify: space-between, $gap: kit.space(4));
- *   }
- */
+/// A flex container with every common option in one call.
+///
+/// @param {String} $direction [row] - `row`, `column`, `row-reverse` or `column-reverse`.
+/// @param {String} $justify [flex-start] - `justify-content` value.
+/// @param {String} $align [center] - `align-items` value.
+/// @param {Number | null} $gap [null] - Space between items; `null` emits no gap.
+/// @param {String} $wrap [nowrap] - `flex-wrap` value.
+/// @output `display: flex; flex-direction; flex-wrap; justify-content; align-items; gap;`
+/// @example scss
+///   .toolbar {
+///       @include kit.flex($justify: space-between, $gap: kit.space(4));
+///   }
 @mixin flex($direction: row, $justify: flex-start, $align: center, $gap: null, $wrap: nowrap) {
     display: flex;
     flex-direction: $direction;
@@ -28,34 +24,30 @@
     gap: $gap;
 }
 
-/**
- * Stacks children vertically with the same gap between each one.
- *
- * @param {Number} $gap [1rem] - Space between children.
- * @output `display: flex; flex-direction: column; gap: <gap>;`
- * @example scss
- *   .form {
- *       @include kit.stack(kit.space(6));
- *   }
- */
+/// Stacks children vertically with the same gap between each one.
+///
+/// @param {Number} $gap [1rem] - Space between children.
+/// @output `display: flex; flex-direction: column; gap: <gap>;`
+/// @example scss
+///   .form {
+///       @include kit.stack(kit.space(6));
+///   }
 @mixin stack($gap: 1rem) {
     display: flex;
     flex-direction: column;
     gap: $gap;
 }
 
-/**
- * A row that wraps onto new lines, for tags, buttons or nav links.
- *
- * @param {Number} $gap [1rem] - Space between items, in both directions.
- * @param {String} $align [center] - `align-items` value.
- * @param {String} $justify [flex-start] - `justify-content` value.
- * @output `display: flex; flex-wrap: wrap; gap; align-items; justify-content;`
- * @example scss
- *   .tags {
- *       @include kit.cluster(kit.space(2));
- *   }
- */
+/// A row that wraps onto new lines, for tags, buttons or nav links.
+///
+/// @param {Number} $gap [1rem] - Space between items, in both directions.
+/// @param {String} $align [center] - `align-items` value.
+/// @param {String} $justify [flex-start] - `justify-content` value.
+/// @output `display: flex; flex-wrap: wrap; gap; align-items; justify-content;`
+/// @example scss
+///   .tags {
+///       @include kit.cluster(kit.space(2));
+///   }
 @mixin cluster($gap: 1rem, $align: center, $justify: flex-start) {
     display: flex;
     flex-wrap: wrap;
@@ -64,36 +56,32 @@
     justify-content: $justify;
 }
 
-/**
- * Responsive grid without breakpoints: as many columns as fit, each at least `$min` wide.
- *
- * @param {Number} $min [16rem] - Minimum column width; on narrow screens a column takes the full row.
- * @param {Number} $gap [1rem] - Space between cells.
- * @param {Number | null} $max-columns [null] - Upper limit of columns on wide screens; `null` means no limit.
- * @output `display: grid; grid-template-columns: repeat(auto-fit, minmax(..., 1fr)); gap: <gap>;`
- * @example scss
- *   .products {
- *       @include kit.grid(18rem, kit.space(6), $max-columns: 4); -> 1 to 4 columns as the screen grows
- *   }
- */
+/// Responsive grid without breakpoints: as many columns as fit, each at least `$min` wide.
+///
+/// @param {Number} $min [16rem] - Minimum column width; on narrow screens a column takes the full row.
+/// @param {Number} $gap [1rem] - Space between cells.
+/// @param {Number | null} $max-columns [null] - Upper limit of columns on wide screens; `null` means no limit.
+/// @output `display: grid; grid-template-columns: repeat(auto-fit, minmax(..., 1fr)); gap: <gap>;`
+/// @example scss
+///   .products {
+///       @include kit.grid(18rem, kit.space(6), $max-columns: 4); -> 1 to 4 columns as the screen grows
+///   }
 @mixin grid($min: 16rem, $gap: 1rem, $max-columns: null) {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(internal.grid-min-column($min, $gap, $max-columns), 1fr));
     gap: $gap;
 }
 
-/**
- * A fixed grid of equal columns; children choose their width with `span()`.
- *
- * @param {Number} $count [config.$columns] - Number of columns, a whole number from 1 (12 by default).
- * @param {Number} $gap [1rem] - Space between cells.
- * @output `display: grid; grid-template-columns: repeat(<count>, minmax(0, 1fr)); gap: <gap>;`
- * @throws When `$count` is not a whole number from 1.
- * @example scss
- *   .layout {
- *       @include kit.columns($gap: kit.space(4)); -> 12 columns
- *   }
- */
+/// A fixed grid of equal columns; children choose their width with `span()`.
+///
+/// @param {Number} $count [config.$columns] - Number of columns, a whole number from 1 (12 by default).
+/// @param {Number} $gap [1rem] - Space between cells.
+/// @output `display: grid; grid-template-columns: repeat(<count>, minmax(0, 1fr)); gap: <gap>;`
+/// @throws When `$count` is not a whole number from 1.
+/// @example scss
+///   .layout {
+///       @include kit.columns($gap: kit.space(4)); -> 12 columns
+///   }
 @mixin columns($count: config.$columns, $gap: 1rem) {
     @if not utils.is-whole-number($count) or $count < 1 {
         @error "columns() needs a whole column count from 1, got `#{$count}`.";
@@ -105,64 +93,58 @@
     gap: $gap;
 }
 
-/**
- * Sets how many columns of a `columns()` grid a child covers, and optionally where it starts.
- *
- * @param {Number | String} $count - A whole number of columns, or `full` for the whole row.
- * @param {Number | null} $start [null] - First column (from 1); `null` continues after the previous cell.
- * @output `grid-column: span <count>`, `grid-column: <start> / span <count>` or `grid-column: 1 / -1`.
- * @throws When `$count` or `$start` is not a whole number from 1.
- * @example scss
- *   .sidebar {
- *       @include kit.span(12); -> full width on phones
- *
- *       @include kit.respond(md) {
- *           @include kit.span(3); -> 3 of 12 from md
- *       }
- *   }
- *   .centered {
- *       @include kit.span(6, $start: 4); -> grid-column: 4 / span 6
- *   }
- */
+/// Sets how many columns of a `columns()` grid a child covers, and optionally where it starts.
+///
+/// @param {Number | String} $count - A whole number of columns, or `full` for the whole row.
+/// @param {Number | null} $start [null] - First column (from 1); `null` continues after the previous cell.
+/// @output `grid-column: span <count>`, `grid-column: <start> / span <count>` or `grid-column: 1 / -1`.
+/// @throws When `$count` or `$start` is not a whole number from 1.
+/// @example scss
+///   .sidebar {
+///       @include kit.span(12); -> full width on phones
+///
+///       @include kit.respond(md) {
+///           @include kit.span(3); -> 3 of 12 from md
+///       }
+///   }
+///   .centered {
+///       @include kit.span(6, $start: 4); -> grid-column: 4 / span 6
+///   }
 @mixin span($count, $start: null) {
     grid-column: internal.span-value($count, $start);
 }
 
-/**
- * A centered column with a maximum width and side gutters on small screens.
- *
- * @param {Number} $max [config.$container] - Maximum width (72rem by default).
- * @param {Number} $gutter [config.$gutter] - Minimum space on each side.
- * @output `width: min(calc(100% - <gutter> * 2), <max>); margin-inline: auto;`
- * @example scss
- *   .page {
- *       @include kit.container;
- *   }
- *   .article {
- *       @include kit.container(45rem);
- *   }
- */
+/// A centered column with a maximum width and side gutters on small screens.
+///
+/// @param {Number} $max [config.$container] - Maximum width (72rem by default).
+/// @param {Number} $gutter [config.$gutter] - Minimum space on each side.
+/// @output `width: min(calc(100% - <gutter> * 2), <max>); margin-inline: auto;`
+/// @example scss
+///   .page {
+///       @include kit.container;
+///   }
+///   .article {
+///       @include kit.container(45rem);
+///   }
 @mixin container($max: config.$container, $gutter: config.$gutter) {
     width: min(calc(100% - #{$gutter} * 2), $max);
     margin-inline: auto;
 }
 
-/**
- * Centers content in one of three ways.
- *
- * @param {String} $method [grid] - `grid` or `flex` center the children; `absolute` centers the element
- *   itself inside its positioned parent.
- * @output `grid`: `display: grid; place-items: center;` | `flex`: flex centering |
- *   `absolute`: `position: absolute; top: 50%; left: 50%; translate: -50% -50%;`
- * @throws When the method is not grid, flex or absolute.
- * @example scss
- *   .hero {
- *       @include kit.center; -> children centered
- *   }
- *   .badge {
- *       @include kit.center(absolute); -> the badge in the middle of its relative parent
- *   }
- */
+/// Centers content in one of three ways.
+///
+/// @param {String} $method [grid] - `grid` or `flex` center the children; `absolute` centers the element
+///   itself inside its positioned parent.
+/// @output `grid`: `display: grid; place-items: center;` | `flex`: flex centering |
+///   `absolute`: `position: absolute; top: 50%; left: 50%; translate: -50% -50%;`
+/// @throws When the method is not grid, flex or absolute.
+/// @example scss
+///   .hero {
+///       @include kit.center; -> children centered
+///   }
+///   .badge {
+///       @include kit.center(absolute); -> the badge in the middle of its relative parent
+///   }
 @mixin center($method: grid) {
     @if $method == grid {
         display: grid;
@@ -181,30 +163,26 @@
     }
 }
 
-/**
- * Lets an element inside a centered container stretch to the full viewport width.
- *
- * @output `width: 100vw; margin-inline: calc(50% - 50vw);`
- * @example scss
- *   .banner {
- *       @include kit.full-bleed;
- *   }
- */
+/// Lets an element inside a centered container stretch to the full viewport width.
+///
+/// @output `width: 100vw; margin-inline: calc(50% - 50vw);`
+/// @example scss
+///   .banner {
+///       @include kit.full-bleed;
+///   }
 @mixin full-bleed {
     width: 100vw;
     margin-inline: calc(50% - 50vw);
 }
 
-/**
- * Vertical padding for a page section that grows with the screen width.
- *
- * @param {Number | String} $padding [clamp(3rem, 8vw, 6rem)] - Any `padding-block` value.
- * @output `padding-block: <padding>;`
- * @example scss
- *   .features {
- *       @include kit.section;
- *   }
- */
+/// Vertical padding for a page section that grows with the screen width.
+///
+/// @param {Number | String} $padding [clamp(3rem, 8vw, 6rem)] - Any `padding-block` value.
+/// @output `padding-block: <padding>;`
+/// @example scss
+///   .features {
+///       @include kit.section;
+///   }
 @mixin section($padding: clamp(3rem, 8vw, 6rem)) {
     padding-block: $padding;
 }
