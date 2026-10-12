@@ -152,7 +152,7 @@ test("Animations: keyframes only on request, animate() uses tokens or each anima
 test("Every mixin takes color names: palette tokens and theme keys become variables", () => {
     const colors = " with ($colors: (primary: #7357e8), $themes: (light: (card: #fff, line: primary-100)))";
     const result = kit(
-        `.a { @include kit.surface(card, primary-900, $border: 1px solid line); }
+        `.a { @include kit.surface(card, primary-900, $border: 1px solid kit.color(line)); }
         .b { @include kit.focus-ring(primary); }
         .c { @include kit.link-underline(primary-600); }
         .d { @include kit.gradient((primary-400, card 80%), 135deg); }

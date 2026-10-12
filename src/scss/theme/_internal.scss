@@ -2,7 +2,7 @@
 /// - The palette: config $status-colors and $colors merged into one map, name -> base color or scale.
 /// - Palette variables: every palette name becomes --clr-<name>, --clr-<name>-<step> and their -fg colors.
 /// - Theme variables: every $themes key becomes --clr-<key>, or re-tints a palette when the key is a palette name.
-/// - Color arguments: every mixin that takes a color accepts a color name through css-color() and its two siblings.
+/// - Color arguments: every mixin argument that is only a color accepts a color name through css-color().
 @use "sass:list";
 @use "sass:map";
 @use "sass:math";
@@ -386,7 +386,7 @@ $color-names: all-color-names();
     @return color-variable($value);
 }
 
-/// css-color() for every stop of a gradient: the color of each stop, with or without a position.
+/// css-color() for every stop of a gradient. A stop's first item is its color; a position after it stays as written.
 ///
 /// @param {List} $stops - Comma-separated stops, e.g. `(primary-400, secondary-500 80%)`.
 /// @return {List} The same stops with their colors as CSS.
@@ -399,50 +399,13 @@ $color-names: all-color-names();
     $result: ();
 
     @each $stop in $stops {
-        $result: list.append($result, css-color-stop($stop), comma);
-    }
-
-    @return $result;
-}
-
-/// One gradient stop: its first item is the color, the rest (a position) stays as written.
-///
-/// @param {*} $stop - A color, or a space-separated color and position.
-/// @return {*} The stop with its color as CSS.
-/// @example scss
-///   css-color-stop(primary-400) -> var(--clr-primary-400)
-///   css-color-stop(primary-400 10%) -> var(--clr-primary-400) 10%
-///
-@function css-color-stop($stop) {
-    @if list.separator($stop) != space or list.length($stop) < 2 {
-        @return css-color($stop);
-    }
-
-    @return list.set-nth($stop, 1, css-color(list.nth($stop, 1)));
-}
-
-/// css-color() for the words of a shorthand such as a border: known color names become variables, every other
-/// word (widths, styles) stays as written.
-///
-/// @param {*} $value - A shorthand, e.g. `1px solid line`, or null.
-/// @return {*} The shorthand with its colors as CSS.
-/// @example scss
-///   css-color-words(1px solid line) -> 1px solid var(--clr-line)
-///   css-color-words(2px dashed var(--x)) -> 2px dashed var(--x)
-///
-@function css-color-words($value) {
-    @if list.separator($value) != space {
-        @return $value;
-    }
-
-    $result: ();
-
-    @each $word in $value {
-        @if is-color-name($word) and has-color($word) {
-            $word: color-variable($word);
+        @if list.separator($stop) == space and list.length($stop) > 1 {
+            $stop: list.set-nth($stop, 1, css-color(list.nth($stop, 1)));
+        } @else {
+            $stop: css-color($stop);
         }
 
-        $result: list.append($result, $word, space);
+        $result: list.append($result, $stop, comma);
     }
 
     @return $result;

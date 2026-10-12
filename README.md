@@ -115,7 +115,7 @@ An unknown key is a compile error that lists the available keys. Sizes assume a 
 Every mixin argument that takes a color accepts a color name: a palette token (`primary-500`) or a theme key
 (`surface`), written the same way. It becomes its CSS variable and follows the active theme; an unknown name fails the
 build. Any other CSS value (`var(--brand)`, `#fff`, `currentColor`) is used as given. Use `kit.color(name)` for plain
-properties outside a mixin.
+properties outside a mixin and inside shorthands such as `$border: 1px solid kit.color(line)`.
 
 ### Button colors
 
@@ -218,7 +218,7 @@ import { arrChunk, formatDate, truncateString } from "@emakras/vanilla-kit";
 pnpm check
 pnpm pack --pack-destination /tmp
 # From another project:
-pnpm add /tmp/emakras-vanilla-kit-0.5.1.tgz
+pnpm add /tmp/emakras-vanilla-kit-0.5.2.tgz
 ```
 
 The archive contains only SCSS, JS and package documentation. Vite, the tests and the playground are
@@ -226,7 +226,7 @@ development tools; no library build or registry is needed for a local install.
 The package stays private. It is distributed from GitHub through version tags, without npm publish.
 
 ```sh
-pnpm add "git+ssh://git@github.com/EKtorMakras/vanilla-kit.git#v0.5.1"
+pnpm add "git+ssh://git@github.com/EKtorMakras/vanilla-kit.git#v0.5.2"
 ```
 
 The SCSS API is a simplified version of the Big starter, not a compatible copy. Class generators and the
