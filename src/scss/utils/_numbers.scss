@@ -11,6 +11,7 @@
 ///   is-whole-number(1.5) -> false
 ///   is-whole-number(2px) -> false
 ///   is-whole-number("3") -> false
+///
 @function is-whole-number($value) {
     @return meta.type-of($value) == number and math.is-unitless($value) and math.round($value) == $value;
 }

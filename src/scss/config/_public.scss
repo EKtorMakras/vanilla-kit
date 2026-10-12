@@ -12,6 +12,7 @@
 /// @example scss
 ///   $breakpoints: (sm: 40rem) -> sm moves to 40rem, md...xxl stay
 ///   $breakpoints: (xxl: null) -> no xxl breakpoint
+///
 $breakpoints: () !default;
 $breakpoints: maps.with-defaults(
     $breakpoints,
@@ -114,6 +115,7 @@ $font-weights: maps.with-defaults(
 /// @type Map
 /// @example scss
 ///   $font-families: (body: ("Baloo Tamma 2", system-ui, sans-serif)) -> heading and mono stay
+///
 $font-families: () !default;
 $font-families: maps.with-defaults(
     $font-families,
@@ -185,6 +187,7 @@ $z-indexes: maps.with-defaults(
 /// @type Map
 /// @example scss
 ///   $prefixes: (color: c) -> --c-primary-500; the other prefixes stay
+///
 $prefixes: () !default;
 $prefixes: maps.with-defaults(
     $prefixes,
@@ -212,6 +215,7 @@ $prefixes: maps.with-defaults(
 /// @example scss
 ///   $colors: (primary: #7357e8, neutral: #6b6878)
 ///   $colors: (tailwind.$colors, (primary: #7357e8))
+///
 $colors: () !default;
 
 /// Semantic colors per theme, emitted by theme().
@@ -225,6 +229,7 @@ $colors: () !default;
 ///       light: (surface: neutral-50, text: neutral-900),
 ///       dark: (primary: #a594f9, surface: neutral-900, text: neutral-50),
 ///   )
+///
 $themes: () !default;
 
 /// The attribute on `<html>` that selects a theme: `:root[data-theme="dark"]`.
@@ -246,6 +251,23 @@ $color-steps: (
     900: -60%,
     950: -75%,
 ) !default;
+
+/// The two text colors every -fg token picks from: the one with the better contrast on each background.
+/// - Sass colors (not CSS variables), because the contrast is computed at compile time.
+/// - A softer pair keeps text from looking harsh; steps are still checked for 4.5:1 contrast.
+/// @type Map
+/// @example scss
+///   $fg-colors: (dark: #1e1b2e, light: #fafaf9) -> --clr-primary-500-fg: #fafaf9; --clr-primary-50-fg: #1e1b2e
+///   $fg-colors: (dark: map.get(tailwind.$colors, slate, 900)) -> light stays #fff
+///
+$fg-colors: () !default;
+$fg-colors: maps.with-defaults(
+    $fg-colors,
+    (
+        dark: #000,
+        light: #fff,
+    )
+);
 
 /// Status colors; they join the palette like `$colors`: `--clr-success-50...950`, `--clr-success` and `-fg` colors.
 /// - Replace one in `$colors` (`success: ...`) and change it per theme in `$themes` (`dark: (success: ...)`).
@@ -271,6 +293,7 @@ $focus-color: currentColor !default;
 /// @example scss
 ///   $hover-shift: -12% -> darker on hover (default)
 ///   $hover-shift: 15% -> lighter on hover
+///
 $hover-shift: -12% !default;
 
 // ======== Components ======== //
@@ -283,6 +306,7 @@ $disabled-opacity: 0.5 !default;
 /// @example scss
 ///   $button-sizes: (xl: (padding: 0.9em 2em, font-size: xl)) -> adds xl next to sm, md, lg
 ///   $button-sizes: (md: (padding: 1em 2em)) -> md keeps its font size
+///
 $button-sizes: () !default;
 $button-sizes: maps.with-defaults(
     $button-sizes,

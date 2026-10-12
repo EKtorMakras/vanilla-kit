@@ -9,7 +9,7 @@ const css = (source) => compileString(`@use "index" as kit; ${source}`, { loadPa
 test("WCAG reference ratios and explicit failure for unsuitable input", () => {
     expect(css(".x { ratio: kit.contrast(black, white); }")).toContain("ratio: 21");
     expect(css(".x { color: kit.fg-color(white); }")).toContain("color: #000");
-    expect(() => css(".x { color: kit.fg-color(#777, #888, #999); }")).toThrow(/Neither foreground/);
+    expect(() => css(".x { color: kit.fg-color(#777, #888, #999); }")).toThrow(/Neither #888 nor #999 reaches 4.5:1/);
     expect(() => css(".x { color: kit.fg-color(rgba(0,0,0,.5)); }")).toThrow(/opaque/);
     expect(() => css(".x { color: kit.fg-color(var(--brand)); }")).toThrow(/opaque/);
 });

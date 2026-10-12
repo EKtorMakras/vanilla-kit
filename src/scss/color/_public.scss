@@ -13,6 +13,7 @@
 /// @return {Color} The lighter color, as `rgb()`.
 /// @example scss
 ///   background: kit.tint(#7357e8, 20%); -> rgb(143, 121, 237)
+///
 @function tint($value, $amount: 15%) {
     @return internal.mix-srgb(white, $value, $amount);
 }
@@ -24,6 +25,7 @@
 /// @return {Color} The darker color, as `rgb()`.
 /// @example scss
 ///   border-color: kit.shade(#7357e8, 20%); -> rgb(92, 70, 186)
+///
 @function shade($value, $amount: 15%) {
     @return internal.mix-srgb(black, $value, $amount);
 }
@@ -37,6 +39,7 @@
 /// @example scss
 ///   kit.luminance(white); -> 1
 ///   kit.luminance(black); -> 0
+///
 @function luminance($value) {
     $value: internal.require-opaque-srgb($value);
 
@@ -55,6 +58,7 @@
 /// @example scss
 ///   kit.contrast(black, white); -> 21
 ///   kit.contrast(#7357e8, white); -> 4.93...
+///
 @function contrast($first, $second) {
     $lighter: math.max(luminance($first), luminance($second));
     $darker: math.min(luminance($first), luminance($second));
@@ -65,15 +69,21 @@
 /// Picks the readable text color for a background: `$dark` or `$light`, whichever contrasts more.
 ///
 /// @param {Color} $background - The background color.
-/// @param {Color} $dark [#000] - The dark text candidate.
-/// @param {Color} $light [#fff] - The light text candidate.
+/// @param {Color} $dark [config.$fg-colors dark] - The dark text candidate (`#000` by default).
+/// @param {Color} $light [config.$fg-colors light] - The light text candidate (`#fff` by default).
 /// @param {Number} $min-contrast [4.5] - Minimum ratio, from 1 to 21. Pass `1` to always get the better one.
 /// @return {Color} `$dark` or `$light`.
 /// @throws When neither candidate reaches `$min-contrast`, or the threshold is outside 1-21.
 /// @example scss
 ///   color: kit.fg-color(#7357e8); -> #fff
 ///   color: kit.fg-color(#f5a623, $dark: #1a1a1a); -> #1a1a1a
-@function fg-color($background, $dark: #000, $light: #fff, $min-contrast: 4.5) {
+///
+@function fg-color(
+    $background,
+    $dark: map.get(config.$fg-colors, dark),
+    $light: map.get(config.$fg-colors, light),
+    $min-contrast: 4.5
+) {
     @if $min-contrast < 1 or $min-contrast > 21 {
         @error "Contrast threshold must be between 1 and 21.";
     }
@@ -82,7 +92,7 @@
     $light-ratio: contrast($background, $light);
 
     @if math.max($dark-ratio, $light-ratio) < $min-contrast {
-        @error "Neither foreground meets the requested contrast (#{$min-contrast}:1).";
+        @error "Neither #{$dark} nor #{$light} reaches #{$min-contrast}:1 on #{$background}. Pass $min-contrast: 1 for the better of the two.";
     }
 
     @if $dark-ratio >= $light-ratio {
@@ -102,6 +112,7 @@
 /// @example scss
 ///   $scale: kit.color-scale(#7357e8);
 ///   background: map.get($scale, 100);
+///
 @function color-scale($base, $steps: config.$color-steps) {
     $base: internal.require-opaque-srgb($base);
     $scale: ();
@@ -117,8 +128,8 @@
 ///
 /// @param {String} $name - The palette name, e.g. `"primary"`.
 /// @param {Map} $scale - Step -> color, e.g. from `color-scale()` or a Tailwind hue.
-/// @param {Color} $dark [#000] - Dark text candidate for `fg-color()`.
-/// @param {Color} $light [#fff] - Light text candidate for `fg-color()`.
+/// @param {Color} $dark [config.$fg-colors dark] - Dark text candidate for `fg-color()`.
+/// @param {Color} $light [config.$fg-colors light] - Light text candidate for `fg-color()`.
 /// @param {Number} $min-contrast [4.5] - Minimum ratio for `fg-color()`.
 /// @return {Map} `("primary-50": ..., "primary-50-fg": ..., ..., "primary-950-fg": ...)`.
 /// @example scss
@@ -126,7 +137,14 @@
 ///       @include kit.custom-properties(kit.color-tokens("promo", kit.color-scale(#e8577a)), "clr-");
 ///   }
 ///   -> .promo { --clr-promo-50: ...; --clr-promo-50-fg: #000; ... }
-@function color-tokens($name, $scale, $dark: #000, $light: #fff, $min-contrast: 4.5) {
+///
+@function color-tokens(
+    $name,
+    $scale,
+    $dark: map.get(config.$fg-colors, dark),
+    $light: map.get(config.$fg-colors, light),
+    $min-contrast: 4.5
+) {
     $tokens: ();
 
     @each $step, $background in $scale {

@@ -21,6 +21,7 @@
 ///       @include kit.gradient((primary-400, secondary-500), 135deg);
 ///   }
 ///   -> background-image: linear-gradient(135deg, var(--clr-primary-400), var(--clr-secondary-500));
+///
 @mixin gradient($colors, $direction: to right, $type: linear) {
     @if not list.index(internal.$gradient-types, $type) {
         @error "gradient() type must be linear, radial or conic, got `#{$type}`.";
@@ -38,6 +39,7 @@
 ///   .flag {
 ///       @include kit.stripes((#0057b7, #ffd700), to bottom);
 ///   }
+///
 @mixin stripes($colors, $direction: to right) {
     $count: list.length($colors);
     $stops: ();
@@ -65,6 +67,7 @@
 ///       top: 100%;
 ///       @include kit.triangle(0.5rem, down, $color: title);
 ///   }
+///
 @mixin triangle($size, $direction, $color) {
     @if not map.has-key(internal.$opposite-sides, $direction) {
         @error "triangle() direction must be up, down, left or right, got `#{$direction}`.";
@@ -89,6 +92,7 @@
 ///       overflow-x: auto;
 ///       @include kit.scrollbar($thumb: primary-300, $size: 6px);
 ///   }
+///
 @mixin scrollbar(
     $thumb: rgb(0 0 0 / 15%),
     $thumb-hover: rgb(0 0 0 / 25%),
@@ -135,6 +139,7 @@
 ///   .hero {
 ///       @include kit.bg-image("hero.jpg"); -> url("/assets/images/hero.jpg")
 ///   }
+///
 @mixin bg-image($image, $size: cover, $position: center) {
     @if utils.is-image-file($image) {
         $image: assets.image-path($image);
@@ -158,6 +163,7 @@
 ///       @include kit.bg-image("hero.jpg");
 ///       @include kit.overlay($background: rgb(0 0 0 / 45%));
 ///   }
+///
 @mixin overlay($background: rgb(0 0 0 / 30%), $pseudo: after) {
     position: relative;
     isolation: isolate;
@@ -184,6 +190,7 @@
 ///       @include kit.transition(color background-color, kit.duration(fast));
 ///   }
 ///   -> transition: color var(--duration-fast, 150ms) var(--ease-out, ...), background-color ...;
+///
 @mixin transition($properties: all, $duration: tokens.duration(), $easing: tokens.ease()) {
     $parts: ();
 

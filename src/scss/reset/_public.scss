@@ -11,6 +11,7 @@
 /// @example scss
 ///   @layer reset, base, components; -> your layer order, with reset first
 ///   @include kit.reset;
+///
 @mixin reset($layer: reset) {
     @if $layer {
         @layer #{$layer} {

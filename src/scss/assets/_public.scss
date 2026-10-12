@@ -11,6 +11,7 @@
 /// @return {String} `url("<$asset-base-path>/<type>/<file>")`.
 /// @example scss
 ///   src: kit.asset("fonts", "inter.woff2"); -> url("/assets/fonts/inter.woff2")
+///
 @function asset($type, $file) {
     @return url(config.$asset-base-path + "/" + $type + "/" + $file);
 }
@@ -21,6 +22,7 @@
 /// @return {String} `url("<$asset-base-path>/images/<file>")`.
 /// @example scss
 ///   background-image: kit.image-path("hero.jpg"); -> url("/assets/images/hero.jpg")
+///
 @function image-path($file) {
     @return asset("images", $file);
 }
@@ -31,6 +33,7 @@
 /// @return {String} `url("<$asset-base-path>/icons/<file>")`.
 /// @example scss
 ///   mask-image: kit.icon-path("arrow.svg"); -> url("/assets/icons/arrow.svg")
+///
 @function icon-path($file) {
     @return asset("icons", $file);
 }
@@ -45,6 +48,7 @@
 ///   .select {
 ///       background-image: kit.svg-url('<svg viewBox="0 0 8 8"><path d="M0 2l4 4 4-4z" fill="#555"/></svg>');
 ///   }
+///
 @function svg-url($svg) {
     @if $svg == "" {
         @error "svg-url needs SVG markup.";

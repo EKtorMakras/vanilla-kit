@@ -94,6 +94,8 @@ Applies to `src/scss/`, `src/js/` and `playground/`. A hook blocks edits there u
       look like (e.g. the map a function returns). Name them after what they return or do, not a metaphor.
     - SCSS docs are `///`, never `/* */` or `/** */`: Sass emits those into the consumer's CSS, and editor tools
       (Some Sass) read only `///` as documentation.
+    - End a doc block that has an `@example` with a bare `///` line. VS Code's SassDoc grammar ends an example
+      only at the next `@` or a bare `///`; without it the declaration below is colored as a comment.
     - Never start a doc line with `//`: show results with `->` (e.g. `gap: kit.space(4); -> var(--space-4, 1rem)`).
     - `tests/api-doc.test.js` checks that every public Sass member has these tags.
 

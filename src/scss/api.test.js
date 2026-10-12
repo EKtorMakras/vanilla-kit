@@ -212,6 +212,28 @@ test("Form controls: native inputs without the default look, colored by name, wi
     expect(result).toContain(".c:disabled");
     expect(result).toContain(".c:focus-visible");
     expect(() => kit(".c { @include kit.checkbox($color: primry); }", colors)).toThrow(/Unknown color `primry`/);
+
+    const nested = kit(".form input[type=checkbox] { @include kit.checkbox; } select { @include kit.select; }");
+    expect(nested).toMatch(/\.form label:has\(> input\[type=checkbox\]:disabled\) \{\s*opacity: 0\.5;/);
+    expect(nested).toMatch(/\.form label > input\[type=checkbox\]:disabled \{\s*opacity: 1;/);
+    expect(nested).toMatch(/select option,\s*select optgroup \{\s*background-color: Canvas;\s*color: CanvasText;/);
+    expect(kit(".a { @include kit.surface($background: Canvas, $color: CanvasText); }")).toContain(
+        "background: Canvas"
+    );
+});
+
+test("$fg-colors: -fg tokens use your text pair where it reaches 4.5:1, pure black or white where it does not", () => {
+    const config = " with ($colors: (primary: #7357e8), $fg-colors: (dark: #1e1b2e, light: #fafaf9))";
+    const result = kit("@include kit.theme; .x { c: kit.fg-color(#7357e8); }", config);
+
+    expect(result).toContain("--clr-primary-50-fg: #1e1b2e");
+    expect(result).toContain("--clr-primary-500-fg: #fafaf9");
+    expect(result).toContain("--clr-info-500-fg: #fff");
+    expect(result).toContain("c: #fafaf9");
+    expect(kit("@include kit.theme;", " with ($colors: (primary: #7357e8))")).toContain("--clr-primary-500-fg: #fff");
+    expect(() => kit(".x { c: kit.fg-color(#777, #666, #888); }")).toThrow(
+        /Neither #666 nor #888 reaches 4.5:1 on #777/
+    );
 });
 
 test("Hover shift: negative darkens, positive lightens, globally or for one button", () => {

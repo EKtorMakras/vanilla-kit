@@ -21,6 +21,7 @@ $button-variants: filled, outlined;
 ///
 ///   button-colors(var(--brand), 15%)
 ///   -> (background: var(--brand), text: null, hover-background: color-mix(in srgb, var(--brand), white 15%))
+///
 @function button-colors($color, $hover-shift) {
     @if not theme.is-color-name($color) {
         @return (background: $color, text: null, hover-background: utils.mix-css-color($color, $hover-shift));
@@ -45,6 +46,7 @@ $button-variants: filled, outlined;
 /// @example scss
 ///   @include require-text-color(primary-500, var(--clr-primary-500-fg), "$text"); -> nothing
 ///   @include require-text-color(surface, null, "$text"); -> error: btn(surface) has no text color...
+///
 @mixin require-text-color($color, $text, $argument) {
     @if theme.is-color-name($color) and $text == null {
         @error "btn(#{$color}) has no text color: #{$color}-fg does not exist. Pass #{$argument}, or define #{$color}-fg in $themes.";
@@ -62,6 +64,7 @@ $button-variants: filled, outlined;
 /// @example scss
 ///   @include btn-colors(primary-500, filled, null, null, -12%);
 ///   -> background-color: var(--clr-primary-500); color: var(--clr-primary-500-fg); &:hover... { ... }
+///
 @mixin btn-colors($color, $variant, $text, $hover-text, $hover-shift) {
     $colors: button-colors($color, $hover-shift);
     $text: theme.css-color($text);
@@ -86,6 +89,7 @@ $button-variants: filled, outlined;
 ///   @include btn-filled((background: var(--clr-primary-500), text: var(--clr-primary-500-fg), hover-background: ...), null, null);
 ///   -> background-color: var(--clr-primary-500); color: var(--clr-primary-500-fg);
 ///      &:hover:not(:disabled, [aria-disabled="true"]) { background-color: color-mix(...); color: var(--clr-primary-500-fg); }
+///
 @mixin btn-filled($colors, $text, $hover-text) {
     $text: $text or map.get($colors, text);
 
@@ -108,6 +112,7 @@ $button-variants: filled, outlined;
 ///   @include btn-outlined((background: var(--clr-primary-500), text: var(--clr-primary-500-fg), ...), null, null);
 ///   -> background-color: transparent; border-color: var(--clr-primary-500); color: var(--clr-primary-500);
 ///      &:hover... { background-color: var(--clr-primary-500); color: var(--clr-primary-500-fg); }
+///
 @mixin btn-outlined($colors, $text, $hover-text) {
     background-color: transparent;
     border-color: map.get($colors, background);

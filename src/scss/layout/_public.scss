@@ -15,6 +15,7 @@
 ///   .toolbar {
 ///       @include kit.flex($justify: space-between, $gap: kit.space(4));
 ///   }
+///
 @mixin flex($direction: row, $justify: flex-start, $align: center, $gap: null, $wrap: nowrap) {
     display: flex;
     flex-direction: $direction;
@@ -32,6 +33,7 @@
 ///   .form {
 ///       @include kit.stack(kit.space(6));
 ///   }
+///
 @mixin stack($gap: 1rem) {
     display: flex;
     flex-direction: column;
@@ -48,6 +50,7 @@
 ///   .tags {
 ///       @include kit.cluster(kit.space(2));
 ///   }
+///
 @mixin cluster($gap: 1rem, $align: center, $justify: flex-start) {
     display: flex;
     flex-wrap: wrap;
@@ -66,6 +69,7 @@
 ///   .products {
 ///       @include kit.grid(18rem, kit.space(6), $max-columns: 4); -> 1 to 4 columns as the screen grows
 ///   }
+///
 @mixin grid($min: 16rem, $gap: 1rem, $max-columns: null) {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(internal.grid-min-column($min, $gap, $max-columns), 1fr));
@@ -82,6 +86,7 @@
 ///   .layout {
 ///       @include kit.columns($gap: kit.space(4)); -> 12 columns
 ///   }
+///
 @mixin columns($count: config.$columns, $gap: 1rem) {
     @if not utils.is-whole-number($count) or $count < 1 {
         @error "columns() needs a whole column count from 1, got `#{$count}`.";
@@ -110,6 +115,7 @@
 ///   .centered {
 ///       @include kit.span(6, $start: 4); -> grid-column: 4 / span 6
 ///   }
+///
 @mixin span($count, $start: null) {
     grid-column: internal.span-value($count, $start);
 }
@@ -126,6 +132,7 @@
 ///   .article {
 ///       @include kit.container(45rem);
 ///   }
+///
 @mixin container($max: config.$container, $gutter: config.$gutter) {
     width: min(calc(100% - #{$gutter} * 2), $max);
     margin-inline: auto;
@@ -145,6 +152,7 @@
 ///   .badge {
 ///       @include kit.center(absolute); -> the badge in the middle of its relative parent
 ///   }
+///
 @mixin center($method: grid) {
     @if $method == grid {
         display: grid;
@@ -170,6 +178,7 @@
 ///   .banner {
 ///       @include kit.full-bleed;
 ///   }
+///
 @mixin full-bleed {
     width: 100vw;
     margin-inline: calc(50% - 50vw);
@@ -183,6 +192,7 @@
 ///   .features {
 ///       @include kit.section;
 ///   }
+///
 @mixin section($padding: clamp(3rem, 8vw, 6rem)) {
     padding-block: $padding;
 }

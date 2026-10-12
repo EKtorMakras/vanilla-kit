@@ -10,6 +10,7 @@
 /// @throws When a value is neither px nor unitless.
 /// @example scss
 ///   padding: kit.rem(24px); -> padding: 1.5rem
+///
 @function rem($pixels, $base: internal.$root-font-size) {
     @return math.div(internal.to-px($pixels), internal.to-px($base)) * 1rem;
 }
@@ -22,6 +23,7 @@
 /// @throws When a value is neither px nor unitless.
 /// @example scss
 ///   gap: kit.em(24px, 12px); -> gap: 2em
+///
 @function em($pixels, $base: internal.$root-font-size) {
     @return math.div(internal.to-px($pixels), internal.to-px($base)) * 1em;
 }
@@ -32,6 +34,7 @@
 /// @return {Number} The unitless value, e.g. `24`.
 /// @example scss
 ///   $ratio: kit.strip-unit(24px) * 2; -> 48
+///
 @function strip-unit($number) {
     @return math.div($number, $number * 0 + 1);
 }

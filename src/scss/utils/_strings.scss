@@ -10,6 +10,7 @@
 /// @example scss
 ///   replace-all("a-b-c", "-", "+") -> "a+b+c"
 ///   replace-all("<svg>", "<", "%3C") -> "%3Csvg>"
+///
 @function replace-all($string, $search, $replace: "") {
     @if $search == "" {
         @return $string;
@@ -37,6 +38,7 @@
 ///   is-digits("") -> false
 ///   is-digits("5a") -> false
 ///   is-digits("-5") -> false
+///
 @function is-digits($text) {
     @if string.length($text) == 0 {
         @return false;

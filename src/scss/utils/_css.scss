@@ -2,9 +2,14 @@
 @use "sass:list";
 @use "sass:math";
 @use "sass:meta";
+@use "sass:string";
 
-// CSS keywords that look like names but are values of their own.
-$css-keywords: currentColor, currentcolor, transparent, inherit, initial, unset, revert, none;
+// CSS keywords that look like names but are values of their own, lowercase: CSS-wide keywords and the system
+// colors, which follow the page's color-scheme (Canvas is the page background in light and dark).
+$css-keywords:
+    currentcolor, transparent, inherit, initial, unset, revert, none, accentcolor, accentcolortext, activetext,
+    buttonborder, buttonface, buttontext, canvas, canvastext, field, fieldtext, graytext, highlight, highlighttext,
+    linktext, mark, marktext, selecteditem, selecteditemtext, visitedtext;
 
 /// A value written as CSS text. Plain interpolation drops quotes, which breaks font names such as
 /// "Baloo Tamma 2"; this keeps them.
@@ -14,20 +19,27 @@ $css-keywords: currentColor, currentcolor, transparent, inherit, initial, unset,
 /// @example scss
 ///   css-value(("Baloo Tamma 2", sans-serif)) -> "Baloo Tamma 2", sans-serif
 ///   #{("Baloo Tamma 2", sans-serif)} -> Baloo Tamma 2, sans-serif (quotes lost)
+///
 @function css-value($value) {
     @return meta.inspect($value);
 }
 
-/// Whether a value is a CSS keyword such as currentColor or transparent.
+/// Whether a value is a CSS keyword such as currentColor, transparent or a system color (Canvas), in any case.
 ///
 /// @param {*} $value - Any value.
 /// @return {Boolean}
 /// @example scss
 ///   is-css-keyword(currentColor) -> true
 ///   is-css-keyword(transparent) -> true
+///   is-css-keyword(Canvas) -> true
 ///   is-css-keyword(primary-500) -> false
+///
 @function is-css-keyword($value) {
-    @return list.index($css-keywords, $value) != null;
+    @if meta.type-of($value) != string {
+        @return false;
+    }
+
+    @return list.index($css-keywords, string.unquote(string.to-lower-case($value))) != null;
 }
 
 /// Darkens or lightens any CSS color in the browser with color-mix(), so it works with CSS variables and themes.
@@ -39,6 +51,7 @@ $css-keywords: currentColor, currentcolor, transparent, inherit, initial, unset,
 /// @example scss
 ///   mix-css-color(var(--clr-primary-500), -12%) -> color-mix(in srgb, var(--clr-primary-500), black 12%)
 ///   mix-css-color(#7357e8, 15%) -> color-mix(in srgb, #7357e8, white 15%)
+///
 @function mix-css-color($value, $shift) {
     @if $shift < -100% or $shift > 100% {
         @error "Hover shift must be within -100% and 100%, got `#{$shift}`.";

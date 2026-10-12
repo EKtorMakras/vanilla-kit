@@ -14,6 +14,7 @@ $image-extensions: jpg, jpeg, png, gif, webp, avif, svg;
 ///   file-extension("hero.JPG") -> "jpg"
 ///   file-extension("icons/arrow.svg") -> "svg"
 ///   file-extension("README") -> null
+///
 @function file-extension($file) {
     $parts: string.split("#{$file}", ".");
 
@@ -34,6 +35,7 @@ $image-extensions: jpg, jpeg, png, gif, webp, avif, svg;
 ///   is-image-file("notes.txt") -> false
 ///   is-image-file(url("/hero.jpg")) -> false (already a url)
 ///   is-image-file(linear-gradient(red, blue)) -> false
+///
 @function is-image-file($value) {
     @if meta.type-of($value) != string or string.index($value, "(") {
         @return false;

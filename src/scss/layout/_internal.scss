@@ -12,6 +12,7 @@
 /// @example scss
 ///   grid-min-column(16rem, 1rem, null) -> min(100%, 16rem)
 ///   grid-min-column(16rem, 1rem, 4) -> min(100%, max(16rem, (100% - 1rem * 3) / 4))
+///
 @function grid-min-column($min, $gap, $max-columns) {
     @if not $max-columns {
         @return min(100%, $min);
@@ -32,6 +33,7 @@
 ///   span-value(6, null) -> span 6
 ///   span-value(6, 4) -> 4 / span 6
 ///   span-value(full, null) -> 1 / -1
+///
 @function span-value($count, $start) {
     @if $count == full {
         @return list.slash(1, -1);

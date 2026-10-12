@@ -10,6 +10,7 @@
 /// @example scss
 ///   variable-prefix(color) -> clr, so a color variable is --clr-primary-500
 ///   variable-prefix(font-size) -> fs
+///
 @function variable-prefix($group) {
     @return maps.require-key(config.$prefixes, $group, "prefix group");
 }

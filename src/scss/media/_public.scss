@@ -15,6 +15,7 @@
 ///           grid-template-columns: 1fr 1fr; -> @media (width >= 48rem)
 ///       }
 ///   }
+///
 @mixin respond($breakpoint) {
     @media (width >= #{internal.breakpoint-width($breakpoint)}) {
         @content;
@@ -33,6 +34,7 @@
 ///           display: none; -> @media (width < 48rem)
 ///       }
 ///   }
+///
 @mixin respond-below($breakpoint) {
     @media (width < #{internal.breakpoint-width($breakpoint)}) {
         @content;
@@ -52,6 +54,7 @@
 ///           padding-inline: kit.space(8); -> @media (36rem <= width < 64rem)
 ///       }
 ///   }
+///
 @mixin respond-between($from, $to) {
     @media (#{internal.breakpoint-width($from)} <= width < #{internal.breakpoint-width($to)}) {
         @content;
@@ -70,6 +73,7 @@
 ///           animation: none;
 ///       }
 ///   }
+///
 @mixin reduced-motion {
     @media (prefers-reduced-motion: reduce) {
         @content;
@@ -86,6 +90,7 @@
 ///           box-shadow: kit.shadow(lg);
 ///       }
 ///   }
+///
 @mixin hover {
     @media (hover: hover) {
         &:hover {

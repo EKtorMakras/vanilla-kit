@@ -11,6 +11,7 @@
 ///       @include custom-properties((bg: #fff, font: ("Inter", sans-serif)), "app-");
 ///   }
 ///   -> :root { --app-bg: #fff; --app-font: "Inter", sans-serif; }
+///
 @mixin custom-properties($values, $prefix: "") {
     @each $name, $value in $values {
         --#{$prefix}#{$name}: #{css.css-value($value)};

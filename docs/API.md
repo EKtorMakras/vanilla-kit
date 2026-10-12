@@ -1,11 +1,11 @@
-# @emakras/vanilla-kit API — v0.5.0
+# @emakras/vanilla-kit API — v0.5.1
 
 Everything the package exports to consumers. Copy this file into a consumer project so tools and people know
 the API of the installed version. Anything not listed here is internal and cannot be imported.
 
 - SCSS ships as source: `@use "@emakras/vanilla-kit/scss" as kit;`. No `@use` emits CSS; only `@include` does. Every member has SassDoc `///` docs, shown on hover by editors such as Some Sass.
 - JS is one barrel: `import { … } from "@emakras/vanilla-kit";`. Imports are DOM-free; browser helpers need a DOM when called.
-- Install: `pnpm add "git+ssh://git@github.com/EKtorMakras/vanilla-kit.git#v0.5.0"`.
+- Install: `pnpm add "git+ssh://git@github.com/EKtorMakras/vanilla-kit.git#v0.5.1"`.
 
 ## SCSS
 
@@ -55,37 +55,38 @@ included: list only what changes, e.g. `$breakpoints: (sm: 40rem)`; `null` remov
 
 ### Configuration (`config`, all `!default`)
 
-| Variable             | Default                                                                                                                                               | Meaning                                                              |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `$breakpoints`       | `sm 36rem, md 48rem, lg 64rem, xl 80rem, xxl 96rem`                                                                                                   | Keys for `respond()`                                                 |
-| `$space-unit`        | `0.25rem`                                                                                                                                             | `space(n)` = n × unit                                                |
-| `$space-steps`       | `16`                                                                                                                                                  | Highest `space()` step                                               |
-| `$container`         | `72rem`                                                                                                                                               | `container` max width, `--container`                                 |
-| `$gutter`            | `1.5rem`                                                                                                                                              | `container` side padding, `--gutter`                                 |
-| `$columns`           | `12`                                                                                                                                                  | Default `columns()` count                                            |
-| `$radius-scale`      | `sm, md, lg, xl, full`                                                                                                                                | `radius()` keys                                                      |
-| `$shadows`           | `sm, md, lg, xl`                                                                                                                                      | `shadow()` keys                                                      |
-| `$font-sizes`        | `xs, sm, md, lg, xl, xxl, xxxl, display` (fluid from lg)                                                                                              | `fs()` keys                                                          |
-| `$font-weights`      | `light 300, regular 400, medium 500, semibold 600, bold 700`                                                                                          | `fw()` keys                                                          |
-| `$font-families`     | `body`, `heading`: `system-ui, sans-serif`; `mono`: `ui-monospace, …, monospace`                                                                      | `ff()` keys; quote names with spaces                                 |
-| `$durations`         | `fast 150ms, base 250ms, slow 400ms`                                                                                                                  | `duration()` keys                                                    |
-| `$easings`           | `in, out, in-out, out-expo, out-back`                                                                                                                 | `ease()` keys                                                        |
-| `$z-indexes`         | `content 1, header 100, dropdown 200, overlay 900, modal 1000, toast 1100`                                                                            | `z()` keys                                                           |
-| `$prefixes`          | `color: clr, space, radius, shadow, font-size: fs, font-weight: fw, font-family: ff, duration, ease, z-index: z, animation: kit`                      | CSS variable and @keyframes prefixes                                 |
-| `$colors`            | `()`                                                                                                                                                  | Palette: a map, or a list of maps merged in order (duplicates error) |
-| `$status-colors`     | `success #2e7d32, warning #f5a623, error #d32752, info #1976d2`                                                                                       | Joined to the palette; a `$colors` entry with the same name wins     |
-| `$color-steps`       | `50: 95% … 500: 0% … 950: -75%`                                                                                                                       | Tint (+) / shade (−) per generated step                              |
-| `$themes`            | `()`                                                                                                                                                  | Semantic colors per theme; the first is the default                  |
-| `$theme-attribute`   | `data-theme`                                                                                                                                          | `:root[data-theme="<name>"]` selects a theme                         |
-| `$focus-color`       | `currentColor`                                                                                                                                        | `focus-ring` and button focus                                        |
-| `$hover-shift`       | `-12%`                                                                                                                                                | Hover background change: negative mixes black, positive white        |
-| `$disabled-opacity`  | `0.5`                                                                                                                                                 | Disabled buttons                                                     |
-| `$button-sizes`      | `sm, md, lg: (padding, font-size: <$font-sizes key>)`                                                                                                 | `btn($size)`, `btn-size()`                                           |
-| `$social-colors`     | 19 brands (facebook, instagram, x, threads, bluesky, linkedin, youtube, tiktok, twitch, spotify, github, gitlab, whatsapp, viber, telegram, discord…) | `social-color()`                                                     |
-| `$social-gradients`  | `instagram`                                                                                                                                           | Gradient on icon fonts                                               |
-| `$social-icon-box`   | `1.7em`                                                                                                                                               | Round box size relative to the icon                                  |
-| `$social-icon-sizes` | `sm 1rem, md 1.5rem, lg 2rem, xl 2.5rem`                                                                                                              | `social-icon($size)`                                                 |
-| `$asset-base-path`   | `/assets`                                                                                                                                             | Root of `asset()` paths                                              |
+| Variable             | Default                                                                                                                                               | Meaning                                                                  |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `$breakpoints`       | `sm 36rem, md 48rem, lg 64rem, xl 80rem, xxl 96rem`                                                                                                   | Keys for `respond()`                                                     |
+| `$space-unit`        | `0.25rem`                                                                                                                                             | `space(n)` = n × unit                                                    |
+| `$space-steps`       | `16`                                                                                                                                                  | Highest `space()` step                                                   |
+| `$container`         | `72rem`                                                                                                                                               | `container` max width, `--container`                                     |
+| `$gutter`            | `1.5rem`                                                                                                                                              | `container` side padding, `--gutter`                                     |
+| `$columns`           | `12`                                                                                                                                                  | Default `columns()` count                                                |
+| `$radius-scale`      | `sm, md, lg, xl, full`                                                                                                                                | `radius()` keys                                                          |
+| `$shadows`           | `sm, md, lg, xl`                                                                                                                                      | `shadow()` keys                                                          |
+| `$font-sizes`        | `xs, sm, md, lg, xl, xxl, xxxl, display` (fluid from lg)                                                                                              | `fs()` keys                                                              |
+| `$font-weights`      | `light 300, regular 400, medium 500, semibold 600, bold 700`                                                                                          | `fw()` keys                                                              |
+| `$font-families`     | `body`, `heading`: `system-ui, sans-serif`; `mono`: `ui-monospace, …, monospace`                                                                      | `ff()` keys; quote names with spaces                                     |
+| `$durations`         | `fast 150ms, base 250ms, slow 400ms`                                                                                                                  | `duration()` keys                                                        |
+| `$easings`           | `in, out, in-out, out-expo, out-back`                                                                                                                 | `ease()` keys                                                            |
+| `$z-indexes`         | `content 1, header 100, dropdown 200, overlay 900, modal 1000, toast 1100`                                                                            | `z()` keys                                                               |
+| `$prefixes`          | `color: clr, space, radius, shadow, font-size: fs, font-weight: fw, font-family: ff, duration, ease, z-index: z, animation: kit`                      | CSS variable and @keyframes prefixes                                     |
+| `$colors`            | `()`                                                                                                                                                  | Palette: a map, or a list of maps merged in order (duplicates error)     |
+| `$status-colors`     | `success #2e7d32, warning #f5a623, error #d32752, info #1976d2`                                                                                       | Joined to the palette; a `$colors` entry with the same name wins         |
+| `$color-steps`       | `50: 95% … 500: 0% … 950: -75%`                                                                                                                       | Tint (+) / shade (−) per generated step                                  |
+| `$fg-colors`         | `dark #000, light #fff`                                                                                                                               | Text colors of every `-fg` token; pure black/white where they miss 4.5:1 |
+| `$themes`            | `()`                                                                                                                                                  | Semantic colors per theme; the first is the default                      |
+| `$theme-attribute`   | `data-theme`                                                                                                                                          | `:root[data-theme="<name>"]` selects a theme                             |
+| `$focus-color`       | `currentColor`                                                                                                                                        | `focus-ring` and button focus                                            |
+| `$hover-shift`       | `-12%`                                                                                                                                                | Hover background change: negative mixes black, positive white            |
+| `$disabled-opacity`  | `0.5`                                                                                                                                                 | Disabled buttons                                                         |
+| `$button-sizes`      | `sm, md, lg: (padding, font-size: <$font-sizes key>)`                                                                                                 | `btn($size)`, `btn-size()`                                               |
+| `$social-colors`     | 19 brands (facebook, instagram, x, threads, bluesky, linkedin, youtube, tiktok, twitch, spotify, github, gitlab, whatsapp, viber, telegram, discord…) | `social-color()`                                                         |
+| `$social-gradients`  | `instagram`                                                                                                                                           | Gradient on icon fonts                                                   |
+| `$social-icon-box`   | `1.7em`                                                                                                                                               | Round box size relative to the icon                                      |
+| `$social-icon-sizes` | `sm 1rem, md 1.5rem, lg 2rem, xl 2.5rem`                                                                                                              | `social-icon($size)`                                                     |
+| `$asset-base-path`   | `/assets`                                                                                                                                             | Root of `asset()` paths                                                  |
 
 ### Colors and themes
 
@@ -94,7 +95,7 @@ names become their CSS variable and unknown names fail the build. Use `color(nam
 
 - `$colors` entry: a base color → generated `50…950` scale; a map of steps (a Tailwind hue) → used as given.
 - Every palette name emits `--clr-<name>`, `--clr-<name>-fg`, `--clr-<name>-<step>` and `--clr-<name>-<step>-fg`
-  (readable text color, WCAG 4.5 where possible). Status colors are palettes too.
+  (readable text color from `$fg-colors`, WCAG 4.5 where possible). Status colors are palettes too.
 - `$themes` values: a color, a palette token (`primary-500`, `primary-500-fg`) or any CSS value. A token that does not
   exist is a compile error.
 - A theme key that is a palette name (`dark: (primary: #a594f9)`) re-tints that whole scale for the theme.

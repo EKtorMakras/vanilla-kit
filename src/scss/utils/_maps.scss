@@ -14,6 +14,7 @@
 /// @example scss
 ///   require-key((sm: 0.25rem, lg: 1rem), lg, "radius") -> 1rem
 ///   require-key((sm: 0.25rem, lg: 1rem), huge, "radius") -> error: Unknown radius `huge`. Available: sm, lg.
+///
 @function require-key($values, $key, $label) {
     @if not map.has-key($values, $key) {
         @error "Unknown #{$label} `#{$key}`. Available: #{map.keys($values)}.";
@@ -34,6 +35,7 @@
 ///   with-defaults((sm: 40rem), (sm: 36rem, md: 48rem)) -> (sm: 40rem, md: 48rem)
 ///   with-defaults((md: null, xl: 80rem), (sm: 36rem, md: 48rem)) -> (sm: 36rem, xl: 80rem)
 ///   with-defaults((md: (padding: 1em)), (md: (padding: 0.6em, font-size: md))) -> (md: (padding: 1em, font-size: md))
+///
 @function with-defaults($changes, $defaults) {
     @if meta.type-of($changes) == list and list.length($changes) == 0 {
         @return $defaults;
@@ -53,6 +55,7 @@
 /// @example scss
 ///   without-nulls((sm: 36rem, xxl: null)) -> (sm: 36rem)
 ///   without-nulls((md: (padding: 1em, shadow: null))) -> (md: (padding: 1em))
+///
 @function without-nulls($values) {
     $result: ();
 

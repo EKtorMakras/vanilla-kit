@@ -18,6 +18,7 @@
 ///   @include kit.theme;
 ///   -> :root { --space-1: 0.25rem; ...; --clr-primary-500: #7357e8; --clr-surface: var(--clr-neutral-50); ... }
 ///   -> :root[data-theme=dark] { --clr-primary-500: #a594f9; ...; color-scheme: dark; }
+///
 @mixin theme {
     $theme-names: map.keys(config.$themes);
     $default: null;
@@ -55,6 +56,7 @@
 ///       background: kit.color(surface); -> var(--clr-surface)
 ///       color: kit.color(primary-700); -> var(--clr-primary-700)
 ///   }
+///
 @function color($name) {
     @if not internal.has-color($name) {
         @error "Unknown color `#{$name}`. Define it in $colors or $themes, or use var() for your own variables.";

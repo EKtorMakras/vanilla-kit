@@ -16,6 +16,7 @@
 /// @throws When the network is unknown; the message lists the networks.
 /// @example scss
 ///   border-color: kit.social-color(linkedin); -> #0a66c2
+///
 @function social-color($name) {
     @return utils.require-key(config.$social-colors, $name, "social network");
 }
@@ -39,6 +40,7 @@
 ///   .share-instagram {
 ///       @include kit.social-icon(instagram, lg, $official: true, $background: #fff);
 ///   }
+///
 @mixin social-icon(
     $name,
     $size: md,

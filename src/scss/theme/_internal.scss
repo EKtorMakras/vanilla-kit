@@ -16,6 +16,9 @@
 // Theme names that set color-scheme on their own.
 $color-schemes: light, dark;
 
+// WCAG AA contrast for normal text; -fg colors fall back to pure black or white below it.
+$minimum-contrast: 4.5;
+
 // Theme keys that set a CSS property instead of a color variable.
 $reserved-keys: color-scheme;
 
@@ -28,6 +31,7 @@ $reserved-keys: color-scheme;
 ///   merge-color-maps((primary: #7357e8)) -> (primary: #7357e8)
 ///   merge-color-maps(((slate: (50: #f8fafc, ...)), (primary: #7357e8)))
 ///   -> (slate: (50: #f8fafc, ...), primary: #7357e8)
+///
 @function merge-color-maps($colors) {
     @if meta.type-of($colors) == map {
         @return $colors;
@@ -52,6 +56,7 @@ $reserved-keys: color-scheme;
 /// @example scss
 ///   add-unique-colors((primary: #7357e8), (red: #ef4444)) -> (primary: #7357e8, red: #ef4444)
 ///   add-unique-colors((red: #ef4444), (red: #f44336)) -> error: Color `red` is defined twice in $colors...
+///
 @function add-unique-colors($merged, $source) {
     @if meta.type-of($source) != map {
         @error "$colors entries must be maps of colors or palettes, got `#{$source}`.";
@@ -73,6 +78,7 @@ $reserved-keys: color-scheme;
 /// @example scss
 ///   color-variable(primary-500) -> var(--clr-primary-500)
 ///   color-variable(surface) -> var(--clr-surface)
+///
 @function color-variable($name) {
     @return var(--#{utils.variable-prefix(color)}-#{$name});
 }
@@ -86,6 +92,7 @@ $reserved-keys: color-scheme;
 /// @example scss
 ///   scale-for(primary, #7357e8) -> (50: rgb(248, 247, 254), ..., 500: #7357e8, ..., 950: rgb(29, 22, 58))
 ///   scale-for(slate, (50: #f8fafc, ..., 950: #020617)) -> (50: #f8fafc, ..., 950: #020617)
+///
 @function scale-for($name, $value) {
     @if meta.type-of($value) == map {
         @return $value;
@@ -105,6 +112,7 @@ $reserved-keys: color-scheme;
 /// @example scss
 ///   main-step((50: ..., 500: ..., 950: ...)) -> 500
 ///   main-step((100: ..., 200: ..., 300: ...)) -> 200
+///
 @function main-step($scale) {
     @if map.has-key($scale, 500) {
         @return 500;
@@ -124,15 +132,41 @@ $reserved-keys: color-scheme;
 ///   palette-tokens(primary, #7357e8)
 ///   -> (primary: #7357e8, primary-fg: #fff, primary-50: rgb(248, 247, 254), primary-50-fg: #000, ...,
 ///       primary-950: rgb(29, 22, 58), primary-950-fg: #fff)
+///
 @function palette-tokens($name, $value) {
     $scale: scale-for($name, $value);
     $main: map.get($scale, main-step($scale));
-    $main-tokens: (
+    $tokens: (
         "#{$name}": $main,
-        "#{$name}-fg": color.fg-color($main, $min-contrast: 1),
+        "#{$name}-fg": readable-fg($main),
     );
 
-    @return map.merge($main-tokens, color.color-tokens($name, $scale));
+    @each $step, $background in $scale {
+        $tokens: map.set($tokens, "#{$name}-#{$step}", $background);
+        $tokens: map.set($tokens, "#{$name}-#{$step}-fg", readable-fg($background));
+    }
+
+    @return $tokens;
+}
+
+/// The -fg color of a palette token: the better of config $fg-colors when it reaches WCAG AA (4.5:1), otherwise
+/// pure black or white, whichever reads better. A soft text pair is used wherever it stays readable, and a
+/// mid-tone step never fails the build.
+///
+/// @param {Color} $background - The token's color.
+/// @return {Color} A text color.
+/// @example scss
+///   readable-fg(#f5f3ff) -> the dark $fg-colors color (enough contrast)
+///   readable-fg(#7357e8) -> #fff when the light $fg-colors color falls below 4.5:1 there
+///
+@function readable-fg($background) {
+    $preferred: color.fg-color($background, $min-contrast: 1);
+
+    @if color.contrast($background, $preferred) >= $minimum-contrast {
+        @return $preferred;
+    }
+
+    @return color.fg-color($background, #000, #fff, $min-contrast: 1);
 }
 
 /// Every name that color() accepts: the tokens of every palette and the keys of every theme.
@@ -140,6 +174,7 @@ $reserved-keys: color-scheme;
 /// @return {List} Names.
 /// @example scss
 ///   all-color-names() -> (primary, primary-fg, primary-50, ..., success, ..., surface, text, ...)
+///
 @function all-color-names() {
     $names: ();
 
@@ -166,6 +201,7 @@ $color-names: all-color-names();
 /// @example scss
 ///   has-color(primary-500) -> true (with primary in $colors)
 ///   has-color(primry-500) -> false
+///
 @function has-color($name) {
     @return list.index($color-names, $name) != null;
 }
@@ -180,6 +216,7 @@ $color-names: all-color-names();
 ///   looks-like-palette-token(primary-500-fg) -> true
 ///   looks-like-palette-token(transparent) -> false
 ///   looks-like-palette-token(currentColor) -> false
+///
 @function looks-like-palette-token($value) {
     $text: "#{$value}";
 
@@ -202,6 +239,7 @@ $color-names: all-color-names();
 ///   theme-value(#f5f4f0) -> #f5f4f0
 ///   theme-value(rgb(0 0 0 / 50%)) -> rgb(0 0 0 / 50%)
 ///   theme-value(slate-55) -> error: Unknown palette token `slate-55` in $themes...
+///
 @function theme-value($value) {
     @if meta.type-of($value) != string {
         @return $value;
@@ -227,6 +265,7 @@ $color-names: all-color-names();
 ///       @include palette-variables((primary: #7357e8));
 ///   }
 ///   -> :root { --clr-primary: #7357e8; --clr-primary-fg: #fff; --clr-primary-50: rgb(248, 247, 254); ... }
+///
 @mixin palette-variables($colors) {
     @each $name, $value in $colors {
         @include tokens.custom-properties(palette-tokens($name, $value), "#{utils.variable-prefix(color)}-");
@@ -242,6 +281,7 @@ $color-names: all-color-names();
 /// @example scss
 ///   @include theme-key-variables(primary, #a594f9); -> --clr-primary: #a594f9; --clr-primary-50: ...; ...
 ///   @include theme-key-variables(surface, neutral-900); -> --clr-surface: var(--clr-neutral-900);
+///
 @mixin theme-key-variables($key, $value) {
     @if map.has-key($palette, $key) {
         @if meta.type-of($value) != color and meta.type-of($value) != map {
@@ -267,6 +307,7 @@ $color-names: all-color-names();
 ///   theme-color-scheme(dark, (surface: ...)) -> dark
 ///   theme-color-scheme(sepia, (color-scheme: light, ...)) -> light
 ///   theme-color-scheme(sepia, (surface: ...)) -> null
+///
 @function theme-color-scheme($name, $values) {
     @if map.has-key($values, color-scheme) {
         @return map.get($values, color-scheme);
@@ -289,6 +330,7 @@ $color-names: all-color-names();
 ///       @include theme-variables(dark, (surface: neutral-900));
 ///   }
 ///   -> :root[data-theme="dark"] { --clr-surface: var(--clr-neutral-900); color-scheme: dark; }
+///
 @mixin theme-variables($name, $values) {
     @each $key, $value in $values {
         @if not list.index($reserved-keys, $key) {
@@ -309,6 +351,7 @@ $color-names: all-color-names();
 ///   is-color-name(var(--brand)) -> false
 ///   is-color-name(#7357e8) -> false
 ///   is-color-name(currentColor) -> false
+///
 @function is-color-name($value) {
     @if meta.type-of($value) != string or string.index($value, "(") {
         @return false;
@@ -330,6 +373,7 @@ $color-names: all-color-names();
 ///   css-color(var(--brand)) -> var(--brand)
 ///   css-color(null) -> null
 ///   css-color(surfce) -> error: Unknown color `surfce`...
+///
 @function css-color($value) {
     @if not is-color-name($value) {
         @return $value;
@@ -350,6 +394,7 @@ $color-names: all-color-names();
 /// @example scss
 ///   css-color-stops((primary-400, secondary-500 80%)) -> (var(--clr-primary-400), var(--clr-secondary-500) 80%)
 ///   css-color-stops((red 10%, blue)) -> (red 10%, blue)
+///
 @function css-color-stops($stops) {
     $result: ();
 
@@ -367,6 +412,7 @@ $color-names: all-color-names();
 /// @example scss
 ///   css-color-stop(primary-400) -> var(--clr-primary-400)
 ///   css-color-stop(primary-400 10%) -> var(--clr-primary-400) 10%
+///
 @function css-color-stop($stop) {
     @if list.separator($stop) != space or list.length($stop) < 2 {
         @return css-color($stop);
@@ -383,6 +429,7 @@ $color-names: all-color-names();
 /// @example scss
 ///   css-color-words(1px solid line) -> 1px solid var(--clr-line)
 ///   css-color-words(2px dashed var(--x)) -> 2px dashed var(--x)
+///
 @function css-color-words($value) {
     @if list.separator($value) != space {
         @return $value;

@@ -12,6 +12,7 @@
 /// @example scss
 ///   mix-srgb(white, #7357e8, 20%) -> rgb(143, 121, 237)
 ///   mix-srgb(black, #7357e8, 20%) -> rgb(92, 70, 186)
+///
 @function mix-srgb($target, $value, $amount) {
     $mixed: color.mix($target, $value, $amount, $method: srgb);
 
@@ -25,6 +26,7 @@
 /// @return {Number} 0-255.
 /// @example scss
 ///   rounded-channel(#7357e8, "red") -> 115
+///
 @function rounded-channel($value, $name) {
     @return math.round(color.channel($value, $name, $space: rgb));
 }
@@ -39,6 +41,7 @@
 ///   require-opaque-srgb(#7357e8) -> #7357e8
 ///   require-opaque-srgb(var(--x)) -> error: Expected an opaque sRGB color...
 ///   require-opaque-srgb(rgb(0 0 0 / 50%)) -> error: Contrast requires an opaque color...
+///
 @function require-opaque-srgb($value) {
     @if meta.type-of($value) != color {
         @error "Expected an opaque sRGB color, not a CSS variable or string: `#{$value}`.";
@@ -58,6 +61,7 @@
 /// @example scss
 ///   linear-channel(255) -> 1
 ///   linear-channel(128) -> 0.2158...
+///
 @function linear-channel($channel) {
     $channel: math.div($channel, 255);
 
@@ -78,6 +82,7 @@
 ///   scale-step-color(#7357e8, 95%) -> rgb(248, 247, 254) (step 50)
 ///   scale-step-color(#7357e8, 0%) -> #7357e8 (step 500)
 ///   scale-step-color(#7357e8, -75%) -> rgb(29, 22, 58) (step 950)
+///
 @function scale-step-color($base, $weight) {
     @if $weight < -100% or $weight > 100% {
         @error "Color step weights must be within -100% and 100%, got `#{$weight}`.";

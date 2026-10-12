@@ -23,6 +23,7 @@
 ///   textarea {
 ///       @include kit.field($focus-color: primary);
 ///   }
+///
 @mixin field(
     $border-color: null,
     $focus-color: config.$focus-color,
@@ -67,13 +68,19 @@
 
 /// A select with field() styling and its own arrow, drawn with gradients so it follows the text color.
 ///
+/// - The open list of options uses the system colors Canvas / CanvasText, which follow the theme's color-scheme,
+///   so it is dark in a dark theme instead of light text on a white list.
+///
+/// @param {String | Color} $option-background [Canvas] - Background of the open options.
+/// @param {String | Color} $option-color [CanvasText] - Text of the open options.
 /// @param {Arglist} $field-options... - Any field() argument, e.g. `$focus-color: primary`.
 /// @output field() rules, `appearance: none`, room for the arrow and the arrow itself as background images.
 /// @example scss
 ///   select {
 ///       @include kit.select($focus-color: primary);
 ///   }
-@mixin select($field-options...) {
+///
+@mixin select($option-background: Canvas, $option-color: CanvasText, $field-options...) {
     @include field($field-options...);
     appearance: none;
     padding-inline-end: 2.5em;
@@ -86,6 +93,12 @@
     background-size: 0.35em 0.35em;
     background-repeat: no-repeat;
     cursor: pointer;
+
+    option,
+    optgroup {
+        background-color: theme.css-color($option-background);
+        color: theme.css-color($option-color);
+    }
 }
 
 /// A checkbox: a bordered box that fills with $color and shows a check when checked, a dash when indeterminate.
@@ -100,6 +113,7 @@
 ///   input[type="checkbox"] {
 ///       @include kit.checkbox($color: primary);
 ///   }
+///
 @mixin checkbox($color: currentColor, $mark-color: #fff, $border-color: null, $size: 1.15em, $radius: 0.25em) {
     $color: theme.css-color($color);
 
@@ -139,6 +153,7 @@
 ///   input[type="radio"] {
 ///       @include kit.radio($color: primary);
 ///   }
+///
 @mixin radio($color: currentColor, $border-color: null, $size: 1.15em) {
     $color: theme.css-color($color);
 
@@ -173,6 +188,7 @@
 ///   input[role="switch"] {
 ///       @include kit.switch($color: success);
 ///   }
+///
 @mixin switch($color: currentColor, $knob-color: #fff, $track-color: null, $size: 1.25em) {
     $color: theme.css-color($color);
     $track-color: theme.css-color($track-color) or internal.$default-border;

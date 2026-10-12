@@ -1,6 +1,6 @@
 {
     "name": "@emakras/vanilla-kit",
-    "version": "0.5.0",
+    "version": "0.5.1",
     "private": true,
     "description": "SCSS tools and vanilla JavaScript utilities, with a Vite playground.",
     "type": "module",

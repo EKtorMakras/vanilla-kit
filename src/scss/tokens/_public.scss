@@ -16,6 +16,7 @@
 ///       @include kit.custom-properties((bg: #fff, ink: #111), "app-");
 ///   }
 ///   -> :root { --app-bg: #fff; --app-ink: #111; }
+///
 @mixin custom-properties($values, $prefix: "") {
     @include utils.custom-properties($values, $prefix);
 }
@@ -28,6 +29,7 @@
 ///   :root {
 ///       @include kit.properties; -> --space-1: 0.25rem; --radius-md: 0.5rem; ...
 ///   }
+///
 @mixin properties {
     @for $step from 1 through config.$space-steps {
         --#{utils.variable-prefix(space)}-#{$step}: #{config.$space-unit * $step};
@@ -54,6 +56,7 @@
 /// @example scss
 ///   gap: kit.space(4); -> var(--space-4, 1rem)
 ///   margin: kit.space(0) kit.space(2); -> 0 var(--space-2, 0.5rem)
+///
 @function space($step) {
     @if not utils.is-whole-number($step) {
         @error "space() needs a whole unitless step, got `#{$step}`.";
@@ -77,6 +80,7 @@
 /// @throws When the key is unknown; the message lists the keys.
 /// @example scss
 ///   border-radius: kit.radius(lg); -> var(--radius-lg, 1rem)
+///
 @function radius($key: md) {
     @return internal.token-variable(radius, config.$radius-scale, $key, "radius");
 }
@@ -88,6 +92,7 @@
 /// @throws When the key is unknown; the message lists the keys.
 /// @example scss
 ///   box-shadow: kit.shadow(lg); -> var(--shadow-lg, 0 10px 15px -3px ...)
+///
 @function shadow($key: md) {
     @return internal.token-variable(shadow, config.$shadows, $key, "shadow");
 }
@@ -99,6 +104,7 @@
 /// @throws When the key is unknown; the message lists the keys.
 /// @example scss
 ///   font-size: kit.fs(xl); -> var(--fs-xl, clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem))
+///
 @function fs($key: md) {
     @return internal.token-variable(font-size, config.$font-sizes, $key, "font size");
 }
@@ -110,6 +116,7 @@
 /// @throws When the key is unknown; the message lists the keys.
 /// @example scss
 ///   font-weight: kit.fw(bold); -> var(--fw-bold, 700)
+///
 @function fw($key: regular) {
     @return internal.token-variable(font-weight, config.$font-weights, $key, "font weight");
 }
@@ -126,6 +133,7 @@
 ///   code {
 ///       font-family: kit.ff(mono);
 ///   }
+///
 @function ff($key: body) {
     @return internal.token-variable(font-family, config.$font-families, $key, "font family");
 }
@@ -137,6 +145,7 @@
 /// @throws When the key is unknown; the message lists the keys.
 /// @example scss
 ///   transition: opacity kit.duration(slow); -> opacity var(--duration-slow, 400ms)
+///
 @function duration($key: base) {
     @return internal.token-variable(duration, config.$durations, $key, "duration");
 }
@@ -148,6 +157,7 @@
 /// @throws When the key is unknown; the message lists the keys.
 /// @example scss
 ///   transition: transform kit.duration() kit.ease(out-back);
+///
 @function ease($key: out) {
     @return internal.token-variable(ease, config.$easings, $key, "easing");
 }
@@ -159,6 +169,7 @@
 /// @throws When the key is unknown; the message lists the keys.
 /// @example scss
 ///   z-index: kit.z(modal); -> var(--z-modal, 1000)
+///
 @function z($key) {
     @return internal.token-variable(z-index, config.$z-indexes, $key, "z-index");
 }

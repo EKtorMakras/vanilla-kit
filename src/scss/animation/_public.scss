@@ -14,6 +14,7 @@
 /// @example scss
 ///   @include kit.keyframes; -> all eight
 ///   @include kit.keyframes(fade-in, spin); -> only these two
+///
 @mixin keyframes($names...) {
     @if list.length($names) == 0 {
         $names: map.keys(internal.$frames);
@@ -44,6 +45,7 @@
 ///   .field--invalid {
 ///       @include kit.animate(shake, $duration: kit.duration(slow));
 ///   }
+///
 @mixin animate($name, $duration: null, $easing: null, $delay: null, $iterations: null, $fill: both) {
     $keyframes: internal.keyframes-name($name);
     $own: map.get(internal.$defaults, $name) or ();

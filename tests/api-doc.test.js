@@ -61,3 +61,21 @@ test("Every public Sass member has docs: description, params, return or output, 
     expect(publicMembers()).toHaveLength(PUBLIC_SCSS.length);
     expect(problems).toEqual([]);
 });
+
+test("Every SassDoc block with an @example ends with a bare ///, so VS Code does not color the next line as a comment", () => {
+    const files = readdirSync(new URL("../src/scss/", import.meta.url), { recursive: true }).filter((file) =>
+        file.endsWith(".scss")
+    );
+    const problems = [];
+
+    for (const file of files) {
+        const blocks = read(`../src/scss/${file}`).match(/(?:^\/\/\/.*\n)+/gm) ?? [];
+
+        for (const block of blocks) {
+            if (block.includes("/// @example") && !block.endsWith("///\n"))
+                problems.push(`${file}: ${block.split("\n")[0]}`);
+        }
+    }
+
+    expect(problems).toEqual([]);
+});

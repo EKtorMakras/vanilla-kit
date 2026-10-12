@@ -14,6 +14,7 @@
 ///   .excerpt {
 ///       @include kit.truncate(3); -> three lines, then "..."
 ///   }
+///
 @mixin truncate($lines: 1) {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -40,6 +41,7 @@
 ///   .nav-link {
 ///       @include kit.link-underline($color: primary, $origin: center);
 ///   }
+///
 @mixin link-underline($color: currentColor, $thickness: 2px, $offset: 0.15em, $origin: left) {
     position: relative;
     text-decoration: none;

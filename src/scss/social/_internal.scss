@@ -8,6 +8,7 @@
 /// @example scss
 ///   @include brand-color-styles(#0a66c2, null); -> color: #0a66c2;
 ///   @include brand-color-styles(#e4405f, linear-gradient(...)); -> color: #e4405f; i { background-image: linear-gradient(...); ... }
+///
 @mixin brand-color-styles($brand, $gradient) {
     color: $brand;
 
@@ -30,6 +31,7 @@
 /// @example scss
 ///   @include hover-color-styles(#0a66c2, null, true, null); -> &:hover { color: #0a66c2; }
 ///   @include hover-color-styles(#0a66c2, null, false, white); -> &:hover { color: white; }
+///
 @mixin hover-color-styles($brand, $gradient, $official-on-hover, $hover-color) {
     &:hover {
         @if $official-on-hover {

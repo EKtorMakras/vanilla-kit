@@ -46,6 +46,7 @@
 ///   .menu {
 ///       @include kit.btn(surface-fg, outlined, $hover-text: surface); -> theme keys work like palette names
 ///   }
+///
 @mixin btn(
     $color: null,
     $variant: filled,
@@ -102,6 +103,7 @@
 ///           @include kit.btn-size(lg);
 ///       }
 ///   }
+///
 @mixin btn-size($size) {
     $values: utils.require-key(config.$button-sizes, $size, "button size");
 
@@ -123,6 +125,7 @@
 ///   .panel {
 ///       @include kit.surface($background: card, $border: 1px solid line);
 ///   }
+///
 @mixin surface(
     $background: null,
     $color: null,
@@ -150,6 +153,7 @@
 ///   .product {
 ///       @include kit.card($background: card, $shadow: kit.shadow(lg));
 ///   }
+///
 @mixin card($background: null, $padding: tokens.space(6), $radius: tokens.radius(lg), $shadow: tokens.shadow(md)) {
     @include surface($background, $padding: $padding, $radius: $radius, $shadow: $shadow);
 }

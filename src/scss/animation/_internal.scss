@@ -75,6 +75,7 @@ $defaults: (
 /// @example scss
 ///   keyframes-name(fade-in) -> kit-fade-in
 ///   keyframes-name(bounce) -> error: Unknown animation `bounce`. Available: fade-in, fade-out, ...
+///
 @function keyframes-name($name) {
     @if not map.has-key($frames, $name) {
         @error "Unknown animation `#{$name}`. Available: #{map.keys($frames)}.";
@@ -90,6 +91,7 @@ $defaults: (
 /// @example scss
 ///   @include keyframes-block(fade-in);
 ///   -> @keyframes kit-fade-in { from { opacity: 0; } }
+///
 @mixin keyframes-block($name) {
     @keyframes #{keyframes-name($name)} {
         @each $step, $properties in map.get($frames, $name) {

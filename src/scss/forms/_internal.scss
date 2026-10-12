@@ -1,7 +1,57 @@
 /// Helpers of the forms topic. Not forwarded: the public API is _public.scss.
+@use "sass:list";
+@use "sass:selector";
+@use "sass:string";
 @use "../accessibility";
 @use "../config";
 @use "../tokens";
+
+/// A selector for the <label> that directly wraps a disabled control: the label goes just before the control's own
+/// compound selector, so ancestors in the selector (`.form input`) stay ancestors of the label.
+///
+/// @param {List} $selectors - The mixin's parent selector (`&`), a selector list.
+/// @param {String} $relation - `has` for the label itself, `child` for the control inside it.
+/// @return {List} A comma-separated selector list.
+/// @example scss
+///   disabled-label(input.check, has) -> label:has(> input.check:disabled)
+///   disabled-label(.form input, has) -> .form label:has(> input:disabled)
+///   disabled-label(.form input, child) -> .form label > input:disabled
+///
+@function disabled-label($selectors, $relation) {
+    $result: ();
+
+    @each $complex in selector.parse($selectors) {
+        $control: list.nth($complex, -1);
+        $label: "label > #{$control}:disabled";
+
+        @if $relation == has {
+            $label: "label:has(> #{$control}:disabled)";
+        }
+
+        $result: list.append($result, selector-before-last($complex, $label), comma);
+    }
+
+    @return $result;
+}
+
+/// Replaces the last compound of a complex selector, keeping its ancestors in front.
+///
+/// @param {List} $complex - A complex selector, e.g. `.form input`.
+/// @param {String} $last - The new last part, e.g. `label > input:disabled`.
+/// @return {String} The selector.
+/// @example scss
+///   selector-before-last(.form input, "label > input:disabled") -> .form label > input:disabled
+///   selector-before-last(input, "label > input:disabled") -> label > input:disabled
+///
+@function selector-before-last($complex, $last) {
+    $parts: ();
+
+    @for $index from 1 to list.length($complex) {
+        $parts: list.append($parts, list.nth($complex, $index), space);
+    }
+
+    @return string.unquote("#{list.append($parts, string.unquote($last), space)}");
+}
 
 // Border of an unchecked control or an empty field: the text color, faded.
 $default-border: color-mix(in srgb, currentColor 45%, transparent);
@@ -18,6 +68,7 @@ $default-border: color-mix(in srgb, currentColor 45%, transparent);
 ///   input[type="checkbox"] {
 ///       @include toggle-base(1.15em, 1.15em, currentColor, 0.25em);
 ///   }
+///
 @mixin toggle-base($inline-size, $block-size, $border-color, $radius) {
     appearance: none;
     display: inline-grid;
@@ -46,5 +97,16 @@ $default-border: color-mix(in srgb, currentColor 45%, transparent);
     &:disabled {
         opacity: config.$disabled-opacity;
         cursor: not-allowed;
+    }
+
+    // A wrapping <label> fades with its disabled control, text included; the control then keeps full opacity,
+    // so it is not faded twice.
+    @at-root #{disabled-label(&, has)} {
+        opacity: config.$disabled-opacity;
+        cursor: not-allowed;
+    }
+
+    @at-root #{disabled-label(&, child)} {
+        opacity: 1;
     }
 }

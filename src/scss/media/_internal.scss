@@ -13,6 +13,7 @@
 ///   breakpoint-width(md) -> 48rem
 ///   breakpoint-width(50rem) -> 50rem
 ///   breakpoint-width(tablet) -> error: Unknown breakpoint `tablet`. Available: sm, md, lg, xl, xxl.
+///
 @function breakpoint-width($value) {
     @if map.has-key(config.$breakpoints, $value) {
         @return map.get(config.$breakpoints, $value);

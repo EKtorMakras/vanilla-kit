@@ -13,6 +13,7 @@
 ///       @include kit.focus-ring($color: primary);
 ///   }
 ///   -> .card-link:focus-visible { outline: 2px solid var(--clr-primary); outline-offset: 3px; }
+///
 @mixin focus-ring($color: config.$focus-color, $offset: 3px, $width: 2px) {
     &:focus-visible {
         outline: $width solid theme.css-color($color);
@@ -28,6 +29,7 @@
 ///       @include kit.visually-hidden;
 ///   }
 ///   -> <button><i class="icon-search"></i><span class="sr-only">Search</span></button>
+///
 @mixin visually-hidden {
     position: absolute;
     width: 1px;

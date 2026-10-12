@@ -13,6 +13,7 @@ $root-font-size: 16px;
 ///   to-px(24px) -> 24px
 ///   to-px(24) -> 24px
 ///   to-px(1.5rem) -> error: Expected a pixel length or a unitless number...
+///
 @function to-px($value) {
     @if meta.type-of($value) != number {
         @error "Expected a pixel length or a unitless number, got `#{$value}`.";
