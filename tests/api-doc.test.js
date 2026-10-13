@@ -9,7 +9,7 @@ const { version } = JSON.parse(read("../package.json"));
 const PUBLIC_SCSS = readdirSync(new URL("../src/scss/", import.meta.url), { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && !["palettes", "utils"].includes(entry.name))
     .flatMap((entry) => [
-        ...read(`../src/scss/${entry.name}/_public.scss`).matchAll(/^@(?:mixin|function) ([a-z-]+)/gm),
+        ...read(`../src/scss/${entry.name}/_public.scss`).matchAll(/^@(?:mixin|function) ([a-z][a-z-]*)/gm),
     ])
     .map((match) => match[1]);
 
@@ -34,7 +34,7 @@ const TOPICS = readdirSync(new URL("../src/scss/", import.meta.url), { withFileT
 function publicMembers() {
     return TOPICS.flatMap((topic) => {
         const source = read(`../src/scss/${topic}/_public.scss`);
-        const pattern = /((?:^\/\/\/.*\n)+)@(mixin|function) ([a-z-]+)(?:\(([\s\S]*?)\))?\s*\{/gm;
+        const pattern = /((?:^\/\/\/.*\n)+)@(mixin|function) ([a-z][a-z-]*)(?:\(([\s\S]*?)\))?\s*\{/gm;
 
         return [...source.matchAll(pattern)].map(([, doc, kind, name, params = ""]) => ({
             doc,

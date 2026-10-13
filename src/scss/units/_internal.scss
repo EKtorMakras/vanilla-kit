@@ -2,8 +2,6 @@
 @use "sass:math";
 @use "sass:meta";
 
-$root-font-size: 16px;
-
 /// Reads a px length or a unitless number as px, so rem() and em() accept values copied from a design file.
 ///
 /// @param {Number} $value - A px length or a unitless number.

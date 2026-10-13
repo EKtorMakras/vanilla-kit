@@ -1,5 +1,6 @@
 /// Layout mixins: flex and grid patterns, a 12-column grid, containers and centering.
 @use "../config";
+@use "../units";
 @use "../utils";
 @use "internal";
 
@@ -27,14 +28,14 @@
 
 /// Stacks children vertically with the same gap between each one.
 ///
-/// @param {Number} $gap [1rem] - Space between children.
+/// @param {Number} $gap [16px in rem] - Space between children.
 /// @output `display: flex; flex-direction: column; gap: <gap>;`
 /// @example scss
 ///   .form {
 ///       @include kit.stack(kit.space(6));
 ///   }
 ///
-@mixin stack($gap: 1rem) {
+@mixin stack($gap: units.rem(16px)) {
     display: flex;
     flex-direction: column;
     gap: $gap;
@@ -42,7 +43,7 @@
 
 /// A row that wraps onto new lines, for tags, buttons or nav links.
 ///
-/// @param {Number} $gap [1rem] - Space between items, in both directions.
+/// @param {Number} $gap [16px in rem] - Space between items, in both directions.
 /// @param {String} $align [center] - `align-items` value.
 /// @param {String} $justify [flex-start] - `justify-content` value.
 /// @output `display: flex; flex-wrap: wrap; gap; align-items; justify-content;`
@@ -51,7 +52,7 @@
 ///       @include kit.cluster(kit.space(2));
 ///   }
 ///
-@mixin cluster($gap: 1rem, $align: center, $justify: flex-start) {
+@mixin cluster($gap: units.rem(16px), $align: center, $justify: flex-start) {
     display: flex;
     flex-wrap: wrap;
     gap: $gap;
@@ -61,16 +62,16 @@
 
 /// Responsive grid without breakpoints: as many columns as fit, each at least `$min` wide.
 ///
-/// @param {Number} $min [16rem] - Minimum column width; on narrow screens a column takes the full row.
+/// @param {Number} $min [256px in rem] - Minimum column width; on narrow screens a column takes the full row.
 /// @param {Number} $gap [1rem] - Space between cells.
 /// @param {Number | null} $max-columns [null] - Upper limit of columns on wide screens; `null` means no limit.
 /// @output `display: grid; grid-template-columns: repeat(auto-fit, minmax(..., 1fr)); gap: <gap>;`
 /// @example scss
 ///   .products {
-///       @include kit.grid(18rem, kit.space(6), $max-columns: 4); -> 1 to 4 columns as the screen grows
+///       @include kit.grid(28rem, kit.space(6), $max-columns: 4); -> 1 to 4 columns as the screen grows
 ///   }
 ///
-@mixin grid($min: 16rem, $gap: 1rem, $max-columns: null) {
+@mixin grid($min: units.rem(256px), $gap: units.rem(16px), $max-columns: null) {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(internal.grid-min-column($min, $gap, $max-columns), 1fr));
     gap: $gap;
@@ -87,7 +88,7 @@
 ///       @include kit.columns($gap: kit.space(4)); -> 12 columns
 ///   }
 ///
-@mixin columns($count: config.$columns, $gap: 1rem) {
+@mixin columns($count: config.$columns, $gap: units.rem(16px)) {
     @if not utils.is-whole-number($count) or $count < 1 {
         @error "columns() needs a whole column count from 1, got `#{$count}`.";
     }
@@ -122,7 +123,7 @@
 
 /// A centered column with a maximum width and side gutters on small screens.
 ///
-/// @param {Number} $max [config.$container] - Maximum width (72rem by default).
+/// @param {Number} $max [config.$container] - Maximum width (1152px, in rem, by default).
 /// @param {Number} $gutter [config.$gutter] - Minimum space on each side.
 /// @output `width: min(calc(100% - <gutter> * 2), <max>); margin-inline: auto;`
 /// @example scss
@@ -130,7 +131,7 @@
 ///       @include kit.container;
 ///   }
 ///   .article {
-///       @include kit.container(45rem);
+///       @include kit.container(72rem); -> 720px
 ///   }
 ///
 @mixin container($max: config.$container, $gutter: config.$gutter) {
@@ -186,13 +187,13 @@
 
 /// Vertical padding for a page section that grows with the screen width.
 ///
-/// @param {Number | String} $padding [clamp(3rem, 8vw, 6rem)] - Any `padding-block` value.
+/// @param {Number | String} $padding [clamp(48px, 8vw, 96px) in rem] - Any `padding-block` value.
 /// @output `padding-block: <padding>;`
 /// @example scss
 ///   .features {
 ///       @include kit.section;
 ///   }
 ///
-@mixin section($padding: clamp(3rem, 8vw, 6rem)) {
+@mixin section($padding: clamp(#{units.rem(48px)}, 8vw, #{units.rem(96px)})) {
     padding-block: $padding;
 }

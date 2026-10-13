@@ -4,24 +4,49 @@
 @use "sass:meta";
 @use "../config";
 
-/// The width of a breakpoint: a $breakpoints key becomes its length; a length passes through.
+// What 1em means in a media query: the browser default font size.
+$browser-font-size: 16px;
+
+/// The width of a breakpoint for a media query: a $breakpoints key or a length, in em (see media-length()).
 ///
 /// @param {String | Number} $value - A key or a length.
-/// @return {Number} A length.
+/// @return {Number} An em length.
 /// @throws When the key is unknown and the value is not a length; the message lists the keys.
 /// @example scss
-///   breakpoint-width(md) -> 48rem
-///   breakpoint-width(50rem) -> 50rem
+///   breakpoint-width(md) -> 48em
+///   breakpoint-width(800px) -> 50em
 ///   breakpoint-width(tablet) -> error: Unknown breakpoint `tablet`. Available: sm, md, lg, xl, xxl.
 ///
 @function breakpoint-width($value) {
     @if map.has-key(config.$breakpoints, $value) {
-        @return map.get(config.$breakpoints, $value);
+        @return media-length(map.get(config.$breakpoints, $value));
     }
 
     @if meta.type-of($value) == number and not math.is-unitless($value) {
-        @return $value;
+        @return media-length($value);
     }
 
     @error "Unknown breakpoint `#{$value}`. Available: #{map.keys(config.$breakpoints)}.";
+}
+
+/// A length for a media query, in em. Media queries measure rem and em against the browser's 16px, never against
+/// the page's root font size, so px and rem (of `$root-font-size`) are converted first.
+///
+/// @param {Number} $value - A px, rem or em length.
+/// @return {Number} An em length; other units pass through.
+/// @example scss
+///   media-length(768px) -> 48em
+///   media-length(64rem) -> 40em (with $root-font-size: 10px, 64rem is 640px)
+///   media-length(30em) -> 30em
+///
+@function media-length($value) {
+    @if math.unit($value) == "px" {
+        @return math.div($value, $browser-font-size) * 1em;
+    }
+
+    @if math.unit($value) == "rem" {
+        @return math.div(math.div($value, 1rem) * config.$root-font-size, $browser-font-size) * 1em;
+    }
+
+    @return $value;
 }

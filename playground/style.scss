@@ -20,8 +20,8 @@ input {
     @include kit.focus-ring(kit.color(accent));
 }
 .topbar {
-    @include kit.cluster(1rem, center, space-between);
-    padding: 1.25rem 5%;
+    @include kit.cluster(1.6rem, center, space-between);
+    padding: 2rem 5%;
     border-bottom: 1px solid kit.color(line);
 }
 .wordmark {
@@ -30,12 +30,12 @@ input {
 }
 .wordmark span {
     color: kit.color(accent);
-    margin-right: 1rem;
+    margin-right: 1.6rem;
 }
 .version,
 .eyebrow {
     font:
-        600 0.7rem/1.5 ui-monospace,
+        600 1.12rem/1.5 ui-monospace,
         monospace;
     letter-spacing: 0.12em;
     color: kit.color(muted);
@@ -47,67 +47,72 @@ input {
     }
 }
 main {
-    @include kit.container(72rem);
+    @include kit.container(115.2rem);
 }
 .intro {
-    padding-block: 5rem 3.5rem;
-    max-width: 46rem;
+    padding-block: 8rem 5.6rem;
+    max-width: 73.6rem;
 }
 h1 {
-    font-size: clamp(3.3rem, 8vw, 6.5rem);
+    font-size: clamp(5.28rem, 8vw, 10.4rem);
     line-height: 1.02;
     letter-spacing: -0.065em;
-    margin-block: 1rem 1.6rem;
+    margin-block: 1.6rem 2.56rem;
 }
 h1 span {
     color: kit.color(accent);
 }
 .lead {
     color: kit.color(muted);
-    max-width: 38rem;
-    font-size: 1.08rem;
+    max-width: 60.8rem;
+    font-size: 1.728rem;
 }
 .intro-tags {
-    @include kit.cluster(0.65rem);
-    margin-top: 1.7rem;
+    @include kit.cluster(1.04rem);
+    margin-top: 2.72rem;
 }
 .intro-tags span,
 .file-tag {
     border: 1px solid kit.color(line);
     border-radius: 5px;
-    padding: 0.3rem 0.65rem;
+    padding: 0.48rem 1.04rem;
     font:
-        0.75rem ui-monospace,
+        1.2rem ui-monospace,
         monospace;
     color: kit.color(muted);
 }
 .panel {
-    @include kit.surface(kit.color(panel), kit.color(text), clamp(1rem, 3vw, 2rem), $border: 1px solid kit.color(line));
-    margin-bottom: 1.5rem;
+    @include kit.surface(
+        kit.color(panel),
+        kit.color(text),
+        clamp(1.6rem, 3vw, 3.2rem),
+        $border: 1px solid kit.color(line)
+    );
+    margin-bottom: 2.4rem;
 }
 .section-heading {
-    @include kit.cluster(1rem, center, space-between);
-    margin-bottom: 1.7rem;
+    @include kit.cluster(1.6rem, center, space-between);
+    margin-bottom: 2.72rem;
 }
 h2 {
-    font-size: 1.35rem;
+    font-size: 2.16rem;
     letter-spacing: -0.03em;
-    margin-top: 0.4rem;
+    margin-top: 0.64rem;
 }
 .example-grid {
-    @include kit.grid(22rem, 2rem);
+    @include kit.grid(35.2rem, 3.2rem);
 }
 .preview {
-    @include kit.stack(1.5rem);
+    @include kit.stack(2.4rem);
     justify-content: center;
 }
 .preview p,
 .sample-card p {
     color: kit.color(muted);
-    font-size: 0.9rem;
+    font-size: 1.44rem;
 }
 .button-row {
-    @include kit.cluster(0.75rem);
+    @include kit.cluster(1.2rem);
 }
 .primary-button {
     @include kit.btn(accent); // token name → var(--clr-accent) + var(--clr-accent-fg)
@@ -130,12 +135,12 @@ h2 {
     @include kit.btn-size(sm);
 }
 .color-control {
-    @include kit.cluster(0.75rem);
-    font-size: 0.8rem;
+    @include kit.cluster(1.2rem);
+    font-size: 1.28rem;
 }
 input[type="color"] {
-    width: 2.5rem;
-    height: 2rem;
+    width: 4rem;
+    height: 3.2rem;
     padding: 2px;
     border: 1px solid kit.color(line);
     border-radius: 5px;
@@ -143,15 +148,15 @@ input[type="color"] {
 }
 pre {
     margin: 0;
-    padding: 1.5rem;
+    padding: 2.4rem;
     overflow: auto;
     background: kit.color(bg);
-    border-radius: 0.6rem;
-    font-size: 0.8rem;
+    border-radius: 0.96rem;
+    font-size: 1.28rem;
     line-height: 1.8;
 }
 .cards {
-    @include kit.grid(15rem);
+    @include kit.grid(24rem);
 }
 .sample-card {
     @include kit.surface(kit.color(bg), $border: 1px solid kit.color(line));
@@ -164,55 +169,55 @@ pre {
 .card-number {
     color: kit.color(accent);
     font:
-        1rem ui-monospace,
+        1.6rem ui-monospace,
         monospace;
 }
 .sample-card code {
-    font-size: 0.7rem;
+    font-size: 1.12rem;
     overflow-wrap: anywhere;
 }
 .text-label {
     display: block;
-    margin-bottom: 0.5rem;
-    font-size: 0.85rem;
+    margin-bottom: 0.8rem;
+    font-size: 1.36rem;
 }
 input[type="text"] {
     width: 100%;
-    padding: 0.8rem;
+    padding: 1.28rem;
     background: kit.color(bg);
     color: kit.color(text);
     border: 1px solid kit.color(line);
-    border-radius: 0.5rem;
+    border-radius: 0.8rem;
 }
 .utility-result {
-    @include kit.cluster(1rem, center, space-between);
-    padding-top: 1rem;
-    font-size: 0.85rem;
+    @include kit.cluster(1.6rem, center, space-between);
+    padding-top: 1.6rem;
+    font-size: 1.36rem;
 }
 .utility-result code {
     color: kit.color(muted);
 }
 footer {
-    @include kit.cluster(1rem, center, space-between);
-    padding-block: 1rem 3rem;
+    @include kit.cluster(1.6rem, center, space-between);
+    padding-block: 1.6rem 4.8rem;
     color: kit.color(muted);
-    font-size: 0.75rem;
+    font-size: 1.2rem;
 }
 
 .palette {
-    @include kit.grid(8rem, 0.5rem);
-    margin-block: 1.5rem;
+    @include kit.grid(12.8rem, 0.8rem);
+    margin-block: 2.4rem;
 }
 .swatch {
-    padding: 1.25rem 0.7rem;
-    border-radius: 0.5rem;
-    font: 0.8rem/1.6 monospace;
+    padding: 2rem 1.12rem;
+    border-radius: 0.8rem;
+    font: 1.28rem/1.6 monospace;
     overflow-wrap: anywhere;
 }
 
 .socials {
     @include kit.cluster(kit.space(3));
-    margin-block: 1.5rem;
+    margin-block: 2.4rem;
 }
 .social {
     @include kit.social-icon(github, lg, $background: kit.color(bg));
@@ -229,16 +234,16 @@ footer {
 
 .columns-demo {
     @include kit.columns($gap: kit.space(3));
-    margin-block: 1.5rem;
+    margin-block: 2.4rem;
 }
 .cell {
     @include kit.span(12);
-    padding: 0.9rem 0.7rem;
-    border-radius: 0.5rem;
+    padding: 1.44rem 1.12rem;
+    border-radius: 0.8rem;
     background: kit.color(primary-100);
     color: kit.color(primary-100-fg);
     font:
-        0.75rem/1.4 ui-monospace,
+        1.2rem/1.4 ui-monospace,
         monospace;
 }
 .cell--full {
@@ -272,7 +277,7 @@ footer {
 
 // Form controls: real inputs without the browser's default look.
 .form-demo {
-    @include kit.grid(14rem, kit.space(6));
+    @include kit.grid(22.4rem, kit.space(6));
     align-items: start;
 }
 

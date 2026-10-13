@@ -27,7 +27,7 @@
 ///   `--ff-*`, `--z-*`, `--container` and `--gutter` (names follow `$prefixes`).
 /// @example scss
 ///   :root {
-///       @include kit.properties; -> --space-1: 0.25rem; --radius-md: 0.5rem; ...
+///       @include kit.properties; -> --space-1: 0.4rem; --radius-md: 0.8rem; ...
 ///   }
 ///
 @mixin properties {
@@ -54,8 +54,8 @@
 /// @return {String | Number} `var(--space-<step>, <fallback>)`, or `0` for step 0.
 /// @throws When the step is not whole or out of range.
 /// @example scss
-///   gap: kit.space(4); -> var(--space-4, 1rem)
-///   margin: kit.space(0) kit.space(2); -> 0 var(--space-2, 0.5rem)
+///   gap: kit.space(4); -> var(--space-4, 1.6rem)
+///   margin: kit.space(0) kit.space(2); -> 0 var(--space-2, 0.8rem)
 ///
 @function space($step) {
     @if not utils.is-whole-number($step) {
@@ -79,7 +79,7 @@
 /// @return {String} `var(--radius-<key>, <value>)`.
 /// @throws When the key is unknown; the message lists the keys.
 /// @example scss
-///   border-radius: kit.radius(lg); -> var(--radius-lg, 1rem)
+///   border-radius: kit.radius(lg); -> var(--radius-lg, 1.6rem)
 ///
 @function radius($key: md) {
     @return internal.token-variable(radius, config.$radius-scale, $key, "radius");
@@ -103,7 +103,7 @@
 /// @return {String} `var(--fs-<key>, <value>)`.
 /// @throws When the key is unknown; the message lists the keys.
 /// @example scss
-///   font-size: kit.fs(xl); -> var(--fs-xl, clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem))
+///   font-size: kit.fs(xl); -> var(--fs-xl, clamp(2rem, 1.76rem + 0.6vw, 2.4rem))
 ///
 @function fs($key: md) {
     @return internal.token-variable(font-size, config.$font-sizes, $key, "font size");

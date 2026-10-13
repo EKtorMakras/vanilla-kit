@@ -6,6 +6,7 @@
 @use "../assets";
 @use "../theme/internal" as theme;
 @use "../tokens";
+@use "../units";
 @use "../utils";
 @use "internal";
 
@@ -84,8 +85,8 @@
 /// @param {String | Color} $thumb [rgb(0 0 0 / 15%)] - Thumb color.
 /// @param {String | Color} $thumb-hover [rgb(0 0 0 / 25%)] - Thumb color on hover (WebKit only).
 /// @param {String | Color} $track [rgb(0 0 0 / 5%)] - Track color.
-/// @param {Number} $size [0.5rem] - Scrollbar thickness (WebKit only).
-/// @param {Number} $radius [0.25rem] - Thumb and track radius (WebKit only).
+/// @param {Number} $size [8px in rem] - Scrollbar thickness (WebKit only).
+/// @param {Number} $radius [4px in rem] - Thumb and track radius (WebKit only).
 /// @output `&::-webkit-scrollbar*` rules, and `scrollbar-color` / `scrollbar-width: thin` where those are unsupported.
 /// @example scss
 ///   .code-block {
@@ -97,8 +98,8 @@
     $thumb: rgb(0 0 0 / 15%),
     $thumb-hover: rgb(0 0 0 / 25%),
     $track: rgb(0 0 0 / 5%),
-    $size: 0.5rem,
-    $radius: 0.25rem
+    $size: units.rem(8px),
+    $radius: units.rem(4px)
 ) {
     $thumb: theme.css-color($thumb);
     $thumb-hover: theme.css-color($thumb-hover);

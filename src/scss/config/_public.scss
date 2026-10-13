@@ -1,34 +1,59 @@
 /// Every setting of the kit. All values are !default.
-/// - Override them once, on the first import: `@use ".../scss" as kit with ($container: 80rem)`.
+/// - Override them once, on the first import: `@use ".../scss" as kit with ($container: 1200px)`.
 /// - Map settings are merged into the defaults below, nested maps included: list only what changes,
-///   e.g. `$breakpoints: (sm: 40rem)`. A `null` value removes a key: `$breakpoints: (xxl: null)`.
+///   e.g. `$breakpoints: (sm: 640px)`. A `null` value removes a key: `$breakpoints: (xxl: null)`.
 /// - `$colors`, `$themes` and `$color-steps` are your own data and replace the defaults as a whole.
-/// - Lengths assume the browser default root font size (1rem = 16px).
+/// - Sizes are designed in px and emitted in rem of `$root-font-size` (10px: 1rem = 10px), so they respect the
+///   browser's font size setting. Your own values may be px or rem of the same root.
+@use "sass:math";
 @use "../utils/maps";
 
+// ======== Root ======== //
+/// The font size of <html>: 1rem. The default 10px makes rem easy to read (2.4rem = 24px); kit.reset sets it as
+/// `html { font-size: 62.5% }`, a percentage that still follows the user's browser font size.
+/// Set 16px to keep the browser default root.
+/// @type Number
+/// @example scss
+///   $root-font-size: 10px -> kit.rem(24px) is 2.4rem; kit.space(4) is 1.6rem (16px)
+///   $root-font-size: 16px -> kit.rem(24px) is 1.5rem
+///
+$root-font-size: 10px !default;
+
+// A px design value in rem of $root-font-size. Private to this file; elsewhere use units.rem().
+@function -rem($pixels) {
+    @return math.div($pixels, $root-font-size) * 1rem;
+}
+
+// A fluid size between two px sizes, growing with the viewport width.
+@function -fluid($min, $preferred, $viewport, $max) {
+    @return clamp(#{-rem($min)}, #{-rem($preferred)} + #{$viewport}, #{-rem($max)});
+}
+
 // ======== Media ======== //
-/// Screen widths for `respond()`, `respond-below()` and `respond-between()`.
+/// Screen widths for `respond()`, `respond-below()` and `respond-between()`, in px.
+/// - Media queries ignore the root font size, so the kit emits them in em of the browser's 16px; a rem value
+///   here is read with `$root-font-size` like everywhere else.
 /// @type Map
 /// @example scss
-///   $breakpoints: (sm: 40rem) -> sm moves to 40rem, md...xxl stay
+///   $breakpoints: (sm: 640px) -> sm moves to 640px, md...xxl stay
 ///   $breakpoints: (xxl: null) -> no xxl breakpoint
 ///
 $breakpoints: () !default;
 $breakpoints: maps.with-defaults(
     $breakpoints,
     (
-        sm: 36rem,
-        md: 48rem,
-        lg: 64rem,
-        xl: 80rem,
-        xxl: 96rem,
+        sm: 576px,
+        md: 768px,
+        lg: 1024px,
+        xl: 1280px,
+        xxl: 1536px,
     )
 );
 
 // ======== Spacing ======== //
 /// One spacing step: `space(n)` is n times this unit, emitted as `--space-1...<$space-steps>`.
 /// @type Number
-$space-unit: 0.25rem !default;
+$space-unit: -rem(4px) !default;
 /// The highest `space()` step.
 /// @type Number
 $space-steps: 16 !default;
@@ -36,10 +61,10 @@ $space-steps: 16 !default;
 // ======== Layout ======== //
 /// Maximum width of `container()` and the `--container` variable.
 /// @type Number
-$container: 72rem !default;
+$container: -rem(1152px) !default;
 /// Minimum side space of `container()` and the `--gutter` variable.
 /// @type Number
-$gutter: 1.5rem !default;
+$gutter: -rem(24px) !default;
 
 /// Default column count of `columns()`, as in Vuetify and Bootstrap.
 /// @type Number
@@ -52,10 +77,10 @@ $radius-scale: () !default;
 $radius-scale: maps.with-defaults(
     $radius-scale,
     (
-        sm: 0.25rem,
-        md: 0.5rem,
-        lg: 1rem,
-        xl: 1.5rem,
+        sm: -rem(4px),
+        md: -rem(8px),
+        lg: -rem(16px),
+        xl: -rem(24px),
         full: 999px,
     )
 );
@@ -86,14 +111,14 @@ $font-sizes: () !default;
 $font-sizes: maps.with-defaults(
     $font-sizes,
     (
-        xs: 0.75rem,
-        sm: 0.875rem,
-        md: 1rem,
-        lg: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem),
-        xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem),
-        xxl: clamp(1.5rem, 1.25rem + 1vw, 2rem),
-        xxxl: clamp(1.875rem, 1.5rem + 1.5vw, 2.5rem),
-        display: clamp(2.5rem, 1.75rem + 3vw, 4rem),
+        xs: -rem(12px),
+        sm: -rem(14px),
+        md: -rem(16px),
+        lg: -fluid(18px, 16.8px, 0.3vw, 20px),
+        xl: -fluid(20px, 17.6px, 0.6vw, 24px),
+        xxl: -fluid(24px, 20px, 1vw, 32px),
+        xxxl: -fluid(30px, 24px, 1.5vw, 40px),
+        display: -fluid(40px, 28px, 3vw, 64px),
     )
 );
 
@@ -374,10 +399,10 @@ $social-icon-sizes: () !default;
 $social-icon-sizes: maps.with-defaults(
     $social-icon-sizes,
     (
-        sm: 1rem,
-        md: 1.5rem,
-        lg: 2rem,
-        xl: 2.5rem,
+        sm: -rem(16px),
+        md: -rem(24px),
+        lg: -rem(32px),
+        xl: -rem(40px),
     )
 );
 

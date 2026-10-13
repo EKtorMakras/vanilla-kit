@@ -40,7 +40,7 @@ Configure the kit once, in a settings file, and import that file everywhere:
 ```scss
 // styles/_settings.scss: the only place the kit is configured
 @forward "@emakras/vanilla-kit/scss" with (
-    $container: 80rem,
+    $container: 1200px,
 
     // Palette: each color becomes --clr-<name>-50…950, --clr-<name> and readable -fg colors.
     $colors: (
@@ -85,7 +85,7 @@ Configure the kit once, in a settings file, and import that file everywhere:
 }
 
 .products {
-    @include kit.grid(18rem, kit.space(6), $max-columns: 4);
+    @include kit.grid(28rem, kit.space(6), $max-columns: 4);
 }
 ```
 
@@ -98,7 +98,7 @@ Configure the kit once, in a settings file, and import that file everywhere:
   and `-fg` colors. Replace one in `$colors` (`error: #b00020`) and change it per theme like primary (`dark: (success: #66bb6a)`).
 - Variable prefixes (`clr`, `space`, `radius`…) are configured in `$prefixes`; `kit.color()` and the accessors follow them.
 - The settings file must be the first place the kit is loaded, otherwise Sass refuses the configuration.
-- Map settings merge into the defaults: list only what changes (`$breakpoints: (sm: 40rem)`, nested maps too);
+- Map settings merge into the defaults: list only what changes (`$breakpoints: (sm: 640px)`, nested maps too);
   `null` removes a key (`(xxl: null)`). `$colors`, `$themes` and `$color-steps` are replaced as a whole.
 - A single topic can be loaded too: `@use "@emakras/vanilla-kit/scss/layout"`.
 - Standalone Sass CLI: `sass --pkg-importer=node` and `@use "pkg:@emakras/vanilla-kit" as kit`.
@@ -108,7 +108,8 @@ Configure the kit once, in a settings file, and import that file everywhere:
 `kit.theme` (or `kit.properties` for tokens only) emits `--space-1…16`, `--radius-*`, `--shadow-*`, `--fs-*`, `--fw-*`, `--ff-*`, `--duration-*`,
 `--ease-*`, `--z-*`, `--container` and `--gutter`.
 Accessors return `var(--name, fallback)`, so they work even without `properties`.
-An unknown key is a compile error that lists the available keys. Sizes assume a 16px root.
+An unknown key is a compile error that lists the available keys. Sizes are designed in px and emitted in rem of `$root-font-size`: 10px by default (1rem = 10px), set by
+`kit.reset` as `html { font-size: 62.5% }`. Media queries use em, so they follow the user's font size.
 
 ### Colors in mixins
 
@@ -218,7 +219,7 @@ import { arrChunk, formatDate, truncateString } from "@emakras/vanilla-kit";
 pnpm check
 pnpm pack --pack-destination /tmp
 # From another project:
-pnpm add /tmp/emakras-vanilla-kit-0.5.2.tgz
+pnpm add /tmp/emakras-vanilla-kit-0.6.0.tgz
 ```
 
 The archive contains only SCSS, JS and package documentation. Vite, the tests and the playground are
@@ -226,7 +227,7 @@ development tools; no library build or registry is needed for a local install.
 The package stays private. It is distributed from GitHub through version tags, without npm publish.
 
 ```sh
-pnpm add "git+ssh://git@github.com/EKtorMakras/vanilla-kit.git#v0.5.2"
+pnpm add "git+ssh://git@github.com/EKtorMakras/vanilla-kit.git#v0.6.0"
 ```
 
 The SCSS API is a simplified version of the Big starter, not a compatible copy. Class generators and the

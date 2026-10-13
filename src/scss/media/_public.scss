@@ -1,9 +1,10 @@
-/// Mobile-first media queries. Breakpoints accept a $breakpoints key or any length.
+/// Mobile-first media queries. Breakpoints accept a $breakpoints key or any length; queries are emitted in em, so they
+/// follow the user's browser font size.
 @use "internal";
 
 /// Applies styles from a breakpoint up (mobile first).
 ///
-/// @param {String | Number} $breakpoint - A `$breakpoints` key (`sm`, `md`, `lg`, `xl`, `xxl`) or a length, e.g. `50rem`.
+/// @param {String | Number} $breakpoint - A `$breakpoints` key (`sm`, `md`, `lg`, `xl`, `xxl`) or a length: px (`800px`), rem of the root or em.
 /// @content The styles for that width and wider.
 /// @output `@media (width >= <breakpoint>) { ... }`
 /// @throws When the key is unknown and the value is not a length.
@@ -12,7 +13,7 @@
 ///       grid-template-columns: 1fr;
 ///
 ///       @include kit.respond(md) {
-///           grid-template-columns: 1fr 1fr; -> @media (width >= 48rem)
+///           grid-template-columns: 1fr 1fr; -> @media (width >= 48em)
 ///       }
 ///   }
 ///
@@ -31,7 +32,7 @@
 /// @example scss
 ///   .sidebar {
 ///       @include kit.respond-below(md) {
-///           display: none; -> @media (width < 48rem)
+///           display: none; -> @media (width < 48em)
 ///       }
 ///   }
 ///
@@ -51,7 +52,7 @@
 /// @example scss
 ///   .hero {
 ///       @include kit.respond-between(sm, lg) {
-///           padding-inline: kit.space(8); -> @media (36rem <= width < 64rem)
+///           padding-inline: kit.space(8); -> @media (36em <= width < 64em)
 ///       }
 ///   }
 ///

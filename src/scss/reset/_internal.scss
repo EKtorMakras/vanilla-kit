@@ -1,9 +1,16 @@
 /// Helpers of the reset topic. Not forwarded: the public API is _public.scss.
+@use "sass:math";
+@use "../config";
+@use "../units";
+
+// The browser's default root font size; $root-font-size is set relative to it.
+$browser-font-size: 16px;
 
 /// The reset rules without a layer; reset() decides whether they go inside @layer.
 ///
 /// @output Border-box sizing, no default margins, responsive media, inherited form fonts, balanced headings,
 ///   unstyled `[role="list"]` lists, sticky-header-aware anchors and reduced motion.
+///   With a `$root-font-size` other than 16px, also `html { font-size: <percent> }` and 16px body text.
 /// @example scss
 ///   @layer reset {
 ///       @include reset-rules;
@@ -23,6 +30,17 @@
     html {
         -webkit-text-size-adjust: none;
         text-size-adjust: none;
+    }
+
+    // A percentage keeps the user's browser font size setting: 62.5% of 16px is 10px, of 20px is 12.5px.
+    @if config.$root-font-size != $browser-font-size {
+        html {
+            font-size: math.percentage(math.div(config.$root-font-size, $browser-font-size));
+        }
+
+        body {
+            font-size: units.rem(16px);
+        }
     }
 
     body {

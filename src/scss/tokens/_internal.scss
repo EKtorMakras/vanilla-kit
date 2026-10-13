@@ -11,7 +11,7 @@
 /// @return {String} A `var()` with fallback.
 /// @throws When the key is unknown; the message lists the keys.
 /// @example scss
-///   token-variable(radius, (md: 0.5rem, lg: 1rem), lg, "radius") -> var(--radius-lg, 1rem)
+///   token-variable(radius, (md: 0.8rem, lg: 1.6rem), lg, "radius") -> var(--radius-lg, 1.6rem)
 ///
 @function token-variable($group, $values, $key, $label) {
     $value: utils.require-key($values, $key, $label);

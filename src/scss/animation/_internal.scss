@@ -1,5 +1,6 @@
 /// Helpers of the animation topic. Not forwarded: the public API is _public.scss.
 @use "sass:map";
+@use "../units";
 @use "../utils";
 
 /// Every animation: keyframe step -> properties. Individual transforms (translate, scale, rotate) leave the
@@ -18,13 +19,16 @@ $frames: (
     slide-up: (
         from: (
             opacity: 0,
-            translate: 0 1rem,
+            translate: 0 units.rem(16px),
         ),
     ),
     slide-down: (
         from: (
             opacity: 0,
-            translate: 0 -1rem,
+            translate: 0
+                (
+                    -(units.rem(16px)),
+                ),
         ),
     ),
     scale-in: (
@@ -45,10 +49,13 @@ $frames: (
     ),
     shake: (
         "20%, 60%": (
-            translate: -0.375rem 0,
+            translate: (
+                -(units.rem(6px)),
+            )
+            0,
         ),
         "40%, 80%": (
-            translate: 0.375rem 0,
+            translate: units.rem(6px) 0,
         ),
     ),
 );

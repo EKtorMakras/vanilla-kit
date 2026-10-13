@@ -16,7 +16,7 @@
 ///   @use "settings" as kit;
 ///
 ///   @include kit.theme;
-///   -> :root { --space-1: 0.25rem; ...; --clr-primary-500: #7357e8; --clr-surface: var(--clr-neutral-50); ... }
+///   -> :root { --space-1: 0.4rem; ...; --clr-primary-500: #7357e8; --clr-surface: var(--clr-neutral-50); ... }
 ///   -> :root[data-theme=dark] { --clr-primary-500: #a594f9; ...; color-scheme: dark; }
 ///
 @mixin theme {

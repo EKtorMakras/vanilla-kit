@@ -37,7 +37,7 @@ test("Configuration on the first import reaches tokens and layout", () => {
 
 test("Map settings merge into the defaults: partial and nested changes, null removes a key", () => {
     const config = ` with (
-        $breakpoints: (sm: 40rem, xxl: null),
+        $breakpoints: (sm: 640px, xxl: null),
         $button-sizes: (md: (padding: 1em 2em), xl: (padding: 0.9em 2em, font-size: xl)),
         $prefixes: (color: c)
     )`;
@@ -51,24 +51,41 @@ test("Map settings merge into the defaults: partial and nested changes, null rem
         config
     );
 
-    expect(result).toContain("width >= 40rem");
-    expect(result).toContain("width >= 48rem");
-    expect(result).toMatch(/\.md \{\s*padding: 1em 2em;\s*font-size: var\(--fs-md, 1rem\)/);
+    expect(result).toContain("width >= 40em");
+    expect(result).toContain("width >= 48em");
+    expect(result).toMatch(/\.md \{\s*padding: 1em 2em;\s*font-size: var\(--fs-md, 1\.6rem\)/);
     expect(result).toMatch(/\.xl \{\s*padding: 0\.9em 2em/);
     expect(result).toMatch(/\.lg \{\s*padding: 0\.75em 1\.6em/);
     expect(result).toContain("--c-success:");
-    expect(result).toContain("gap: var(--space-2, 0.5rem)");
+    expect(result).toContain("gap: var(--space-2, 0.8rem)");
     expect(() => kit(".a { @include kit.respond(xxl) { b: c; } }", config)).toThrow(/Unknown breakpoint `xxl`/);
     expect(() => kit("", " with ($breakpoints: 40rem)")).toThrow(/take a map of changes/);
 });
 
 test("Token accessors return variables with fallbacks and reject unknown keys", () => {
     expect(kit(".x { r: kit.radius(lg); z: kit.z(modal); s: kit.space(0); }")).toMatch(
-        /r: var\(--radius-lg, 1rem\);\s*z: var\(--z-modal, 1000\);\s*s: 0/
+        /r: var\(--radius-lg, 1\.6rem\);\s*z: var\(--z-modal, 1000\);\s*s: 0/
     );
     expect(() => kit(".x { r: kit.radius(huge); }")).toThrow(/Unknown radius `huge`/);
     expect(() => kit(".x { g: kit.space(1.5); }")).toThrow(/whole unitless step/);
     expect(() => kit(".x { g: kit.space(99); }")).toThrow(/from 0 to 16/);
+});
+
+test("Root font size: px designs in rem of $root-font-size; the reset sets 62.5% for the default 10px", () => {
+    const ten = kit(":root { @include kit.properties; } @include kit.reset($layer: null);");
+    const sixteen = kit(
+        ":root { @include kit.properties; } @include kit.reset($layer: null);",
+        " with ($root-font-size: 16px)"
+    );
+
+    expect(ten).toContain("--space-1: 0.4rem");
+    expect(ten).toContain("--fs-md: 1.6rem");
+    expect(ten).toContain("--container: 115.2rem");
+    expect(ten).toMatch(/html \{\s*font-size: 62\.5%;\s*\}\s*body \{\s*font-size: 1\.6rem;/);
+    expect(sixteen).toContain("--space-1: 0.25rem");
+    expect(sixteen).toContain("--fs-md: 1rem");
+    expect(sixteen).not.toContain("62.5%");
+    expect(kit(".x { a: kit.rem(24px); }", " with ($root-font-size: 16px)")).toContain("a: 1.5rem");
 });
 
 test("Font families are tokens: quoted names survive, a partial change keeps the other stacks", () => {
@@ -82,13 +99,17 @@ test("Font families are tokens: quoted names survive, a partial change keeps the
     expect(() => kit(".x { a: kit.ff(serif); }")).toThrow(/Unknown font family `serif`/);
 });
 
-test("Media queries are mobile-first and accept keys or lengths", () => {
+test("Media queries are mobile-first, in em of the browser's 16px, whatever the root font size", () => {
     const result = kit(
-        ".x { @include kit.respond(md) { a: b; } @include kit.respond-below(30rem) { a: b; } @include kit.respond-between(sm, lg) { a: b; } }"
+        ".x { @include kit.respond(md) { a: b; } @include kit.respond-below(48rem) { a: b; } @include kit.respond-between(sm, lg) { a: b; } @include kit.respond(30em) { a: b; } }"
     );
-    expect(result).toContain("(width >= 48rem)");
-    expect(result).toContain("(width < 30rem)");
-    expect(result).toContain("(36rem <= width < 64rem)");
+    expect(result).toContain("(width >= 48em)");
+    expect(result).toContain("(width < 30em)");
+    expect(result).toContain("(36em <= width < 64em)");
+    expect(result).toContain("(width >= 30em)");
+    expect(kit(".x { @include kit.respond(48rem) { a: b; } }", " with ($root-font-size: 16px)")).toContain(
+        "(width >= 48em)"
+    );
     expect(() => kit("@include kit.respond(huge) {}")).toThrow(/Unknown breakpoint/);
 });
 
@@ -267,7 +288,7 @@ test("Helpers keep their documented output", () => {
     const result = kit(
         '.x { a: kit.rem(24px); b: kit.em(24, 12); c: kit.strip-unit(3rem); d: kit.svg-url("<svg></svg>"); @include kit.grid(15rem, 1rem, 3); @include kit.triangle(10px, up, red); }'
     );
-    expect(result).toContain("a: 1.5rem");
+    expect(result).toContain("a: 2.4rem");
     expect(result).toContain("b: 2em");
     expect(result).toContain("c: 3");
     expect(result).toContain("xmlns=%22http://www.w3.org/2000/svg%22");
@@ -369,7 +390,7 @@ test("Prefixes come from config and reach tokens, theme, color() and buttons", (
 
     expect(result).toContain("--s-2:");
     expect(result).toContain("--c-primary-500:");
-    expect(result).toContain("gap: var(--s-2, 0.5rem)");
+    expect(result).toContain("gap: var(--s-2, 0.8rem)");
     expect(result).toContain("color: var(--c-primary)");
     expect(result).toContain("background-color: var(--c-primary-500)");
     expect(result).not.toContain("--clr-");
