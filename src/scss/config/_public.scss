@@ -4,8 +4,10 @@
 ///   e.g. `$breakpoints: (sm: 640px)`. A `null` value removes a key: `$breakpoints: (xxl: null)`.
 /// - `$colors`, `$themes` and `$color-steps` are your own data and replace the defaults as a whole.
 /// - Sizes are designed in px and emitted in rem of `$root-font-size` (10px: 1rem = 10px), so they respect the
-///   browser's font size setting. Your own values may be px or rem of the same root.
+///   browser's font size setting. Your own size settings may be px (converted to rem too) or rem of the same root.
+@use "sass:map";
 @use "sass:math";
+@use "sass:meta";
 @use "../utils/maps";
 
 // ======== Root ======== //
@@ -22,6 +24,25 @@ $root-font-size: 10px !default;
 // A px design value in rem of $root-font-size. Private to this file; elsewhere use units.rem().
 @function -rem($pixels) {
     @return math.div($pixels, $root-font-size) * 1rem;
+}
+
+// Your px values become rem too, so every size follows the user's font size; other units stay as written.
+@function -in-rem($value) {
+    @if meta.type-of($value) == number and math.unit($value) == "px" {
+        @return -rem($value);
+    }
+
+    @return $value;
+}
+
+@function -map-in-rem($values) {
+    $result: ();
+
+    @each $key, $value in $values {
+        $result: map.set($result, $key, -in-rem($value));
+    }
+
+    @return $result;
 }
 
 // A fluid size between two px sizes, growing with the viewport width.
@@ -54,6 +75,7 @@ $breakpoints: maps.with-defaults(
 /// One spacing step: `space(n)` is n times this unit, emitted as `--space-1...<$space-steps>`.
 /// @type Number
 $space-unit: -rem(4px) !default;
+$space-unit: -in-rem($space-unit);
 /// The highest `space()` step.
 /// @type Number
 $space-steps: 16 !default;
@@ -62,9 +84,11 @@ $space-steps: 16 !default;
 /// Maximum width of `container()` and the `--container` variable.
 /// @type Number
 $container: -rem(1152px) !default;
+$container: -in-rem($container);
 /// Minimum side space of `container()` and the `--gutter` variable.
 /// @type Number
 $gutter: -rem(24px) !default;
+$gutter: -in-rem($gutter);
 
 /// Default column count of `columns()`, as in Vuetify and Bootstrap.
 /// @type Number
@@ -84,6 +108,7 @@ $radius-scale: maps.with-defaults(
         full: 999px,
     )
 );
+$radius-scale: -map-in-rem($radius-scale);
 
 /// Box shadows for `shadow(<key>)` and `--shadow-<key>`. A value can be a list of shadows.
 /// @type Map
@@ -121,6 +146,7 @@ $font-sizes: maps.with-defaults(
         display: -fluid(40px, 28px, 3vw, 64px),
     )
 );
+$font-sizes: -map-in-rem($font-sizes);
 
 /// Font weights for `fw(<key>)` and `--fw-<key>`.
 /// @type Map
@@ -405,6 +431,7 @@ $social-icon-sizes: maps.with-defaults(
         xl: -rem(40px),
     )
 );
+$social-icon-sizes: -map-in-rem($social-icon-sizes);
 
 // ======== Assets ======== //
 /// The folder `asset()`, `image-path()`, `icon-path()` and `bg-image()` start from.

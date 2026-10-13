@@ -86,6 +86,14 @@ test("Root font size: px designs in rem of $root-font-size; the reset sets 62.5%
     expect(sixteen).toContain("--fs-md: 1rem");
     expect(sixteen).not.toContain("62.5%");
     expect(kit(".x { a: kit.rem(24px); }", " with ($root-font-size: 16px)")).toContain("a: 1.5rem");
+
+    const custom = kit(
+        ":root { @include kit.properties; }",
+        " with ($container: 1170px, $gutter: 20px, $radius-scale: (md: 6px))"
+    );
+    expect(custom).toContain("--container: 117rem");
+    expect(custom).toContain("--gutter: 2rem");
+    expect(custom).toContain("--radius-md: 0.6rem");
 });
 
 test("Font families are tokens: quoted names survive, a partial change keeps the other stacks", () => {
