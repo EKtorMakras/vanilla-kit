@@ -6,6 +6,7 @@ const ONE_EXPORT_PER_FAMILY = [
     "arrChunk",
     "getHexColor",
     "formatDate",
+    "openDialog",
     "createElement",
     "getJSON",
     "sanitizeInput",
@@ -13,6 +14,7 @@ const ONE_EXPORT_PER_FAMILY = [
     "formatCurrency",
     "getItemLs",
     "truncateString",
+    "createThemeSwitcher",
 ];
 
 test("Every JS utility family imports in Node without DOM globals", () => {

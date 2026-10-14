@@ -2,6 +2,7 @@
 /// - A button color is a color name (themed CSS variables, text and hover derived) or any CSS value (used as given).
 @use "sass:map";
 @use "../theme/internal" as theme;
+@use "../tokens";
 @use "../utils";
 
 // The values btn() accepts for $variant.
@@ -121,5 +122,57 @@ $button-variants: filled, outlined;
     @include utils.hover-when-enabled {
         background-color: map.get($colors, background);
         color: $hover-text or map.get($colors, text);
+    }
+}
+
+/// The open and close transition of dialog(): the box fades and scales in, the backdrop fades.
+/// - `@starting-style` gives the values a dialog opens from; `allow-discrete` keeps it visible while it closes.
+/// - Browsers without them just open and close at once.
+///
+/// @param {String} $duration - Transition duration.
+/// @output `transition`, closed state `opacity: 0; scale: 0.95`, open state in `[open]` with `@starting-style`,
+///   and the same fade for `::backdrop`.
+/// @example scss
+///   .modal {
+///       @include dialog-transition(var(--duration-base, 250ms));
+///   }
+///   -> .modal { opacity: 0; scale: 0.95; transition-property: opacity, scale, overlay, display; ... }
+///      .modal[open] { opacity: 1; scale: 1; } @starting-style { .modal[open] { opacity: 0; scale: 0.95; } }
+///
+@mixin dialog-transition($duration) {
+    $closed-scale: 0.95;
+    $box-properties: opacity, scale, overlay, display;
+    $backdrop-properties: opacity, overlay, display;
+
+    opacity: 0;
+    scale: $closed-scale;
+    transition-property: $box-properties;
+    transition-duration: $duration;
+    transition-timing-function: tokens.ease(out);
+    transition-behavior: allow-discrete;
+
+    &[open] {
+        opacity: 1;
+        scale: 1;
+
+        @starting-style {
+            opacity: 0;
+            scale: $closed-scale;
+        }
+    }
+
+    &::backdrop {
+        opacity: 0;
+        transition-property: $backdrop-properties;
+        transition-duration: $duration;
+        transition-behavior: allow-discrete;
+    }
+
+    &[open]::backdrop {
+        opacity: 1;
+
+        @starting-style {
+            opacity: 0;
+        }
     }
 }

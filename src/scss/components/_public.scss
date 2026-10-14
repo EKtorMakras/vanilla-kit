@@ -1,14 +1,16 @@
-/// Buttons and surfaces. Each mixin styles your selector; it never creates classes.
+/// Buttons, surfaces and dialogs. Each mixin styles your selector; it never creates classes.
 /// - A color name (primary-500, success, accent): var(--clr-<name>), text var(--clr-<name>-fg), hover via color-mix().
 ///   It follows the active theme. Unknown names, and names without a -fg color, fail the build.
 /// - Any other CSS value (var(--brand), #7357e8) is used as given, with a color-mix() hover; pass $text yourself.
 @use "sass:list";
 @use "sass:map";
+@use "sass:selector";
 @use "../accessibility";
 @use "../config";
 @use "../utils";
 @use "../theme/internal" as theme;
 @use "../tokens";
+@use "../units";
 @use "internal";
 
 // *** Buttons
@@ -156,4 +158,67 @@
 ///
 @mixin card($background: null, $padding: tokens.space(6), $radius: tokens.radius(lg), $shadow: tokens.shadow(md)) {
     @include surface($background, $padding: $padding, $radius: $radius, $shadow: $shadow);
+}
+
+// *** Dialogs
+/// A native `<dialog>` modal: box, backdrop, an open/close transition and a page that does not scroll behind it.
+/// Open it with `showModal()` or the JS helpers `openDialog()` / `initDialogs()`.
+///
+/// @param {String | Color} $background [Canvas] - Background: a color name (`surface`) or any CSS value.
+///   The default system color follows the light or dark `color-scheme`.
+/// @param {String | Color} $color [CanvasText] - Text color.
+/// @param {String} $width [rem(512px)] - Width; the dialog never gets wider than the screen minus `$margin`.
+/// @param {String} $padding [space(6)] - Inner spacing.
+/// @param {String} $radius [radius(lg)] - Corner radius.
+/// @param {String | null} $border [null] - Full border shorthand, written as CSS: `1px solid kit.color(line)`.
+/// @param {String | null} $shadow [shadow(xl)] - Box shadow.
+/// @param {String | Color} $backdrop [rgb(0 0 0 / 50%)] - The layer behind the dialog: a color name or any CSS value.
+/// @param {String} $margin [space(4)] - Minimum space between the dialog and the screen edges.
+/// @param {String} $duration [duration(base)] - Open and close transition; skipped with reduced motion.
+/// @param {Boolean} $lock-scroll [true] - Stops the page behind an open modal from scrolling.
+/// @output The box styles, `::backdrop`, a fade and scale transition (`@starting-style`, `allow-discrete`) under
+///   `prefers-reduced-motion: no-preference` and, with `$lock-scroll`, `:root:has(<selector>:modal) { overflow: hidden; }`.
+/// @example scss
+///   .modal {
+///       @include kit.dialog($background: surface, $color: text, $width: kit.rem(640px));
+///   }
+///   -> :root:has(.modal:modal) { overflow: hidden; scrollbar-gutter: stable; }
+///
+@mixin dialog(
+    $background: Canvas,
+    $color: CanvasText,
+    $width: units.rem(512px),
+    $padding: tokens.space(6),
+    $radius: tokens.radius(lg),
+    $border: null,
+    $shadow: tokens.shadow(xl),
+    $backdrop: rgb(0 0 0 / 50%),
+    $margin: tokens.space(4),
+    $duration: tokens.duration(base),
+    $lock-scroll: true
+) {
+    // A reset that zeroes margins would pin the modal to the top-left corner.
+    margin: auto;
+    inline-size: $width;
+    max-inline-size: calc(100% - 2 * #{$margin});
+    max-block-size: calc(100% - 2 * #{$margin});
+    overflow: auto;
+    overscroll-behavior: contain;
+
+    @include surface($background, $color, $padding, $radius, $border or none, $shadow);
+
+    &::backdrop {
+        background: theme.css-color($backdrop);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        @include internal.dialog-transition($duration);
+    }
+
+    @if $lock-scroll {
+        @at-root :root:has(#{selector.append(&, ":modal")}) {
+            overflow: hidden;
+            scrollbar-gutter: stable;
+        }
+    }
 }

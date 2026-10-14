@@ -155,6 +155,23 @@ test("Buttons: a color name is themed and checked, any other CSS value is used a
     expect(() => kit(".x { @include kit.btn(red, ghost); }")).toThrow(/variant must be one of filled, outlined/);
 });
 
+test("Dialog: themed box and backdrop, a motion-safe transition and a scroll lock for open modals", () => {
+    const colors = " with ($colors: (primary: #7357e8), $themes: (light: (surface: neutral-50, text: neutral-900)))";
+    const result = kit(
+        ".modal { @include kit.dialog($background: surface, $color: text, $backdrop: primary-950); }",
+        colors
+    );
+    const unlocked = kit(".modal { @include kit.dialog($lock-scroll: false); }");
+
+    expect(result).toMatch(/\.modal \{[^}]*background: var\(--clr-surface\);\s*color: var\(--clr-text\)/);
+    expect(result).toMatch(/\.modal::backdrop \{\s*background: var\(--clr-primary-950\)/);
+    expect(result).toMatch(/@media \(prefers-reduced-motion: no-preference\)[^]*transition-behavior: allow-discrete/);
+    expect(result).toMatch(/@starting-style \{\s*\.modal\[open\] \{\s*opacity: 0/);
+    expect(result).toMatch(/:root:has\(\.modal:modal\) \{\s*overflow: hidden/);
+    expect(unlocked).toContain("background: Canvas");
+    expect(unlocked).not.toContain(":has(");
+});
+
 test("Animations: keyframes only on request, animate() uses tokens or each animation's defaults", () => {
     expect(kit("")).toBe("");
 

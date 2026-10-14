@@ -8,7 +8,7 @@ Tokens, palettes and themes are emitted only by an explicit `@include theme` (or
 `src/scss/palettes/` is opt-in and not forwarded. No class generator, automatic reset or lookup layers
 (prefix/default maps, `get-*` functions).
 
-`src/js/index.js` is the single JS barrel for the nine utility families; there are no per-family subpath exports.
+`src/js/index.js` is the single JS barrel for the utility families; there are no per-family subpath exports.
 `sideEffects: false` lets bundlers drop unused utilities from the barrel.
 Chroma.js supports color math; Day.js supports dates. They are runtime dependencies.
 Date setup installs relativeTime and Greek locale; formatting uses instance locale.
@@ -19,7 +19,7 @@ The retained color helpers use --clr-* variables and explicit clearCssVariableCa
 `pnpm pack` produces a local installable archive. No bundling step is needed for source exports.
 
 Scope: a simplified API distilled from the Big starter, not a drop-in migration (see docs/SCSS_REORG_PLAN.md).
-All nine JS utility families were ported; class generators and app-specific layouts
+The JS utility families of the starter were ported; class generators and app-specific layouts
 (header, nav, sidebar, footer) stay in the original starter.
 The original starter and company repositories are unchanged.
 

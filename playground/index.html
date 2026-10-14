@@ -8,7 +8,7 @@
     <body>
         <header class="topbar">
             <a class="wordmark" href="#">vk<span>/</span> vanilla kit</a
-            ><span class="version">LOCAL PREVIEW · 0.6.1</span
+            ><span class="version">LOCAL PREVIEW · 0.7.0</span
             ><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">Dark theme</button>
         </header>
         <main>
@@ -224,6 +224,31 @@ input[type="radio"] { @include kit.radio($color: primary); }
 input[role="switch"] { @include kit.switch($color: success); }
 select { @include kit.select($focus-color: primary); }
 input, textarea { @include kit.field($focus-color: primary); }</code></pre>
+            </section>
+            <section class="panel" aria-labelledby="dialog-title">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">08 / DIALOG</p>
+                        <h2 id="dialog-title">A native dialog, styled and wired.</h2>
+                    </div>
+                    <span class="file-tag">src/scss/components + src/js/utils/dialog</span>
+                </div>
+                <div class="button-row">
+                    <button class="primary-button" id="dialog-demo-open" type="button">Delete project…</button
+                    ><output class="dialog-answer" id="dialog-answer" aria-live="polite">No answer yet</output>
+                </div>
+                <dialog class="modal" id="confirm-dialog" aria-labelledby="confirm-title">
+                    <h3 id="confirm-title">Delete this project?</h3>
+                    <p>Escape, a click on the backdrop or Cancel closes it with no answer.</p>
+                    <form class="button-row" method="dialog">
+                        <button class="outline-button" type="button" data-dialog-close>Cancel</button
+                        ><button class="primary-button" value="delete">Delete</button>
+                    </form>
+                </dialog>
+                <pre><code>.modal { @include kit.dialog($background: panel, $color: text); }
+
+initDialogs();
+const answer = await openDialog("#confirm-dialog"); // "delete" or ""</code></pre>
             </section>
             <footer>
                 <p>Library: <code>src/scss/</code> + <code>src/js/</code></p>

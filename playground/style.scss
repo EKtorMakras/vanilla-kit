@@ -313,3 +313,22 @@ footer {
         @include kit.switch($color: success);
     }
 }
+
+// Dialog: a native <dialog> with theme colors; the kit adds the backdrop, transition and scroll lock.
+.modal {
+    @include kit.dialog($background: panel, $color: text, $border: 1px solid kit.color(line));
+
+    h3 {
+        font-size: 1.92rem;
+    }
+
+    p {
+        margin-block: 1.2rem 2.4rem;
+        color: kit.color(muted);
+    }
+}
+
+.dialog-answer {
+    align-self: center;
+    color: kit.color(muted);
+}
