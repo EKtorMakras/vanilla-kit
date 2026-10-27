@@ -1,11 +1,11 @@
-# @emakras/vanilla-kit API — v0.7.0
+# @emakras/vanilla-kit API — v0.7.1
 
 Everything the package exports to consumers. Copy this file into a consumer project so tools and people know
 the API of the installed version. Anything not listed here is internal and cannot be imported.
 
 - SCSS ships as source: `@use "@emakras/vanilla-kit/scss" as kit;`. No `@use` emits CSS; only `@include` does. Every member has SassDoc `///` docs, shown on hover by editors such as Some Sass.
 - JS is one barrel: `import { … } from "@emakras/vanilla-kit";`. Imports are DOM-free; browser helpers need a DOM when called.
-- Install: `pnpm add "git+ssh://git@github.com/EKtorMakras/vanilla-kit.git#v0.7.0"`.
+- Install: `pnpm add "git+ssh://git@github.com/EKtorMakras/vanilla-kit.git#v0.7.1"`.
 
 ## SCSS
 
@@ -183,6 +183,8 @@ Without `$color` only layout, size, focus and disabled styles are emitted.
 `dialog` styles a native `<dialog>`; open it with `showModal()` or the JS `openDialog()` / `initDialogs()`. The
 transition (fade and scale, `@starting-style`) runs only without reduced motion; browsers without `@starting-style`
 open and close at once. `$lock-scroll` adds `:root:has(<selector>:modal) { overflow: hidden; }`.
+Never set `display` on the dialog itself (e.g. with `stack()`): the browser hides a closed dialog with `display: none`,
+so it would stay visible. Lay out a wrapper inside it instead.
 
 ### Forms
 

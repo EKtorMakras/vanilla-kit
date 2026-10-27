@@ -163,6 +163,8 @@
 // *** Dialogs
 /// A native `<dialog>` modal: box, backdrop, an open/close transition and a page that does not scroll behind it.
 /// Open it with `showModal()` or the JS helpers `openDialog()` / `initDialogs()`.
+/// - Never set `display` on the dialog itself (e.g. with `stack()` or `cluster()`): it would show while closed.
+///   Lay out a wrapper inside it, or space its children with margins.
 ///
 /// @param {String | Color} $background [Canvas] - Background: a color name (`surface`) or any CSS value.
 ///   The default system color follows the light or dark `color-scheme`.
