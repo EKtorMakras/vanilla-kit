@@ -5,6 +5,8 @@ on:
     push:
         branches: [main]
     pull_request:
+    # Adds a "Run workflow" button on GitHub for manual runs.
+    workflow_dispatch:
 
 # A newer push to the same branch cancels the run that is still going.
 concurrency:
