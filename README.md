@@ -15,6 +15,8 @@ pnpm dev
 Open the Vite URL. The playground shows buttons, layout, tokens, social icons, theming and JS utilities.
 `pnpm check` runs lint, formatting, tests and a production build.
 `pnpm build` builds the playground into `dist/`; `pnpm preview` serves it.
+`pnpm install` also installs Git hooks (Husky): a commit fixes and lints the staged files (lint-staged), and a push
+runs `pnpm check`. `git commit --no-verify` and `git push --no-verify` skip them.
 The library lives in `src/` (`src/scss/`, `src/js/`). In the playground and tests, `@` is `src/` and `~` is the
 repository root (`vite.config.js`); package consumers keep using `@emakras/vanilla-kit/scss`.
 
