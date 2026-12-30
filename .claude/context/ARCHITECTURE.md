@@ -18,14 +18,8 @@ The retained color helpers use --clr-* variables and explicit clearCssVariableCa
 `pnpm build` builds this demo, not a precompiled Sass library. Package files are SCSS and ESM source.
 `pnpm pack` produces a local installable archive. No bundling step is needed for source exports.
 
-Scope: a simplified API distilled from the Big starter, not a drop-in migration (see docs/SCSS_REORG_PLAN.md).
-The JS utility families of the starter were ported; class generators and app-specific layouts
-(header, nav, sidebar, footer) stay in the original starter.
-The original starter and company repositories are unchanged.
-
-From Core UI we adopt curated exports, package boundaries, a consumer playground,
-code style and a check-before-release flow. We do not copy company source, registry config,
-Docker, Storybook, release bots or monorepo infrastructure.
+Scope: a small API. Class generators and app-specific layouts (header, nav, sidebar, footer) belong in the consuming
+app, not in the library.
 
 Before a future public release choose the final package name/license, review the API,
 remove private:true deliberately, and tag a version. Never edit installed node_modules.
