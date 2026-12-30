@@ -59,6 +59,8 @@
         "dayjs": "^1.11.13"
     },
     "devDependencies": {
+        "@commitlint/cli": "^21.3.0",
+        "@commitlint/config-conventional": "^21.3.0",
         "@eslint/js": "^10.0.1",
         "@mdi/font": "7.4.47",
         "@vitest/coverage-v8": "5.0.3",
