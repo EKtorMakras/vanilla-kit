@@ -1,5 +1,8 @@
 # Architecture
 
+Diagrams, the folder dependency table and the config → CSS flow are in `docs/ARCHITECTURE.md`; update it when an
+`@use` or `@forward` between folders changes. Below are only the rules for changing code.
+
 `src/scss/_index.scss` is the public Sass API. Each topic is a folder whose `_index.scss` forwards only its
 `_public.scss`; topic helpers live in `_internal.scss` and generic shared helpers in `utils/`.
 `src/scss/config/` holds every !default setting; configure it with `@use … with (…)` on the first import.

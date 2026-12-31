@@ -69,6 +69,7 @@ Open the Vite URL for the playground. `pnpm check` runs lint, formatting, tests 
 | Read                                   | For                                                   |
 | -------------------------------------- | ----------------------------------------------------- |
 | [SCSS guide](docs/SCSS.md)             | Configuration, themes, tokens, colors, buttons        |
+| [Architecture](docs/ARCHITECTURE.md)   | Which folder depends on which, settings to CSS        |
 | [JavaScript guide](docs/JAVASCRIPT.md) | How the utilities behave                              |
 | [Index](docs/INDEX.md)                 | Every export, one line each (generated)               |
 | [Development](docs/DEVELOPMENT.md)     | Commit rules, which file to change, testing a package |
