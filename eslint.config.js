@@ -20,6 +20,9 @@ export default [
         },
     },
     { files: ["src/js/**/*.js", "playground/**/*.js"], languageOptions: { globals: globals.browser } },
-    { files: ["*.config.js", "tests/**/*.mjs", "**/*.test.js"], languageOptions: { globals: globals.node } },
+    {
+        files: ["*.config.js", "scripts/**/*.js", "tests/**/*.mjs", "**/*.test.js"],
+        languageOptions: { globals: globals.node },
+    },
     prettier,
 ];

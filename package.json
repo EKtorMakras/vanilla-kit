@@ -49,6 +49,7 @@
         "format": "prettier . --write",
         "format:check": "prettier . --check",
         "test": "vitest run",
+        "docs:build": "node scripts/docs-build.js",
         "check": "pnpm lint && pnpm format:check && pnpm test && pnpm build",
         "test:watch": "vitest",
         "test:coverage": "vitest run --coverage",

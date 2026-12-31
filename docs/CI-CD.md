@@ -22,7 +22,7 @@ Nodes marked _planned_ do not exist yet. Everything else is in place.
 flowchart TD
   subgraph LOCAL ["  Local  <br/><br/>  "]
     direction LR
-    PC[\"   pre-commit<br/><small>   lint-staged   </small>   "/]
+    PC[\"   pre-commit<br/><small>   lint-staged, docs   </small>   "/]
     CM[\"   commit-msg<br/><small>   commitlint   </small>   "/]
     PP[\"   pre-push<br/><small>   pnpm check   </small>   "/]
     PC -->|"&nbsp;&nbsp;&nbsp;pass&nbsp;&nbsp;&nbsp;"| CM
@@ -86,7 +86,8 @@ flowchart TD
 Runs scripts on git events. `"prepare": "husky"` in `package.json` points git at `.husky/_` during `pnpm install`,
 so every clone gets the hooks without extra setup. The hooks are three one-line files:
 
-- `pre-commit` runs `pnpm exec lint-staged`.
+- `pre-commit` runs `pnpm exec lint-staged`, then `pnpm docs:build`, and adds the generated docs to the commit. It reads
+  the files on disk, so with a partly staged file the docs also include its unstaged comments.
 - `commit-msg` runs `pnpm exec commitlint --edit`.
 - `pre-push` runs `pnpm check`.
 
@@ -127,13 +128,13 @@ Runs `pnpm check` on a clean Ubuntu machine for pushes to `main`, for pull reque
 
 In this order. Each step builds on the one before it.
 
-| Step               | What                                                                                                               | Why                                                                                                                        |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| Branch protection  | Ruleset on `main` in GitHub settings: PR required, the `check` job required. Work on `feat/…` branches             | Makes CI a gate instead of a notification                                                                                  |
-| Release automation | release-please reads Conventional Commits, opens a Release PR with the version and `CHANGELOG.md`                  | Version and changelog come from commits, so none is forgotten. Tags are how users install, since the package is `private`  |
-| Package test       | `pnpm pack`, install in a temp project, `@use` every SCSS entry in `exports`, `import` the JS entry, run `publint` | Tests what users install, not the source. Catches a file missing from `files` or a dead `exports` path                     |
-| Dependency updates | Dependabot, weekly and grouped, for npm and for the Actions. `pnpm audit` as a warning                             | `sass` and `vite` change often                                                                                             |
-| Review pass        | First a local skill run before a release, later `claude-code-action` on the Release PR                             | Catches API changes without a semver bump, stale `docs/API.md`, Sass that emits CSS on import. Comments only, never blocks |
+| Step               | What                                                                                                               | Why                                                                                                                       |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Branch protection  | Ruleset on `main` in GitHub settings: PR required, the `check` job required. Work on `feat/…` branches             | Makes CI a gate instead of a notification                                                                                 |
+| Release automation | release-please reads Conventional Commits, opens a Release PR with the version and `CHANGELOG.md`                  | Version and changelog come from commits, so none is forgotten. Tags are how users install, since the package is `private` |
+| Package test       | `pnpm pack`, install in a temp project, `@use` every SCSS entry in `exports`, `import` the JS entry, run `publint` | Tests what users install, not the source. Catches a file missing from `files` or a dead `exports` path                    |
+| Dependency updates | Dependabot, weekly and grouped, for npm and for the Actions. `pnpm audit` as a warning                             | `sass` and `vite` change often                                                                                            |
+| Review pass        | First a local skill run before a release, later `claude-code-action` on the Release PR                             | Catches API changes without a semver bump, stale guides, Sass that emits CSS on import. Comments only, never blocks       |
 
 Smaller leftovers: a Node matrix (24 plus latest) and a README badge for CI.
 
