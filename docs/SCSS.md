@@ -1,6 +1,7 @@
 # SCSS guide
 
-How to use the SCSS tools. Every mixin and function with its arguments is in [API.md](API.md).
+How to use the SCSS tools. [INDEX.md](INDEX.md) lists every mixin, function and setting; each one's arguments,
+defaults and examples are in the `///` comment above it.
 
 ## Setup in a consumer
 
@@ -156,6 +157,18 @@ To keep two hues with the same name, rename one: `(md-red: map.get(another.$colo
 
 A `$themes` value shaped like a palette token (`slate-50`, `primary-500-fg`) must exist in `$colors`; otherwise the build
 fails instead of emitting invalid CSS.
+
+## Forms and dialogs
+
+- Form mixins (`field`, `select`, `checkbox`, `radio`, `switch`) restyle native inputs, which keep working with
+  keyboard, forms and screen readers. Sizes are in `em`.
+- `dialog` styles a native `<dialog>`; open it with `showModal()` or the JS `openDialog()` / `initDialogs()`. Never
+  set `display` on the dialog itself, or it shows while closed. Lay out a wrapper inside it.
+
+## Animations
+
+Include `kit.keyframes` once at the root, then apply `kit.animate(<name>)` anywhere: `fade-in`, `fade-out`,
+`slide-up`, `slide-down`, `scale-in`, `spin`, `pulse`, `shake`. The reset turns animations off for reduced motion.
 
 ## What stays plain CSS
 

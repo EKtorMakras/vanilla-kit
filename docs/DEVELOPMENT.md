@@ -6,8 +6,8 @@ Working on the library itself. How the checks fit together is in [CI-CD.md](CI-C
 
 `pnpm check` runs lint, formatting, tests and a production build.
 `pnpm build` builds the playground into `dist/`; `pnpm preview` serves it.
-`pnpm install` also installs Git hooks (Husky): a commit fixes and lints the staged files (lint-staged) and checks its
-message (commitlint), and a push runs `pnpm check`. `git commit --no-verify` and `git push --no-verify` skip them.
+`pnpm install` also installs Git hooks (Husky): a commit fixes and lints the staged files (lint-staged), rebuilds the
+generated docs and checks its message (commitlint), and a push runs `pnpm check`. `git commit --no-verify` and `git push --no-verify` skip them.
 
 Commit titles look like `feat: add a toast component`: a prefix (`build`, `chore`, `ci`, `docs`, `feat`, `fix`,
 `perf`, `refactor`, `revert`, `style`, `temp`, `test`), an optional `(scope)`, `!` for a breaking change, and at most 100
@@ -21,12 +21,12 @@ repository root (`vite.config.js`); package consumers keep using `@emakras/vanil
 | I want to…                             | File                                                   |
 | -------------------------------------- | ------------------------------------------------------ |
 | Change defaults (breakpoints, tokens…) | `src/scss/config/_public.scss`                         |
-| Find an SCSS tool                      | `src/scss/<topic>/_public.scss` (see `docs/API.md`)    |
+| Find an SCSS tool                      | `src/scss/<topic>/_public.scss` (see `docs/INDEX.md`)  |
 | Configure the example as a consumer    | `playground/_theme.scss`                               |
 | Write my own buttons/cards             | `playground/style.scss`                                |
 | Add a JavaScript utility               | `src/js/utils/<group>/`, export from `src/js/index.js` |
 | Read the AI / code style instructions  | `CLAUDE.md`, `.claude/context/`                        |
-| See every export with its arguments    | `docs/API.md` (copy it into consumer projects)         |
+| Update the generated docs              | `pnpm docs:build` writes `docs/INDEX.md`, `docs/api/`  |
 
 ## Testing as a real package
 
