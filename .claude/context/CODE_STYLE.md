@@ -1,6 +1,6 @@
 # Code Style Principles
 
-Adapted from the DRAXIS Core UI code style for a vanilla JavaScript + SCSS package.
+Code style for this vanilla JavaScript + SCSS package.
 Applies to `src/scss/`, `src/js/` and `playground/`. A hook blocks edits there until this file is read.
 
 ## Global Coding Principles
