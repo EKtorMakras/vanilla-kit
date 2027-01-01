@@ -1,1 +1,5 @@
 pnpm exec lint-staged
+
+# Rebuild the generated docs, so a commit never carries stale ones.
+pnpm docs:build
+git add docs/INDEX.md docs/api

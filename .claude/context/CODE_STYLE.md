@@ -88,7 +88,7 @@ Applies to `src/scss/`, `src/js/` and `playground/`. A hook blocks edits there u
 - When a comment makes more than one point, format it as a bulleted list — one point per bullet, each a short declarative sentence ending with a period — instead of a dense flowing paragraph.
 - Avoid commenting a single declaration — prefer a self-explanatory name. Only add one when truly needed, with a blank line before and after.
 - Public functions and mixins get full docs: JSDoc `/** */` in JS, SassDoc `///` in SCSS.
-    - A short description, `@param` for every parameter with its type, default and shape, `@return` (functions) or
+    - A short description (its first paragraph is the line in `docs/INDEX.md`), `@param` for every parameter with its type, default and shape, `@return` (functions) or
       `@output` (mixins), `@throws` when it can fail, and an `@example`.
     - SCSS internals and `utils/` get the same docs, `@example` included, showing what the input and the output
       look like (e.g. the map a function returns). Name them after what they return or do, not a metaphor.
@@ -97,7 +97,7 @@ Applies to `src/scss/`, `src/js/` and `playground/`. A hook blocks edits there u
     - End a doc block that has an `@example` with a bare `///` line. VS Code's SassDoc grammar ends an example
       only at the next `@` or a bare `///`; without it the declaration below is colored as a comment.
     - Never start a doc line with `//`: show results with `->` (e.g. `gap: kit.space(4); -> var(--space-4, 1rem)`).
-    - `tests/api-doc.test.js` checks that every public Sass member has these tags.
+    - `tests/sassdoc.test.js` checks that every public Sass member has these tags.
 
 ---
 

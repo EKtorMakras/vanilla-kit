@@ -48,6 +48,11 @@ Configure the kit once, in a settings file, and import that file everywhere:
 import { arrChunk, formatDate, truncateString } from "@emakras/vanilla-kit";
 ```
 
+## AI assistants
+
+In a consumer project, point its AI instructions at `node_modules/@emakras/vanilla-kit/docs/INDEX.md`. It matches
+the installed version, so nothing has to be copied.
+
 ## Working on the library
 
 Node 24 (`nvm use`) and pnpm 10.28.2:
@@ -64,7 +69,8 @@ Open the Vite URL for the playground. `pnpm check` runs lint, formatting, tests 
 | Read                                   | For                                                   |
 | -------------------------------------- | ----------------------------------------------------- |
 | [SCSS guide](docs/SCSS.md)             | Configuration, themes, tokens, colors, buttons        |
+| [Architecture](docs/ARCHITECTURE.md)   | Which folder depends on which, settings to CSS        |
 | [JavaScript guide](docs/JAVASCRIPT.md) | How the utilities behave                              |
-| [API reference](docs/API.md)           | Every export. Copy it into consumer projects          |
+| [Index](docs/INDEX.md)                 | Every export, one line each (generated)               |
 | [Development](docs/DEVELOPMENT.md)     | Commit rules, which file to change, testing a package |
 | [CI/CD](docs/CI-CD.md)                 | Git hooks and the pipeline                            |
